@@ -1,16 +1,28 @@
 {
   "dependencies": {
+    "com.ivanmurzak.unity.mcp": "1.14.3",
+    "com.unity.inputsystem": "1.20.1",
     "com.unity.ugui": "2.0.0",
-    "com.unity.xr.interaction.toolkit": "3.0.7",
-    "com.unity.xr.management": "4.5.0",
-    "com.unity.xr.openxr": "1.13.1",
-    "com.unity.inputsystem": "1.11.2",
+    "com.unity.xr.interaction.toolkit": "3.6.1",
+    "com.unity.xr.management": "4.7.0",
+    "com.unity.xr.meta-openxr": "2.6.1",
+    "com.unity.xr.openxr": "1.18.0",
+    "com.unity.modules.animation": "1.0.0",
     "com.unity.modules.audio": "1.0.0",
-    "com.unity.modules.imageresize": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.physics": "1.0.0",
     "com.unity.modules.ui": "1.0.0",
-    "com.unity.modules.vr": "1.0.0",
     "com.unity.modules.xr": "1.0.0"
-  }
+  },
+  "scopedRegistries": [
+    {
+      "name": "package.openupm.com",
+      "url": "https://package.openupm.com",
+      "scopes": [
+        "com.ivanmurzak",
+        "extensions.unity"
+      ]
+    }
+  ]
 }

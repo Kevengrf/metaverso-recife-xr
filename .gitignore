@@ -1,3 +1,4 @@
+# Sistema & Python
 .DS_Store
 __pycache__/
 *.pyc
@@ -5,14 +6,19 @@ __pycache__/
 *.rar
 *.dmg
 .env
-RecifeVR_Unity/Library/
-RecifeVR_Unity/Temp/
-RecifeVR_Unity/Obj/
-RecifeVR_Unity/Logs/
-RecifeVR_Unity/UserSettings/
-RecifeVR_Unity/Assets/Recife3D/*.obj
-RecifeVR_Unity/Assets/Recife3D/*.jpg
-RecifeVR_Unity/Assets/Recife3D/*.mtl
-*.meta
+*.log
+*.blend1
 
-
+# Unity 6 — Caches, Temporários e Builds Locais
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]serSettings/
+RecifeVR_Unity/.utmp/
+RecifeVR_Unity/.claude/
+RecifeVR_Unity/*.csproj
+RecifeVR_Unity/*.sln
+RecifeVR_Unity/.vsconfig

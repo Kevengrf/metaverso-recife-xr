@@ -1,0 +1,6389 @@
+{
+  "source": "Dados Abertos da Prefeitura do Recife (dados.recife.pe.gov.br) + OpenStreetMap",
+  "origin_lat": -8.0631502,
+  "origin_lon": -34.8711387,
+  "street_lamps": [
+    {
+      "ux": -85.45,
+      "uz": 331.09,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -64.84,
+      "uz": 504.52,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -16.9,
+      "uz": 278.21,
+      "address": "Rua Do Observatório",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 65.99,
+      "uz": 410.68,
+      "address": "Travessa Tiradentes",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 21.46,
+      "uz": 123.81,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 1.07,
+      "uz": 185.7,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -67.49,
+      "uz": 115.57,
+      "address": "Rua Domingos José Martins",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -192.04,
+      "uz": 264.18,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -197.22,
+      "uz": 108.56,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -265.33,
+      "uz": -96.49,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -277.79,
+      "uz": -7.99,
+      "address": "Rua Álvares Cabral",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -220.36,
+      "uz": 19.5,
+      "address": "Rua Mariz E Barros",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -223.01,
+      "uz": -0.65,
+      "address": "Rua Álvares Cabral",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -120.83,
+      "uz": -88.37,
+      "address": "Rua Dona Maria Cesar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -189.39,
+      "uz": -91.37,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -175.61,
+      "uz": -206.25,
+      "address": "Rua Mariz E Barros",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -23.18,
+      "uz": 763.68,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -25.6,
+      "uz": 718.04,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 47.58,
+      "uz": 590.35,
+      "address": "Rua Bernardo Vieira de Melo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -105.29,
+      "uz": 906.61,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -125.24,
+      "uz": -64.32,
+      "address": "Rua Dona Maria Cesar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -88.43,
+      "uz": 303.7,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -63.3,
+      "uz": 531.13,
+      "address": "Rua Bione",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 5.7,
+      "uz": 192.38,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 76.68,
+      "uz": 473.02,
+      "address": "Rua De São Jorge",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 18.37,
+      "uz": 109.45,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -18.22,
+      "uz": 195.05,
+      "address": "Rua Barão Rodrigues Mendes",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -50.07,
+      "uz": 162.88,
+      "address": "Rua Domingos José Martins",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -54.7,
+      "uz": 136.95,
+      "address": "Rua Domingos José Martins",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -83.36,
+      "uz": 82.84,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -178.04,
+      "uz": 95.53,
+      "address": "Rua Itaiópolis",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -295.86,
+      "uz": 50.12,
+      "address": "Rua Madre De Deus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -278.01,
+      "uz": -291.3,
+      "address": "Rua Professor Aloisio Magalhães",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -36.85,
+      "uz": -46.73,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -281.09,
+      "uz": -94.93,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -265.11,
+      "uz": -5.54,
+      "address": "Rua Álvares Cabral",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -238.99,
+      "uz": -1.2,
+      "address": "Rua Álvares Cabral",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -144.53,
+      "uz": 12.04,
+      "address": "Rua Dona Maria Cesar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -102.87,
+      "uz": -140.57,
+      "address": "Rua Dona Maria Cesar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -112.57,
+      "uz": -105.18,
+      "address": "Rua Dona Maria Cesar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -160.4,
+      "uz": -91.71,
+      "address": "Rua da Assembleia",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -193.47,
+      "uz": -205.81,
+      "address": "Rua Tuyuty",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -30.67,
+      "uz": 1069.7,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -19.32,
+      "uz": 787.5,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -25.82,
+      "uz": 747.87,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 42.84,
+      "uz": 586.79,
+      "address": "Rua Edgar Wenerk",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 65.99,
+      "uz": 975.74,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -83.91,
+      "uz": 302.03,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -59.22,
+      "uz": 544.04,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 87.26,
+      "uz": 504.19,
+      "address": "Rua De São Jorge",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 10.55,
+      "uz": 86.07,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -54.81,
+      "uz": 207.3,
+      "address": "Rua Barão Rodrigues Mendes",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 6.58,
+      "uz": 186.26,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -192.81,
+      "uz": 96.31,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -290.02,
+      "uz": 55.9,
+      "address": "Rua Madre De Deus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -258.17,
+      "uz": -281.06,
+      "address": "Rua Professor Aloisio Magalhães",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -47.87,
+      "uz": -65.32,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -292.0,
+      "uz": -96.05,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -339.07,
+      "uz": -21.35,
+      "address": "Rua Álvares Cabral",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -148.39,
+      "uz": 5.81,
+      "address": "Rua Dona Maria Cesar",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -129.32,
+      "uz": -82.91,
+      "address": "Rua Dona Maria Cesar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -218.38,
+      "uz": -208.48,
+      "address": "Rua Tuyuty",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -130.53,
+      "uz": -194.79,
+      "address": "Rua Da Assembleia",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -42.58,
+      "uz": 1092.52,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -25.27,
+      "uz": 795.4,
+      "address": "Rua Primavera",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 45.05,
+      "uz": 569.09,
+      "address": "Rua Bernardo Vieira de Melo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -63.19,
+      "uz": 293.46,
+      "address": "Rua Do Observatório",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -51.84,
+      "uz": 581.34,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -167.02,
+      "uz": 140.95,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 42.62,
+      "uz": 291.01,
+      "address": "Rua Vital De Oliveira",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 49.68,
+      "uz": 411.79,
+      "address": "Travessa Tiradentes",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -72.34,
+      "uz": 182.7,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 7.9,
+      "uz": 182.92,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -81.38,
+      "uz": 97.87,
+      "address": "Rua Domingos José Martins",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -203.39,
+      "uz": 83.85,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -288.48,
+      "uz": 61.58,
+      "address": "Rua Madre De Deus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -49.52,
+      "uz": -69.78,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -315.37,
+      "uz": -93.82,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -365.08,
+      "uz": -44.51,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -290.46,
+      "uz": 5.03,
+      "address": "Rua Madre De Deus",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -219.04,
+      "uz": 10.71,
+      "address": "Rua Mariz E Barros",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -143.54,
+      "uz": -14.45,
+      "address": "Rua Dona Maria Cesar",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -46.55,
+      "uz": 1111.0,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -47.32,
+      "uz": 801.08,
+      "address": "Rua Primavera",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 35.35,
+      "uz": 540.59,
+      "address": "Rua Bernardo Vieira de Melo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -87.66,
+      "uz": 958.6,
+      "address": "Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 39.54,
+      "uz": 997.56,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 160.34,
+      "uz": 584.34,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -97.03,
+      "uz": 304.04,
+      "address": "Rua Do Observatório",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -53.49,
+      "uz": 549.28,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -89.31,
+      "uz": 293.02,
+      "address": "Rua Do Observatório",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 42.73,
+      "uz": 321.96,
+      "address": "Rua De São Jorge",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 60.92,
+      "uz": 408.01,
+      "address": "Travessa Tiradentes",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -151.14,
+      "uz": 515.55,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -97.58,
+      "uz": 855.85,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 29.73,
+      "uz": 118.02,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -75.53,
+      "uz": 171.34,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -8.96,
+      "uz": 152.98,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -164.92,
+      "uz": 301.7,
+      "address": "Rua Do Observatório",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -211.21,
+      "uz": 83.18,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -285.5,
+      "uz": 66.81,
+      "address": "Rua Madre De Deus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -246.92,
+      "uz": -328.82,
+      "address": "Rua Madre De Deus",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -57.13,
+      "uz": -86.03,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -332.9,
+      "uz": -99.39,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -365.85,
+      "uz": -58.09,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -288.92,
+      "uz": -8.77,
+      "address": "Rua Alves Cabral",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -142.66,
+      "uz": -22.46,
+      "address": "Rua Dona Maria Cesar",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -119.29,
+      "uz": -80.24,
+      "address": "Rua Dona Maria Cesar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -246.92,
+      "uz": -215.6,
+      "address": "Rua Tuyuty",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -46.66,
+      "uz": 1146.28,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -81.82,
+      "uz": 797.07,
+      "address": "Rua Primavera",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -29.13,
+      "uz": 690.87,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 55.19,
+      "uz": 586.68,
+      "address": "Rua Edgar Wenerk",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 46.81,
+      "uz": 1019.49,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 167.94,
+      "uz": 674.73,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -126.12,
+      "uz": 305.15,
+      "address": "Rua Do Observatório",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -118.41,
+      "uz": 294.46,
+      "address": "Rua Do Observatório",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 21.13,
+      "uz": 241.25,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 50.01,
+      "uz": 338.77,
+      "address": "Rua De São Jorge",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 109.64,
+      "uz": 390.09,
+      "address": "Travessa Tiradentes",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -155.0,
+      "uz": 488.05,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -94.38,
+      "uz": 889.14,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 24.44,
+      "uz": 109.45,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -86.33,
+      "uz": 155.65,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -13.15,
+      "uz": 136.83,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -222.24,
+      "uz": 74.05,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -247.26,
+      "uz": -360.21,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -64.51,
+      "uz": -100.61,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -364.75,
+      "uz": -64.21,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -187.96,
+      "uz": 6.7,
+      "address": "Rua Álvares Cabral",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -150.48,
+      "uz": -27.03,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -196.66,
+      "uz": -98.61,
+      "address": "Rua Mariz E Barros",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -182.56,
+      "uz": -167.51,
+      "address": "Rua Mariz E Barros",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -173.74,
+      "uz": -228.18,
+      "address": "Rua Madre De Deus",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -14.25,
+      "uz": 806.31,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 26.75,
+      "uz": 586.12,
+      "address": "Rua Edgar Wenerk",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -103.09,
+      "uz": 930.21,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 168.6,
+      "uz": 702.56,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -159.08,
+      "uz": 313.94,
+      "address": "Rua Do Observatório",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 50.78,
+      "uz": 376.84,
+      "address": "Rua De São Jorge",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -161.06,
+      "uz": 454.32,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 21.68,
+      "uz": 94.42,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -92.18,
+      "uz": 152.86,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -26.27,
+      "uz": 108.34,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -210.88,
+      "uz": 239.14,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -225.65,
+      "uz": 67.04,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -296.63,
+      "uz": 60.8,
+      "address": "Rua Madre De Deus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -69.58,
+      "uz": -114.53,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -358.47,
+      "uz": -115.64,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -346.45,
+      "uz": -57.86,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -217.83,
+      "uz": -14.45,
+      "address": "Rua Mariz E Barros",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -161.61,
+      "uz": -31.59,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -191.7,
+      "uz": -129.11,
+      "address": "Rua Mariz E Barros",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -179.8,
+      "uz": -162.5,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -183.0,
+      "uz": -240.21,
+      "address": "Travessa do Amorim",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -48.09,
+      "uz": 1183.47,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -11.94,
+      "uz": 850.51,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -45.88,
+      "uz": 672.62,
+      "address": "Rua Do Ocidente",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -11.5,
+      "uz": 592.02,
+      "address": "Rua Edgar Wenerk",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -89.86,
+      "uz": 1006.24,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 170.04,
+      "uz": 727.28,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -44.01,
+      "uz": 524.9,
+      "address": "Rua Bione",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -85.01,
+      "uz": 256.95,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 21.9,
+      "uz": 254.83,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 27.85,
+      "uz": 428.94,
+      "address": "Rua Bernardo Vieira de Melo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -150.92,
+      "uz": 544.49,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 18.15,
+      "uz": 84.4,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -101.88,
+      "uz": 128.15,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -38.17,
+      "uz": 85.18,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -64.51,
+      "uz": 70.04,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -229.29,
+      "uz": 68.04,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -297.41,
+      "uz": 78.06,
+      "address": "Rua Madre De Deus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -243.29,
+      "uz": -380.8,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -80.05,
+      "uz": -129.22,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -362.99,
+      "uz": -98.83,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -329.37,
+      "uz": -54.3,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -215.29,
+      "uz": -33.04,
+      "address": "Rua Mariz E Barros",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -180.79,
+      "uz": -32.93,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -141.22,
+      "uz": -31.04,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -86.67,
+      "uz": -64.21,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "DESATIVADO",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -190.49,
+      "uz": -125.1,
+      "address": "Rua Tomazina",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -171.42,
+      "uz": -163.06,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -205.81,
+      "uz": -246.22,
+      "address": "Travessa do Amorim",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -11.39,
+      "uz": 883.24,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -72.67,
+      "uz": 676.18,
+      "address": "Rua Do Ocidente",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 51.11,
+      "uz": 630.98,
+      "address": "Rua Bernardo Vieira de Melo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 61.8,
+      "uz": 1052.11,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 166.51,
+      "uz": 749.43,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -0.8,
+      "uz": 518.11,
+      "address": "Rua Bione",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -123.04,
+      "uz": 203.52,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 25.1,
+      "uz": 268.53,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 30.28,
+      "uz": 447.19,
+      "address": "Rua Bernardo Vieira de Melo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -145.41,
+      "uz": 575.99,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -128.99,
+      "uz": 700.23,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 13.19,
+      "uz": 72.6,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -116.31,
+      "uz": 108.45,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -45.66,
+      "uz": 66.15,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -83.58,
+      "uz": 87.74,
+      "address": "Rua Domingos José Martins",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -233.7,
+      "uz": 69.15,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -287.49,
+      "uz": 78.95,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -252.88,
+      "uz": -394.83,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -85.45,
+      "uz": -144.47,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -314.38,
+      "uz": -52.52,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -211.99,
+      "uz": -45.51,
+      "address": "Rua Mariz E Barros",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -194.35,
+      "uz": -36.38,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -138.8,
+      "uz": -37.27,
+      "address": "Rua Dona Maria Cesar",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -166.57,
+      "uz": -162.84,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -229.07,
+      "uz": -249.0,
+      "address": "Travessa do Amorim",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -4.0,
+      "uz": 915.85,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -102.76,
+      "uz": 678.96,
+      "address": "Rua Do Ocidente",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -74.21,
+      "uz": 1021.27,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 167.5,
+      "uz": 773.81,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 16.39,
+      "uz": 511.54,
+      "address": "Rua Bione",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -112.02,
+      "uz": 217.65,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 29.18,
+      "uz": 277.43,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 36.23,
+      "uz": 474.8,
+      "address": "Rua Bernardo Vieira de Melo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -142.44,
+      "uz": 607.27,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -124.8,
+      "uz": 667.16,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 7.79,
+      "uz": 62.58,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -125.68,
+      "uz": 93.2,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -2.57,
+      "uz": 177.91,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -93.94,
+      "uz": 88.41,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -237.0,
+      "uz": 70.6,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -279.77,
+      "uz": 75.83,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -235.79,
+      "uz": -370.01,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -90.41,
+      "uz": -153.15,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -370.81,
+      "uz": -76.34,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -297.96,
+      "uz": -51.52,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -205.15,
+      "uz": -78.12,
+      "address": "Rua Mariz E Barros",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -203.72,
+      "uz": -37.83,
+      "address": "Rua Dona Maria Cesar",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -134.72,
+      "uz": -53.75,
+      "address": "Rua Dona Maria Cesar",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -161.06,
+      "uz": -160.39,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -245.27,
+      "uz": -245.22,
+      "address": "Rua Madre De Deus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -0.8,
+      "uz": 968.17,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -10.17,
+      "uz": 665.94,
+      "address": "Rua Do Ocidente",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 17.71,
+      "uz": 659.48,
+      "address": "Rua Do Ocidente",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -73.77,
+      "uz": 1043.87,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 171.14,
+      "uz": 651.24,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -95.37,
+      "uz": 537.81,
+      "address": "Rua Bione",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -78.18,
+      "uz": 224.78,
+      "address": "Rua Barão Rodrigues Mendes",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -106.95,
+      "uz": 227.34,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 27.19,
+      "uz": 238.47,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 37.77,
+      "uz": 501.07,
+      "address": "Rua Bernardo Vieira de Melo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -131.08,
+      "uz": 635.33,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 32.15,
+      "uz": 129.93,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -133.18,
+      "uz": 75.39,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -8.63,
+      "uz": 164.55,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -101.21,
+      "uz": 93.31,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -245.82,
+      "uz": 74.72,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -271.94,
+      "uz": 73.94,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -226.2,
+      "uz": -357.65,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -95.04,
+      "uz": -161.95,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -352.63,
+      "uz": -139.46,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -283.52,
+      "uz": -46.4,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -222.24,
+      "uz": -42.72,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -130.97,
+      "uz": -66.1,
+      "address": "Rua Dona Maria Cesar",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -221.24,
+      "uz": -132.11,
+      "address": "Rua Tomazina",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -153.68,
+      "uz": -159.5,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -39.49,
+      "uz": 1143.17,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -7.42,
+      "uz": 765.46,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -39.05,
+      "uz": 656.59,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 49.68,
+      "uz": 656.59,
+      "address": "Rua Bernardo Vieira de Melo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -116.42,
+      "uz": 861.53,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 67.53,
+      "uz": 1123.69,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 168.38,
+      "uz": 631.21,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -126.01,
+      "uz": 541.59,
+      "address": "Rua Bione",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -104.74,
+      "uz": 237.25,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -99.23,
+      "uz": 237.8,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 25.98,
+      "uz": 232.24,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -124.58,
+      "uz": 728.5,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 36.12,
+      "uz": 140.51,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -13.15,
+      "uz": 154.98,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -106.62,
+      "uz": 97.76,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -254.75,
+      "uz": 77.72,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -264.78,
+      "uz": 72.05,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -280.87,
+      "uz": -310.34,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -99.67,
+      "uz": -170.63,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -351.41,
+      "uz": -156.16,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -368.06,
+      "uz": -28.03,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -233.15,
+      "uz": -44.62,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -144.2,
+      "uz": -75.56,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -246.15,
+      "uz": -130.22,
+      "address": "Rua Tomazina",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -142.88,
+      "uz": -157.5,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -157.32,
+      "uz": -233.3,
+      "address": "Travessa do Amorim",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -27.04,
+      "uz": 1152.18,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 58.05,
+      "uz": 706.13,
+      "address": "Rua Bernardo Vieira de Melo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -114.99,
+      "uz": 830.47,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 69.29,
+      "uz": 1155.52,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 167.83,
+      "uz": 598.92,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -65.83,
+      "uz": 461.22,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -88.21,
+      "uz": 251.27,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 25.21,
+      "uz": 223.22,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -119.73,
+      "uz": 761.67,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 40.09,
+      "uz": 154.09,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -32.99,
+      "uz": 113.57,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -121.94,
+      "uz": 105.11,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -258.5,
+      "uz": 71.16,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -272.72,
+      "uz": -317.13,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -106.51,
+      "uz": -182.99,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -343.59,
+      "uz": -166.62,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -373.13,
+      "uz": -45.4,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -244.06,
+      "uz": -51.07,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -153.9,
+      "uz": -77.46,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -141.55,
+      "uz": -168.85,
+      "address": "Rua Da Assembleia",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -452.26,
+      "uz": -79.57,
+      "address": "Ponte Conde Maurício de Nassau",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -29.46,
+      "uz": 1096.3,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 19.48,
+      "uz": 764.12,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -45.33,
+      "uz": 621.74,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -410.71,
+      "uz": 111.01,
+      "address": "Ponte Buarque de Macedo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -91.41,
+      "uz": 254.17,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 23.77,
+      "uz": 218.54,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -116.2,
+      "uz": 790.39,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 43.06,
+      "uz": 164.22,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -46.44,
+      "uz": 88.74,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -132.63,
+      "uz": 111.23,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -272.5,
+      "uz": 81.17,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -253.54,
+      "uz": 69.71,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -112.35,
+      "uz": -192.9,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -341.27,
+      "uz": -185.1,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -260.04,
+      "uz": -53.63,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -165.36,
+      "uz": -80.68,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -138.58,
+      "uz": -183.99,
+      "address": "Rua Da Assembleia",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -444.77,
+      "uz": -77.79,
+      "address": "Ponte Conde Maurício de Nassau",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -20.97,
+      "uz": 1057.56,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 42.62,
+      "uz": 760.0,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -382.49,
+      "uz": 102.66,
+      "address": "Ponte Buarque de Macedo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 106.99,
+      "uz": 1177.34,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -97.91,
+      "uz": 246.37,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 21.24,
+      "uz": 215.87,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -111.24,
+      "uz": 821.12,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 46.59,
+      "uz": 179.02,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -144.42,
+      "uz": 118.91,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -279.0,
+      "uz": 83.4,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -244.94,
+      "uz": 65.37,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -250.01,
+      "uz": -300.65,
+      "address": "Rua Madre De Deus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -116.54,
+      "uz": -204.7,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -333.89,
+      "uz": -196.57,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -271.61,
+      "uz": -54.86,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -176.16,
+      "uz": -81.46,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -135.38,
+      "uz": -157.16,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -420.85,
+      "uz": -73.23,
+      "address": "Ponte Conde Maurício de Nassau",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -361.88,
+      "uz": 97.87,
+      "address": "Ponte Buarque de Macedo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 98.17,
+      "uz": 1135.82,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 54.42,
+      "uz": 198.39,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -153.02,
+      "uz": 124.03,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -216.95,
+      "uz": 72.83,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -231.16,
+      "uz": 62.81,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -131.08,
+      "uz": -227.52,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -330.69,
+      "uz": -214.6,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -338.3,
+      "uz": 26.96,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -185.75,
+      "uz": -84.8,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -125.24,
+      "uz": -157.38,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -414.24,
+      "uz": -71.89,
+      "address": "Ponte Conde Maurício de Nassau",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -335.98,
+      "uz": 91.08,
+      "address": "Ponte Buarque de Macedo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 92.33,
+      "uz": 1100.42,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -199.09,
+      "uz": 281.88,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -79.5,
+      "uz": 457.77,
+      "address": "Travessa Tiradentes",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -110.14,
+      "uz": 229.45,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 15.73,
+      "uz": 205.3,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 32.7,
+      "uz": 147.41,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -164.48,
+      "uz": 130.71,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -239.43,
+      "uz": 175.46,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -216.83,
+      "uz": 63.81,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -227.2,
+      "uz": 53.57,
+      "address": "Rua Mariz E Barros",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -261.36,
+      "uz": -367.11,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -136.15,
+      "uz": -240.54,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -328.82,
+      "uz": -227.18,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -347.78,
+      "uz": 17.72,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -149.05,
+      "uz": -30.59,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -118.63,
+      "uz": -154.38,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -394.29,
+      "uz": -68.44,
+      "address": "Ponte Conde Maurício de Nassau",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 22.01,
+      "uz": 740.63,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -312.06,
+      "uz": 82.84,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 91.34,
+      "uz": 1066.58,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -56.58,
+      "uz": 448.98,
+      "address": "Travessa Tiradentes",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -116.42,
+      "uz": 219.32,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 13.41,
+      "uz": 197.17,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 34.47,
+      "uz": 162.55,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -207.58,
+      "uz": 149.75,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -210.66,
+      "uz": 62.47,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -225.87,
+      "uz": 43.21,
+      "address": "Rua Mariz E Barros",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -297.52,
+      "uz": -307.55,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -141.67,
+      "uz": -253.34,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -332.68,
+      "uz": -243.21,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -157.1,
+      "uz": -32.59,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -105.62,
+      "uz": -155.49,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -221.35,
+      "uz": -321.02,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -300.38,
+      "uz": -438.13,
+      "address": "Ponte Giratória",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 19.92,
+      "uz": 728.06,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -220.47,
+      "uz": 244.81,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -12.38,
+      "uz": 434.06,
+      "address": "Travessa Tiradentes",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 14.08,
+      "uz": 190.49,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 39.32,
+      "uz": 193.05,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -247.92,
+      "uz": 178.25,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -201.96,
+      "uz": 59.69,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -222.13,
+      "uz": 23.73,
+      "address": "Rua Mariz E Barros",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -149.93,
+      "uz": -268.48,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -332.57,
+      "uz": -259.58,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -176.16,
+      "uz": -37.05,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -108.16,
+      "uz": -166.96,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -174.4,
+      "uz": -278.17,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -284.51,
+      "uz": -414.76,
+      "address": "Ponte Giratória",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 9.23,
+      "uz": 729.72,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -171.31,
+      "uz": 359.25,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 13.08,
+      "uz": 427.38,
+      "address": "Travessa Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -130.97,
+      "uz": 194.94,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 19.92,
+      "uz": 181.92,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -236.34,
+      "uz": 209.75,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -194.13,
+      "uz": 57.35,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -216.83,
+      "uz": 59.02,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -278.45,
+      "uz": -328.04,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -167.13,
+      "uz": -293.86,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -331.24,
+      "uz": -274.38,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -183.55,
+      "uz": -37.38,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -115.32,
+      "uz": -179.54,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -205.7,
+      "uz": -305.33,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -263.24,
+      "uz": -392.94,
+      "address": "Ponte Giratória",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -11.83,
+      "uz": 727.5,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 59.04,
+      "uz": 715.81,
+      "address": "Rua Bernardo Vieira de Melo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -163.6,
+      "uz": 387.19,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -110.91,
+      "uz": 458.55,
+      "address": "Travessa Tiradentes",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -141.33,
+      "uz": 180.36,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 36.45,
+      "uz": 175.8,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 51.22,
+      "uz": 231.9,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -262.69,
+      "uz": 155.42,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -184.98,
+      "uz": 56.46,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -215.95,
+      "uz": 53.34,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -175.28,
+      "uz": -302.32,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -327.5,
+      "uz": -290.52,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -299.17,
+      "uz": 52.23,
+      "address": "Rua Madre De Deus",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -202.18,
+      "uz": -42.5,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -137.81,
+      "uz": -151.71,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -18.22,
+      "uz": 731.51,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 60.48,
+      "uz": 740.08,
+      "address": "Rua Bernardo Vieira de Melo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -162.06,
+      "uz": 418.36,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -139.35,
+      "uz": 467.45,
+      "address": "Travessa Tiradentes",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -147.51,
+      "uz": 170.34,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 66.76,
+      "uz": 273.31,
+      "address": "Rua Vital De Oliveira",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -276.13,
+      "uz": 130.38,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -180.9,
+      "uz": 54.24,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -207.36,
+      "uz": 56.02,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -271.06,
+      "uz": -334.94,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -184.32,
+      "uz": -313.68,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -325.07,
+      "uz": -305.89,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -329.92,
+      "uz": -13.67,
+      "address": "Rua Álvares Cabral",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -147.18,
+      "uz": -151.82,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 58.38,
+      "uz": 656.36,
+      "address": "Rua Do Ocidente",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -170.1,
+      "uz": 330.64,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -156.32,
+      "uz": 157.09,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 3.16,
+      "uz": 220.1,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 83.4,
+      "uz": 282.0,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -172.31,
+      "uz": 50.9,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -203.06,
+      "uz": 54.9,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -265.0,
+      "uz": -343.73,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -321.32,
+      "uz": -319.8,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -339.29,
+      "uz": -9.22,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -152.69,
+      "uz": -152.71,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -452.81,
+      "uz": -90.7,
+      "address": "Ponte Conde Maurício de Nassau",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -11.5,
+      "uz": 797.52,
+      "address": "Rua Primavera",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 89.13,
+      "uz": 655.7,
+      "address": "Rua Do Ocidente",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -182.01,
+      "uz": 292.91,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -74.54,
+      "uz": 460.66,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -158.2,
+      "uz": 152.98,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 2.94,
+      "uz": 203.96,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 89.58,
+      "uz": 295.58,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -167.68,
+      "uz": 50.23,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -197.44,
+      "uz": 53.57,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -320.11,
+      "uz": -331.6,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -333.45,
+      "uz": 5.25,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -157.21,
+      "uz": -152.71,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -448.74,
+      "uz": -90.59,
+      "address": "Ponte Conde Maurício de Nassau",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 7.68,
+      "uz": 792.73,
+      "address": "Rua Primavera",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 107.1,
+      "uz": 649.13,
+      "address": "Rua Do Ocidente",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -92.51,
+      "uz": 459.55,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 92.33,
+      "uz": 302.03,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -190.16,
+      "uz": 50.23,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -311.62,
+      "uz": -343.85,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -330.69,
+      "uz": 18.28,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -162.83,
+      "uz": -154.38,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -427.02,
+      "uz": -86.36,
+      "address": "Ponte Conde Maurício de Nassau",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 102.25,
+      "uz": 611.95,
+      "address": "Rua De São Jorge",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -84.46,
+      "uz": 357.92,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -100.99,
+      "uz": 463.89,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -9.73,
+      "uz": 204.74,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 96.41,
+      "uz": 311.83,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -152.25,
+      "uz": 49.78,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -180.24,
+      "uz": 47.44,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -301.59,
+      "uz": -354.2,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -320.66,
+      "uz": 28.52,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -175.17,
+      "uz": -155.71,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -421.18,
+      "uz": -85.69,
+      "address": "Ponte Conde Maurício de Nassau",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 107.43,
+      "uz": 576.1,
+      "address": "Rua De São Jorge",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -79.94,
+      "uz": 390.09,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -111.91,
+      "uz": 462.67,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -158.2,
+      "uz": 148.52,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -17.45,
+      "uz": 205.52,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 100.6,
+      "uz": 322.63,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -146.4,
+      "uz": 62.03,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -172.75,
+      "uz": 46.55,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -292.22,
+      "uz": -359.1,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -316.03,
+      "uz": 40.43,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -183.22,
+      "uz": -156.94,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -393.19,
+      "uz": -79.35,
+      "address": "Ponte Conde Maurício de Nassau",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 98.06,
+      "uz": 533.02,
+      "address": "Rua De São Jorge",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -76.75,
+      "uz": 425.49,
+      "address": "Rua Do Brum",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -126.45,
+      "uz": 465.9,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -149.82,
+      "uz": 162.88,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -26.93,
+      "uz": 208.64,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 104.57,
+      "uz": 332.54,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -145.3,
+      "uz": 56.02,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -163.05,
+      "uz": 43.33,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -308.65,
+      "uz": 55.13,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -193.03,
+      "uz": -159.72,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -389.44,
+      "uz": -77.35,
+      "address": "Ponte Conde Maurício de Nassau",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 101.59,
+      "uz": 526.68,
+      "address": "Rua Do Moinho",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -147.84,
+      "uz": 166.0,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -39.82,
+      "uz": 208.19,
+      "address": "Rua Barão Rodrigues Mendes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 112.5,
+      "uz": 346.12,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -149.49,
+      "uz": 44.77,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -154.45,
+      "uz": 36.87,
+      "address": "Rua Madre De Deus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -312.4,
+      "uz": -286.63,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -301.59,
+      "uz": -17.23,
+      "address": "Rua Álvares Cabral",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -205.92,
+      "uz": -161.17,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -134.5,
+      "uz": 480.03,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -143.98,
+      "uz": 170.01,
+      "address": "Rua Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -44.78,
+      "uz": 217.43,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 115.37,
+      "uz": 358.36,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -140.67,
+      "uz": 44.77,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -149.38,
+      "uz": 31.97,
+      "address": "Rua Madre De Deus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -314.82,
+      "uz": -272.93,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -214.96,
+      "uz": -162.06,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 120.22,
+      "uz": 684.86,
+      "address": "Rua De São Jorge",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -129.98,
+      "uz": 495.62,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -41.7,
+      "uz": 229.23,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 119.44,
+      "uz": 368.6,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -132.08,
+      "uz": 41.88,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -152.14,
+      "uz": 18.39,
+      "address": "Rua Madre De Deus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -322.43,
+      "uz": -259.24,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -221.24,
+      "uz": -163.73,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -128.77,
+      "uz": 500.96,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -38.72,
+      "uz": 239.03,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 123.41,
+      "uz": 378.06,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -122.27,
+      "uz": 36.09,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -141.33,
+      "uz": 36.76,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -226.64,
+      "uz": -164.17,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 115.26,
+      "uz": 727.39,
+      "address": "Rua De São Jorge",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -127.45,
+      "uz": 513.43,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -38.06,
+      "uz": 248.27,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 132.12,
+      "uz": 398.88,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -114.66,
+      "uz": 36.87,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -232.93,
+      "uz": -164.95,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 111.18,
+      "uz": 745.75,
+      "address": "Rua De São Jorge",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -128.33,
+      "uz": 528.12,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 134.32,
+      "uz": 407.68,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -135.49,
+      "uz": 34.53,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -243.73,
+      "uz": -166.51,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 106.88,
+      "uz": 762.79,
+      "address": "Rua De São Jorge",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -122.27,
+      "uz": 528.68,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -28.47,
+      "uz": 267.3,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 138.73,
+      "uz": 419.14,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -104.19,
+      "uz": 32.86,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -131.52,
+      "uz": 34.53,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -255.85,
+      "uz": -168.85,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -113.12,
+      "uz": 526.01,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -20.97,
+      "uz": 269.31,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 143.69,
+      "uz": 431.72,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -98.9,
+      "uz": 30.64,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -120.06,
+      "uz": 31.97,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -251.88,
+      "uz": -178.31,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -100.55,
+      "uz": 527.23,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -10.72,
+      "uz": 270.64,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 146.89,
+      "uz": 442.52,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -93.72,
+      "uz": 29.41,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -113.45,
+      "uz": 30.41,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -241.85,
+      "uz": -174.75,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 104.01,
+      "uz": 794.4,
+      "address": "Rua do Pilar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -88.65,
+      "uz": 521.33,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -4.88,
+      "uz": 269.75,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 150.42,
+      "uz": 454.32,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -84.79,
+      "uz": 30.75,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -107.39,
+      "uz": 27.41,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -234.25,
+      "uz": -174.08,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 109.41,
+      "uz": 800.08,
+      "address": "Rua do Pilar",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -75.09,
+      "uz": 520.22,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 1.95,
+      "uz": 268.75,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 155.16,
+      "uz": 467.79,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -68.37,
+      "uz": 20.62,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -94.93,
+      "uz": 23.51,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -225.76,
+      "uz": -171.63,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 112.06,
+      "uz": 794.07,
+      "address": "Rua De São Jorge",
+      "pole_type": "POSTE COMUM",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -64.4,
+      "uz": 516.32,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 8.12,
+      "uz": 266.74,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 158.13,
+      "uz": 476.81,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -62.53,
+      "uz": 19.28,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -85.89,
+      "uz": 24.4,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -216.83,
+      "uz": -171.63,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 76.79,
+      "uz": 765.12,
+      "address": "Rua Bernardo Vieira de Melo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -68.92,
+      "uz": 504.41,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 16.61,
+      "uz": 256.73,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 161.88,
+      "uz": 488.27,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -92.51,
+      "uz": 19.5,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -211.1,
+      "uz": -171.97,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -72.78,
+      "uz": 498.85,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 14.08,
+      "uz": 248.15,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -51.84,
+      "uz": 16.94,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -92.29,
+      "uz": 11.6,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -202.51,
+      "uz": -168.4,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -73.99,
+      "uz": 482.93,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 10.22,
+      "uz": 239.69,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -84.9,
+      "uz": 20.95,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -193.69,
+      "uz": -166.4,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 58.16,
+      "uz": 782.38,
+      "address": "Rua Primavera",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -74.76,
+      "uz": 472.02,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 10.33,
+      "uz": 232.46,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -76.3,
+      "uz": 21.28,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": 27.08,
+      "uz": 785.38,
+      "address": "Rua Primavera",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -96.7,
+      "uz": 485.49,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -4.99,
+      "uz": 226.0,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -65.06,
+      "uz": 16.5,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -118.85,
+      "uz": 487.72,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -19.54,
+      "uz": 232.35,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -110.91,
+      "uz": 506.64,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -18.33,
+      "uz": 247.93,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -90.08,
+      "uz": 503.63,
+      "address": "Praça Tiradentes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -5.54,
+      "uz": 244.81,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 3.05,
+      "uz": 254.39,
+      "address": "Praça Do Arsenal",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 12.64,
+      "uz": 1022.83,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 22.34,
+      "uz": 1031.96,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 27.63,
+      "uz": 1028.4,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 28.95,
+      "uz": 1039.97,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 31.71,
+      "uz": 1052.55,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 38.43,
+      "uz": 1083.83,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 14.52,
+      "uz": 1087.95,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 18.59,
+      "uz": 1064.02,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 15.07,
+      "uz": 1057.23,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 14.41,
+      "uz": 1046.99,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 8.12,
+      "uz": 1066.47,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 6.47,
+      "uz": 1059.01,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 0.08,
+      "uz": 1053.78,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -6.1,
+      "uz": 1047.88,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -15.57,
+      "uz": 1056.78,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -5.32,
+      "uz": 1061.12,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -2.68,
+      "uz": 1039.86,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -3.12,
+      "uz": 1057.01,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 17.05,
+      "uz": 1060.35,
+      "address": "Praça Da Comunidade Luso Brasileira",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -78.84,
+      "uz": 1002.79,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -120.94,
+      "uz": 930.55,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -86.11,
+      "uz": 1057.78,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -83.58,
+      "uz": 1082.83,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -84.24,
+      "uz": 1123.24,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -61.65,
+      "uz": 1151.96,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -63.63,
+      "uz": 1112.78,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -65.94,
+      "uz": 1076.93,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -59.66,
+      "uz": 1180.79,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -412.36,
+      "uz": 118.36,
+      "address": "Ponte Buarque de Macedo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -383.49,
+      "uz": 112.68,
+      "address": "Ponte Buarque de Macedo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -358.69,
+      "uz": 106.22,
+      "address": "Ponte Buarque de Macedo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -334.66,
+      "uz": 98.87,
+      "address": "Ponte Buarque de Macedo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -306.33,
+      "uz": 92.86,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 164.63,
+      "uz": 500.85,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 172.9,
+      "uz": 525.68,
+      "address": "Avenida Alfredo Lisboa",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -112.02,
+      "uz": 123.48,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -27.81,
+      "uz": 199.95,
+      "address": "Rua Barão Rodrigues Mendes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -47.32,
+      "uz": 209.3,
+      "address": "Rua Barão Rodrigues Mendes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -55.58,
+      "uz": 217.88,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -49.96,
+      "uz": 227.45,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -45.77,
+      "uz": 236.47,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -45.0,
+      "uz": 242.37,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -42.03,
+      "uz": 253.5,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -39.49,
+      "uz": 264.07,
+      "address": "Rua Da Guia",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -75.64,
+      "uz": 39.76,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -62.97,
+      "uz": 44.1,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -74.1,
+      "uz": 35.87,
+      "address": "Rua Do Bom Jesus",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -53.93,
+      "uz": 13.83,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -43.46,
+      "uz": 9.6,
+      "address": "Avenida Rio Branco",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -196.44,
+      "uz": -85.14,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -136.93,
+      "uz": -28.25,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -128.33,
+      "uz": -26.14,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -109.7,
+      "uz": -23.8,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -82.37,
+      "uz": -17.79,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -68.26,
+      "uz": -16.68,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -56.69,
+      "uz": -13.56,
+      "address": "Rua Marquês de Olinda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -110.8,
+      "uz": -66.88,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -95.92,
+      "uz": -61.98,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -83.14,
+      "uz": -59.31,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -66.16,
+      "uz": -50.18,
+      "address": "Rua Vigário Tenrio",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -274.59,
+      "uz": -373.57,
+      "address": "Avenida Cais Da Alfândega",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -68.81,
+      "uz": 124.48,
+      "address": "Rua Domingos José Martins",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -99.34,
+      "uz": 87.07,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -118.19,
+      "uz": 96.2,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -85.45,
+      "uz": 78.5,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -76.08,
+      "uz": 71.71,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -69.47,
+      "uz": 68.15,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -59.0,
+      "uz": 60.58,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -51.62,
+      "uz": 55.24,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -38.83,
+      "uz": 46.33,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -24.06,
+      "uz": 36.54,
+      "address": "Avenida Barbosa Lima",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": true
+    },
+    {
+      "ux": -154.01,
+      "uz": -115.53,
+      "address": "Rua Tomazina",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -152.03,
+      "uz": -119.65,
+      "address": "Rua Tomazina",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -133.62,
+      "uz": -115.53,
+      "address": "Rua Tomazina",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -135.38,
+      "uz": -196.23,
+      "address": "Rua Da Assembleia",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -129.21,
+      "uz": -148.81,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -120.39,
+      "uz": -147.37,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -111.02,
+      "uz": -146.47,
+      "address": "Rua Da Moeda",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": false,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -187.85,
+      "uz": -176.31,
+      "address": "Rua Mariz E Barros",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -185.86,
+      "uz": -195.12,
+      "address": "Rua Mariz E Barros",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -376.32,
+      "uz": -60.31,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -312.51,
+      "uz": 77.17,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -329.48,
+      "uz": 46.22,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -362.21,
+      "uz": -8.33,
+      "address": "Avenida Cais Do Apolo",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -109.48,
+      "uz": 241.59,
+      "address": "Rua Barão Rodrigues Mendes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -122.93,
+      "uz": 248.04,
+      "address": "Rua Barão Rodrigues Mendes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -137.15,
+      "uz": 257.95,
+      "address": "Rua Barão Rodrigues Mendes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -152.25,
+      "uz": 266.3,
+      "address": "Rua Barão Rodrigues Mendes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -160.29,
+      "uz": 270.86,
+      "address": "Rua Barão Rodrigues Mendes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -172.53,
+      "uz": 276.88,
+      "address": "Rua Barão Rodrigues Mendes",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -767.27,
+      "uz": 139.17,
+      "address": "Avenida Dantas Barreto",
+      "pole_type": "POSTE GIRAFA",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -789.31,
+      "uz": 116.91,
+      "address": "Avenida Dantas Barreto",
+      "pole_type": "POSTE GIRAFA",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 36.43,
+      "uz": 28.13,
+      "address": "Praça do Marco Zero",
+      "pole_type": "POSTE CIRCULAR",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -1.75,
+      "uz": -38.64,
+      "address": "Praça do Marco Zero",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -24.4,
+      "uz": -29.93,
+      "address": "Praça do Marco Zero",
+      "pole_type": "POSTE COMUM",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": -133.3,
+      "uz": -35.77,
+      "address": "Rua Dona Maria César",
+      "pole_type": "POSTE DE CONCRETO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 176.7,
+      "uz": 528.65,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE METÁLICO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 166.49,
+      "uz": 605.32,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE METÁLICO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 168.64,
+      "uz": 655.65,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE METÁLICO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 161.87,
+      "uz": 655.65,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE METÁLICO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 161.64,
+      "uz": 667.69,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE METÁLICO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 169.56,
+      "uz": 681.67,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE METÁLICO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 163.02,
+      "uz": 684.62,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE METÁLICO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 162.91,
+      "uz": 701.29,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE METÁLICO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 169.75,
+      "uz": 752.62,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE METÁLICO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 169.82,
+      "uz": 778.9,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE METÁLICO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 170.6,
+      "uz": 799.52,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE METÁLICO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 169.97,
+      "uz": 847.22,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE METÁLICO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 161.35,
+      "uz": 878.13,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE METÁLICO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 144.1,
+      "uz": 901.79,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE METÁLICO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 127.84,
+      "uz": 917.73,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE DE CONCRETO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 106.04,
+      "uz": 939.06,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE DE CONCRETO",
+      "is_led": true,
+      "is_rio_branco": false
+    },
+    {
+      "ux": 89.07,
+      "uz": 955.43,
+      "address": "Avenida Militar",
+      "pole_type": "POSTE DE CONCRETO",
+      "is_led": true,
+      "is_rio_branco": false
+    }
+  ],
+  "traffic_lights": [
+    {
+      "ux": -813.34,
+      "uz": -71.0,
+      "location": "Av. Dantas Barreto x Av. Guararapes"
+    },
+    {
+      "ux": -696.73,
+      "uz": -336.16,
+      "location": "Av. Nossa Senhora do Carmo x Rua Duque de Caxias"
+    },
+    {
+      "ux": -626.52,
+      "uz": -115.86,
+      "location": "Rua do Imperador x Rua 1º de Março"
+    },
+    {
+      "ux": -296.63,
+      "uz": 84.51,
+      "location": "Av. Rio Branco x Cais do Apolo"
+    },
+    {
+      "ux": -279.22,
+      "uz": -51.3,
+      "location": "Av. Marquez de Olinda x Rua Madre de Deus"
+    },
+    {
+      "ux": -469.24,
+      "uz": -717.99,
+      "location": "Cais de Santa Rita x Em frente ao Armazém 16"
+    },
+    {
+      "ux": -751.07,
+      "uz": 760.0,
+      "location": "Rua da Aurora x Av. Mário Melo"
+    },
+    {
+      "ux": -783.03,
+      "uz": 51.01,
+      "location": "Av. Dantas Barreto x Rua Siqueira Campos"
+    },
+    {
+      "ux": -802.98,
+      "uz": -136.68,
+      "location": "Av. Dantas Barreto x Rua Nova"
+    },
+    {
+      "ux": -594.23,
+      "uz": 168.34,
+      "location": "Av. Martins de Barros x Praça da República"
+    },
+    {
+      "ux": -361.88,
+      "uz": -65.32,
+      "location": "Cais do Apolo x Av. Marquez de Olinda"
+    },
+    {
+      "ux": -576.59,
+      "uz": -106.29,
+      "location": "Av. Martins de Barros x Rua 1º de Março"
+    },
+    {
+      "ux": 82.52,
+      "uz": 278.32,
+      "location": "Av. Alfredo Lisboa x Rua Vital de Oliveira"
+    },
+    {
+      "ux": -902.18,
+      "uz": 227.45,
+      "location": "Rua do Sol x Em frente ao Liceu de Artes de PE"
+    },
+    {
+      "ux": -610.76,
+      "uz": -332.94,
+      "location": "Av. Nossa Senhora do Carmo x Rua do Imperador"
+    },
+    {
+      "ux": -562.81,
+      "uz": -329.15,
+      "location": "Av. Nossa Senhora do Carmo x Av. Martins de Barros"
+    },
+    {
+      "ux": -643.27,
+      "uz": 30.64,
+      "location": "Rua do Imperador x Rua Siqueira Campos"
+    },
+    {
+      "ux": -666.09,
+      "uz": 183.59,
+      "location": "Pça. da República x Rua do Imperador"
+    },
+    {
+      "ux": -870.44,
+      "uz": -305.11,
+      "location": "Av. Nossa Senhora do Carmo x Av. Dantas Barreto"
+    },
+    {
+      "ux": -90.19,
+      "uz": 980.31,
+      "location": "Cais do Apolo x Em frente à Prefeitura do Recife"
+    },
+    {
+      "ux": -493.71,
+      "uz": -466.52,
+      "location": "Cais de Santa Rita x Av. Martins de Barros"
+    },
+    {
+      "ux": -897.99,
+      "uz": 525.01,
+      "location": "Rua da Aurora x Rua Mamede Simões"
+    },
+    {
+      "ux": -77.19,
+      "uz": 1069.81,
+      "location": "Cais do Apolo x Av. Militar"
+    },
+    {
+      "ux": -158.86,
+      "uz": 487.49,
+      "location": "Cais do Apolo x Em frente ao Tribunal Regional Federal"
+    },
+    {
+      "ux": -145.3,
+      "uz": 477.59,
+      "location": "Cais do Apolo x Em frente a Praça Tiradentes"
+    },
+    {
+      "ux": -392.97,
+      "uz": -563.03,
+      "location": "Ponte 12 de Setembro x Cais de Santa Rita"
+    },
+    {
+      "ux": -240.86,
+      "uz": -337.83,
+      "location": "Rua Madre de Deus x Av. Alfredo Lisboa"
+    },
+    {
+      "ux": -718.55,
+      "uz": 306.37,
+      "location": "Praça da República x Em frente ao Palácio das Princesas"
+    },
+    {
+      "ux": -549.48,
+      "uz": -677.47,
+      "location": "Cais de Santa Rita x Acesso ao terminal de ônibus"
+    },
+    {
+      "ux": -904.38,
+      "uz": -26.03,
+      "location": "Av. Guararapes x Estação BRT Guararapes, (Sub/Cid)"
+    },
+    {
+      "ux": -844.76,
+      "uz": -46.62,
+      "location": "Av. Guararapes x Estação BRT Guararapes, (Cid/Sub)"
+    }
+  ],
+  "bike_racks": [
+    {
+      "ux": 9.23,
+      "uz": 199.62,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -177.27,
+      "uz": 53.57,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -799.46,
+      "uz": -120.54,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -782.59,
+      "uz": 775.37,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -769.81,
+      "uz": -529.75,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -908.46,
+      "uz": -365.89,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -144.64,
+      "uz": 475.25,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -73.33,
+      "uz": 453.87,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -329.04,
+      "uz": -221.84,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -272.94,
+      "uz": -224.29,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -85.34,
+      "uz": 157.54,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -0.69,
+      "uz": 168.67,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -52.61,
+      "uz": 150.42,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -105.18,
+      "uz": 293.46,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -670.39,
+      "uz": 303.59,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -666.42,
+      "uz": 872.88,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -166.91,
+      "uz": 1037.3,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -137.92,
+      "uz": 947.36,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -555.43,
+      "uz": -223.95,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -891.27,
+      "uz": 513.21,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -726.05,
+      "uz": -383.7,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -846.08,
+      "uz": 16.16,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -96.48,
+      "uz": 974.52,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -591.25,
+      "uz": -96.71,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": 75.69,
+      "uz": 212.31,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -633.24,
+      "uz": -232.19,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -283.08,
+      "uz": 74.61,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": 136.64,
+      "uz": 695.44,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": 135.21,
+      "uz": 384.08,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -252.44,
+      "uz": -167.74,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -861.29,
+      "uz": -88.59,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -770.03,
+      "uz": 254.5,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -633.02,
+      "uz": -382.03,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -696.84,
+      "uz": -136.01,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": 51.77,
+      "uz": 177.58,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -796.04,
+      "uz": -561.36,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -741.37,
+      "uz": -222.06,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -622.33,
+      "uz": 942.01,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -164.7,
+      "uz": -157.83,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -36.41,
+      "uz": 90.3,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -176.71,
+      "uz": 135.72,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -723.51,
+      "uz": 979.42,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -750.52,
+      "uz": 1001.35,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -634.02,
+      "uz": -455.61,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": 112.5,
+      "uz": -323.03,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -693.86,
+      "uz": 814.55,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": 38.1,
+      "uz": 47.33,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -819.07,
+      "uz": 1047.99,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -903.94,
+      "uz": 124.14,
+      "name": "Paraciclo"
+    },
+    {
+      "ux": -643.6,
+      "uz": 943.24,
+      "name": "Paraciclo"
+    }
+  ],
+  "bike_stations": [
+    {
+      "ux": -85.67,
+      "uz": 867.98,
+      "name": "1 - Prefeitura"
+    },
+    {
+      "ux": -142.11,
+      "uz": 488.27,
+      "name": "2 - Praça Tiradentes"
+    },
+    {
+      "ux": 10.33,
+      "uz": 201.85,
+      "name": "3 - Praça do Arsenal"
+    },
+    {
+      "ux": -200.3,
+      "uz": 72.83,
+      "name": "4 - Boulevard Rio Branco"
+    },
+    {
+      "ux": -348.0,
+      "uz": -69.84,
+      "name": "5 - Paço Alfândega"
+    },
+    {
+      "ux": -510.46,
+      "uz": -445.37,
+      "name": "6 - Cais de Santa Rita"
+    },
+    {
+      "ux": -797.69,
+      "uz": 231.9,
+      "name": "7 - Praça da República"
+    },
+    {
+      "ux": -800.01,
+      "uz": -118.53,
+      "name": "8 - Praça da Independência"
+    },
+    {
+      "ux": -794.72,
+      "uz": 778.15,
+      "name": "13 - Tortura Nunca Mais"
+    },
+    {
+      "ux": -854.12,
+      "uz": 1062.91,
+      "name": "30 - SJCC"
+    }
+  ],
+  "trees": [
+    {
+      "ux": -679.97,
+      "uz": 294.62,
+      "species": "Baobá",
+      "is_heritage": true
+    }
+  ],
+  "monuments": []
+}

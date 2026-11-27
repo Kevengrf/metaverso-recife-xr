@@ -1,0 +1,62 @@
+# Blender 5.3.0 MTL File: 'None'
+# www.blender.org
+
+newmtl CoroaFloralBronze
+Ns 409.599976
+Ka 0.700000 0.700000 0.700000
+Kd 0.560000 0.600000 0.550000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+
+newmtl FusteAzul
+Ns 672.400024
+Ka 0.080000 0.080000 0.080000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+map_Kd -s 3 9 1 /Users/kevenwilliam2015gmail.com/Desktop/metaverso/RecifeVR_Unity/Assets/Recife3D/Generated/Tex_Brennand_Fuste_AzulTiles.png
+
+newmtl PedestalCeramica
+Ns 176.400024
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd -s 2 2 1 /Users/kevenwilliam2015gmail.com/Desktop/metaverso/RecifeVR_Unity/Assets/Recife3D/Generated/Tex_Brennand_Pedestal_Tiles.png
+
+newmtl PortaGrade
+Ns 384.399994
+Ka 0.800000 0.800000 0.800000
+Kd 0.100000 0.110000 0.130000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+
+newmtl RamosOrganicos
+Ns 250.000000
+Ka 0.050000 0.050000 0.050000
+Kd 0.640000 0.700000 0.650000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3
+
+newmtl SerpentesBronze
+Ns 462.399994
+Ka 0.800000 0.800000 0.800000
+Kd 0.150000 0.240000 0.230000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 3

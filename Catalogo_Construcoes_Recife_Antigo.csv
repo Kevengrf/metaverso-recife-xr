@@ -1,0 +1,464 @@
+Index,OSM_ID,Nome,Rua,Quadra,Altura_m,Largura_X_m,Profundidade_Z_m,Area_m2,Pos_X,Pos_Z
+1,696255753,Barão do Rio Branco,Avenida Alfredo Lisboa,0,4.0,2.5,2.5,0,24.3,31.4
+2,371959997,Caixa Cultural Recife (Antigo London & River Plate Bank / Bolsa de Valores PE/PB - 1912),Avenida Alfredo Lisboa,160,19.42,41.5,37.8,0,-17.0,56.1
+3,371960108,"Edifício Maurício de Nassau / Sul América (Esquina Marco Zero - 1978, 34m)",Avenida Marquês de Olinda,225,33.89,26.9,28.2,0,-51.0,-29.9
+4,371959971,Associação Comercial de Pernambuco - ACP (Palacete Eclético - 1915),Avenida Alfredo Lisboa,180,18.27,32.7,24.6,0,-50.5,35.6
+5,614307627,Antigo Banco London & Brazilian Bank / Santander Cultural (Eclético - 1915),Avenida Rio Branco,205,18.87,31.7,20.8,0,-65.0,4.4
+6,371960114,Sobrado Histórico Rosado (Colado à Caixa Cultural - Frente p/ Alfredo Lisboa),Rua do Bom Jesus,160,19.06,27.1,20.6,0,-11.2,76.8
+7,368198365,Sobrado Histórico Av. Marquês de Olinda 58,Avenida Marquês de Olinda,205,18.87,55.7,25.7,0,-83.0,0.3
+8,371960059,Sobrado Histórico Rua do Bom Jesus 160,Rua do Bom Jesus,160,19.06,27.7,21.3,0,-7.2,85.0
+9,371960073,Palacete Eclético Av. Marquês de Olinda 35,Avenida Marquês de Olinda,225,20.79,26.0,30.4,0,-81.0,-36.5
+10,371960080,Sobrado Histórico Verde Rua do Bom Jesus 164 (Frente p/ Alfredo Lisboa),Rua do Bom Jesus,160,19.06,25.5,13.9,0,-3.5,93.6
+11,371960051,Antiga Livraria Universal / Palacete Eclético Av. Rio Branco 50,Avenida Rio Branco,175,19.19,29.2,29.5,0,-80.7,53.2
+12,371954132,,Rua Vigário Tenório,245,19.86,18.6,20.9,0,-70.8,-68.6
+13,371960052,Galeria Ranulpho (Casarão Histórico Esquina Av. Rio Branco),Rua do Bom Jesus,156,15.51,27.0,24.3,0,-61.7,81.3
+14,371960032,,Rua Vigário Tenório,225,18.72,12.6,28.6,0,-94.3,-39.6
+15,371960039,"Edifício Bom Jesus (1954, 5 pavimentos - Frente dupla Alfredo Lisboa)",Rua do Bom Jesus,160,21.18,26.1,18.7,0,-2.1,102.4
+16,371960099,Sobrado Colonial Rua do Bom Jesus 137,Rua do Bom Jesus,156,15.51,24.2,19.8,0,-57.9,88.7
+17,371959987,Sobrado Eclético Av. Rio Branco 58,Avenida Rio Branco,175,19.19,24.1,29.8,0,-87.5,60.4
+18,51816211,Frisabor,Avenida Alfredo Lisboa,186,11.1,57.0,84.5,0,-40.6,-99.0
+19,371960180,Sobrado Colonial Rua do Bom Jesus 143,Rua do Bom Jesus,156,15.46,19.2,15.0,0,-53.7,93.9
+20,371960118,,Rua do Bom Jesus,160,21.18,24.3,13.2,0,1.9,110.2
+21,371960019,Edifício Garagem Marquês de Olinda 55,Avenida Marquês de Olinda,225,18.72,13.2,30.1,0,-102.2,-41.5
+22,371954129,Empresarial Alberto Aguiar,Rua Vigário Tenório,245,20.45,16.0,29.4,0,-80.1,-76.5
+23,371960074,Sobrado Eclético Av. Rio Branco 66,Avenida Rio Branco,175,19.32,26.8,32.7,0,-92.3,62.6
+24,371960089,Centro Cultural Marta Almeida,Rua do Bom Jesus,156,17.32,22.4,21.7,0,-50.3,101.1
+25,371959969,Sobrado Institucional Rua do Bom Jesus 188 (1947),Rua do Bom Jesus,160,17.36,25.0,14.0,0,4.9,117.1
+26,371960141,,Avenida Marquês de Olinda,225,18.38,12.1,30.8,0,-109.7,-43.3
+27,371960084,Centro de Artesanato de Pernambuco,Avenida Alfredo Lisboa,26,11.9,51.8,100.8,0,54.1,106.3
+28,371960022,,Rua do Bom Jesus,160,17.36,24.6,11.8,0,7.2,123.7
+29,371960101,Sobrado Colonial Rua do Bom Jesus 163,Rua do Bom Jesus,156,17.32,23.4,17.8,0,-50.0,113.9
+30,371954136,,Rua Vigário Tenório,245,17.93,23.2,39.8,0,-90.1,-87.2
+31,371960116,Edifício Comercial Av. Rio Branco 76,Avenida Rio Branco,175,18.08,24.9,24.0,0,-110.3,60.9
+32,371960160,,Rua do Bom Jesus,156,20.2,20.5,17.7,0,-44.2,118.5
+33,371959977,Sobrado Eclético Av. Marquês de Olinda 85 (Tombado IPHAN),Avenida Marquês de Olinda,225,18.38,17.9,32.1,0,-117.9,-47.8
+34,371960144,,Avenida Barbosa Lima,175,20.01,23.1,24.2,0,-107.3,71.4
+35,368198366,"Conjunto Empresarial Dona Maria César (Blocos A-E, 1962)",Rua Dona Maria Cesar,200,20.29,42.2,44.5,0,-128.7,10.0
+36,371960098,Sindicato dos Trabalhadores dos Serviços Portuários (1967),Rua do Bom Jesus,160,14.74,25.0,11.8,0,9.1,129.4
+37,371960095,,Rua do Bom Jesus,160,14.74,25.2,11.6,0,11.1,135.3
+38,371954121,1987 Downtown Bar Recife,Rua Vigário Tenório,245,17.93,25.7,37.4,0,-107.1,-85.1
+39,371960024,Embaixada de Pernambuco - Bonecos Gigantes de Olinda,Rua do Bom Jesus,156,20.2,24.6,19.9,0,-44.8,130.3
+40,371960091,,Rua Domingos José Martins,155,13.71,18.0,21.8,0,-92.5,102.1
+41,371960174,Palacete Esquina Av. Rio Branco 104 (Esq. Rua da Guia / Barbosa Lima),Avenida Rio Branco,175,20.01,31.7,40.9,0,-121.8,69.8
+42,371960125,,Rua do Bom Jesus,160,16.25,25.2,11.1,0,13.1,141.2
+43,371960001,Motto by Hilton Recife (Edifício Erwin Luciano Friedheim),R. Domingos José Martins,155,13.71,24.5,20.9,0,-87.2,115.3
+44,371959975,,Rua do Bom Jesus,156,14.47,25.4,21.4,0,-39.3,139.4
+45,371960097,,Rua da Guia,155,13.71,20.6,24.1,0,-99.7,109.1
+46,371960147,Centro Cultural Judaico / Anexo Sinagoga,Rua do Bom Jesus,156,14.47,24.5,20.2,0,-31.5,144.4
+47,371960183,,Rua do Bom Jesus,160,16.25,25.9,12.7,0,15.3,147.5
+48,371960076,,Rua da Guia,155,2.88,22.2,16.8,0,-82.3,126.4
+49,371960169,Sobrado Eclético Av. Marquês de Olinda 105 (Tombado IPHAN),Avenida Marquês de Olinda,235,21.03,16.4,32.6,0,-142.9,-51.2
+50,371960112,Sinagoga Kahal Zur Israel (Primeira Sinagoga das Américas - Séc. XVII),Rua do Bom Jesus,156,14.47,23.0,17.1,0,-27.7,152.4
+51,371960021,,Rua do Bom Jesus,160,16.25,24.8,10.2,0,17.9,154.1
+52,371954126,,Avenida Alfredo Lisboa,245,11.04,19.4,22.5,0,-98.3,-122.6
+53,371960061,,Rua do Bom Jesus,156,21.07,22.6,15.5,0,-24.7,158.9
+54,371960177,Espaço Cultural Entrelaços (Sobrado Histórico nº 111),Avenida Marquês de Olinda,235,21.03,12.6,32.7,0,-152.4,-52.0
+55,371954127,,Rua Vigário Tenório,255,25.64,17.6,26.6,0,-132.7,-96.6
+56,371959986,Casarão Esquina Praça do Arsenal 227,Rua do Bom Jesus,156,22.63,22.8,15.0,0,-21.5,165.6
+57,371960136,"Edifício dos Despachantes Aduaneiros do Recife (1969, 10 pavimentos - 34m)",Praça Arsenal da Marinha,160,45.51,25.6,19.7,0,17.1,166.2
+58,371959990,,Avenida Marquês de Olinda,235,20.01,12.7,32.6,0,-159.3,-53.2
+59,371971779,"Edifício Citibank (Modernista - 1961, 25m)",Avenida Marquês de Olinda,215,26.77,29.8,28.6,0,-167.9,-5.8
+60,371960148,,Rua Domingos José Martins,155,26.97,38.2,45.4,0,-70.6,153.6
+61,371960153,,Avenida Rio Branco,170,2.98,23.9,11.3,0,-157.4,62.4
+62,371954118,"Edifício Canavial (1965, 25m)",Rua Vigário Tenório,255,25.64,17.3,28.8,0,-143.0,-96.8
+63,371960173,Venda Bom Jesus,Praça Arsenal da Marinha,156,22.63,22.1,13.8,0,-18.8,173.7
+64,371960054,,Avenida Marquês de Olinda,235,20.01,13.0,32.7,0,-166.4,-54.4
+65,371959968,,Avenida Rio Branco,170,2.98,20.9,14.5,0,-156.7,78.2
+66,371960042,,Rua Domingos José Martins,155,9.98,19.8,13.8,0,-58.1,168.6
+67,371959996,Venda Bom Jesus,Praça Arsenal da Marinha,156,18.63,20.1,12.3,0,-16.0,179.4
+68,574199331,Museu a Céu Aberto,Bairro do Recife,0,11.0,22.3,16.1,0,29.4,179.0
+69,371790942,,Rua da Moeda,275,16.34,29.0,26.7,0,-131.5,-125.7
+70,371960093,Guia restaurant,Rua da Guia,150,4.71,20.4,13.0,0,-110.2,146.1
+71,371960041,Edifício Comercial Av. Rio Branco 139,Avenida Rio Branco,195,18.56,12.1,26.0,0,-181.0,31.0
+72,371960078,"Edifício Alfredo Fernandes (1948, 6 pavimentos)",Avenida Barbosa Lima,171,23.92,52.5,41.8,0,-154.2,99.6
+73,371960002,Bois voador,Rua da Guia,150,2.29,25.8,17.1,0,-123.4,136.9
+74,371960151,,Rua do Apolo,150,6.87,26.5,16.1,0,-119.7,140.6
+75,619552658,,Cais do Porto do Recife,26,2.5,12.7,34.2,0,70.7,171.5
+76,371960015,,Rua da Guia,150,12.51,20.9,13.6,0,-116.1,144.8
+77,371960150,Xxx,Rua do Apolo,150,2.45,28.2,18.1,0,-129.7,133.1
+78,371971778,Agência Histórica Bradesco (Antigo Banco Nacional Ultramarino),Avenida Marquês de Olinda,215,18.62,17.7,26.6,0,-186.1,-9.1
+79,371960033,,Avenida Rio Branco,170,20.01,16.3,23.2,0,-171.9,72.5
+80,371960145,,Avenida Marquês de Olinda,235,23.97,20.4,34.1,0,-177.8,-56.5
+81,371960130,,Rua da Guia,150,8.32,20.5,12.9,0,-111.8,151.3
+82,371790948,,Rua Vigário Tenório,260,15.44,13.1,26.6,0,-163.4,-96.3
+83,371960122,,Rua da Guia,150,8.32,25.6,18.0,0,-110.4,157.1
+84,371960166,,Rua da Guia,150,10.91,27.1,17.6,0,-103.3,162.8
+85,371960119,Paço do Frevo (Antiga Western Telegraph Company - Tombado),Praça do Arsenal,155,22.67,31.6,33.8,0,-48.2,186.8
+86,371960088,Armazem Rio Branco,Rua Álvares Cabral,195,21.84,15.9,31.1,0,-190.6,32.1
+87,371954133,,Rua Vigário Tenório,260,15.44,13.4,27.1,0,-168.7,-98.7
+88,619552657,Cais da Lingueta,Avenida Alfredo Lisboa,26,4.04,55.7,62.2,0,86.7,175.7
+89,371971777,,Avenida Marquês de Olinda,215,19.62,11.6,25.7,0,-195.7,-10.8
+90,371960030,,Avenida Marquês de Olinda,235,23.97,12.7,32.9,0,-187.6,-58.3
+91,371960164,Barracao da Guia,Rua da Guia,150,10.91,20.4,15.1,0,-92.6,174.2
+92,605743410,,Rua da Guia,150,10.91,22.4,17.0,0,-100.6,170.4
+93,371960139,,Rua do Apolo,150,8.15,21.4,15.2,0,-140.3,139.8
+94,371960007,,Avenida Rio Branco,170,18.89,43.3,34.1,0,-184.8,79.7
+95,371960037,,Rua do Apolo,150,10.25,22.4,13.3,0,-135.0,149.3
+96,371960103,,Rua do Apolo,150,10.25,26.8,19.9,0,-129.9,155.5
+97,371971776,Sobrado Histórico Av. Marquês de Olinda 150 (Tombado IPHAN),Avenida Marquês de Olinda,215,19.62,11.6,25.6,0,-202.5,-12.7
+98,371954119,,Rua Vigário Tenório,260,15.44,11.5,26.6,0,-176.0,-102.4
+99,371960003,,Rua do Apolo,150,8.15,17.1,12.0,0,-141.0,147.2
+100,371960046,Sobrado Histórico Av. Marquês de Olinda 151 (Tombado IPHAN),Avenida Marquês de Olinda,235,19.63,13.0,32.4,0,-194.7,-60.6
+101,371960155,Edifício Bancário / Comercial Av. Rio Branco 155,Avenida Rio Branco,195,21.84,18.3,36.9,0,-202.3,33.4
+102,371952009,Edifício São Gabriel (1953),Rua da Assembleia,280,10.45,20.7,24.8,0,-158.0,-131.1
+103,371960133,,Avenida Alfredo Lisboa,142,15.23,28.3,35.8,0,35.6,203.3
+104,371959981,,Rua da Guia,150,10.91,26.4,22.2,0,-96.2,184.1
+105,371954131,,Rua Vigário Tenório,260,8.31,11.2,27.3,0,-182.3,-101.2
+106,371960185,,Rua da Guia,150,12.78,20.9,16.1,0,-87.2,190.8
+107,371790932,,Rua da Moeda,290,18.13,24.8,32.6,0,-125.5,-168.5
+108,371960142,,Rua do Apolo,150,10.25,21.9,15.9,0,-126.9,168.0
+109,371960064,,Rua do Apolo,150,10.39,15.2,12.2,0,-124.8,172.9
+110,371959994,Museu de Artes Afro-Brasil Rolando Toro / Bodega de Véio,Rua Mariz e Barros,195,21.52,14.4,39.6,0,-210.8,32.7
+111,371954125,,Rua Vigário Tenório,260,8.31,10.3,27.3,0,-186.9,-103.8
+112,371960159,Arsenal do Sabor,Rua da Guia,150,12.41,19.3,12.6,0,-84.4,196.3
+113,371960068,Lanchonete Gelattus,Rua da Guia,150,12.41,20.6,14.3,0,-79.1,200.3
+114,371960035,Lanchonete Gelattus,Rua da Guia,150,6.83,15.8,10.9,0,-74.3,202.5
+115,51816220,,Cais do Porto do Recife,186,12.9,57.4,84.9,0,-91.4,-196.0
+116,605743412,,Rua do Apolo,150,13.78,22.7,17.2,0,-118.9,180.9
+117,371952013,Just Kone,Rua Tomazina,280,10.45,12.1,23.5,0,-171.8,-133.1
+118,371960018,,Rua do Apolo,150,13.78,22.9,16.2,0,-115.3,185.3
+119,371960081,,Rua do Apolo,150,13.78,21.5,13.1,0,-110.3,188.9
+120,371960104,,Rua do Apolo,150,14.06,20.5,15.2,0,-107.9,194.4
+121,371959974,,Rua da Guia,150,12.41,20.3,13.4,0,-79.0,208.4
+122,371959979,,Rua da Guia,150,10.8,20.1,15.1,0,-72.9,210.7
+123,371960062,Antigo Hotel / Café Libéral 1817 (Sobrado Tombado nº 174),Avenida Marquês de Olinda,220,19.06,11.2,25.8,0,-222.5,-16.4
+124,371952010,Just Kone,Rua Mariz e Barros,280,13.71,11.4,23.3,0,-179.8,-134.5
+125,371960027,Edifício Eclético Av. Marquês de Olinda 175 (Tombado IPHAN),Avenida Marquês de Olinda,240,21.02,14.3,31.6,0,-216.1,-64.9
+126,371952012,Just Kone,Rua da Moeda,280,10.5,6.9,11.7,0,-175.7,-142.4
+127,371960083,,Rua do Apolo,150,14.06,23.2,17.0,0,-105.8,200.7
+128,371961567,As Galerias,Praça do Arsenal,0,11.0,8.3,7.0,0,-62.7,219.3
+129,371960005,,Rua do Apolo,150,14.06,20.7,13.3,0,-101.8,206.0
+130,371960014,,Rua do Apolo,166,3.05,19.1,14.6,0,-185.4,135.8
+131,371954130,,Rua Vigário Tenório,265,3.49,6.7,16.9,0,-207.0,-100.4
+132,371960010,,Rua do Apolo,166,3.05,18.2,15.9,0,-190.3,129.4
+133,371945582,Mangue Oranje hostel,Rua da Moeda,295,8.99,14.6,33.3,0,-143.4,-181.9
+134,371959983,,Avenida Marquês de Olinda,220,19.06,11.7,26.0,0,-231.2,-18.7
+135,371961593,,Bairro do Recife,0,11.0,5.4,5.0,0,-69.7,222.4
+136,371961540,As Galerias,Rua da Guia,130,7.04,18.4,13.3,0,-65.4,224.5
+137,371960123,,Rua do Apolo,150,5.25,17.1,12.2,0,-102.0,210.9
+138,372106203,Coluna de Cristal,Bairro do Recife,0,32.0,0.9,0.8,0,216.5,-91.2
+139,371954122,,Rua Mariz e Barros,265,9.57,7.8,10.1,0,-205.8,-115.7
+140,371961577,,Rua do Apolo,145,18.66,31.5,22.4,0,-161.6,173.4
+141,371961596,,Rua da Guia,0,11.0,6.1,5.2,0,-74.0,225.4
+142,371945587,Brotfabrik,Rua da Moeda,295,8.99,18.3,34.5,0,-156.2,-179.1
+143,371960184,,Rua Mariz e Barros,190,18.57,30.7,21.2,0,-237.6,12.5
+144,605743414,Edifício Alva (6 pavimentos),Avenida Marquês de Olinda,240,20.58,18.2,16.9,0,-229.8,-62.1
+145,371954123,,Rua Vigário Tenório,265,3.49,9.8,25.8,0,-213.5,-106.3
+146,371960009,,Rua do Apolo,150,6.11,13.2,9.6,0,-100.2,216.4
+147,371961515,,Rua da Guia,130,7.04,18.0,13.2,0,-63.2,230.4
+148,371960163,Edifício Marquês de Olinda (16m),Rua Vigário Tenório,240,21.02,18.5,15.6,0,-227.1,-76.4
+149,371960187,,Rua do Apolo,150,7.57,21.2,16.0,0,-94.3,220.7
+150,371961602,,Rua do Apolo,145,21.25,29.8,20.5,0,-177.0,163.1
+151,371961559,CESAR - Centro de Estudos e Sistemas Avançados do Recife (Sede Apolo),Rua do Apolo,145,21.25,33.0,25.3,0,-184.1,155.8
+152,371951535,,Rua Mariz e Barros,285,13.29,7.6,8.9,0,-201.5,-133.0
+153,371960012,,Cais do Apolo,166,4.19,63.4,53.4,0,-205.5,126.9
+154,371945584,Brotfabrik,Rua da Moeda,295,9.49,12.3,18.2,0,-167.0,-174.9
+155,371961606,Banheiro Público,Rua Barão Rodrigues Mendes,130,5.37,7.8,6.0,0,-79.8,228.6
+156,371961600,Cine-Teatro Apolo,Rua do Apolo,145,12.17,40.4,29.9,0,-156.9,184.8
+157,371961612,,Rua do Apolo,145,21.25,35.5,26.7,0,-174.0,170.2
+158,371961494,,Rua da Guia,130,7.04,16.9,12.4,0,-61.0,235.7
+159,371954135,Burburinho,Rua Vigário Tenório,265,13.79,12.1,25.0,0,-223.8,-105.4
+160,371960171,Edifício Bancário Av. Marquês de Olinda 200 (Tombado IPHAN),Avenida Marquês de Olinda,220,20.18,29.6,29.2,0,-246.3,-23.1
+161,371951506,,Rua da Moeda,285,7.43,9.0,14.0,0,-201.4,-144.6
+162,371959989,Edifício Álvaro Silva Oliveira (4 pavimentos),Avenida Marquês de Olinda,240,21.03,12.0,28.3,0,-238.8,-66.7
+163,371961571,,Rua do Apolo,145,9.65,24.1,20.0,0,-131.3,211.5
+164,371945583,Lampiao e Maria Bonita,Rua da Moeda,295,10.07,9.2,17.5,0,-175.6,-176.5
+165,371959992,Agência Histórica Santander (Esq. Rua Mariz e Barros),Avenida Rio Branco,190,7.44,36.5,44.5,0,-246.4,37.9
+166,371961569,,Rua da Guia,130,10.21,17.5,11.1,0,-62.6,241.4
+167,371961624,??? Mamalengue ???,Rua do Apolo,130,13.78,18.4,12.6,0,-83.2,235.3
+168,371961615,??? Mamalengue ???,Bairro do Recife,0,11.0,12.1,8.1,0,-88.8,233.6
+169,371960106,"Edifício Sede do Banco do Brasil (Modernista - 1963, 10 pavimentos)",Avenida Rio Branco,165,65.03,61.2,52.3,0,-233.9,90.5
+170,371961618,,Rua do Apolo,130,13.78,16.2,11.1,0,-80.4,238.9
+171,371945586,,Rua dos Arrecifes,295,9.75,9.5,17.4,0,-163.4,-192.8
+172,371961578,,Rua do Apolo,145,12.17,33.3,19.8,0,-155.3,199.4
+173,371951523,Sushi Digital,Rua da Moeda,285,17.42,12.0,23.6,0,-210.5,-139.9
+174,371961517,,Rua do Apolo,130,13.78,18.6,12.2,0,-76.3,242.3
+175,605743406,,Rua da Guia,130,8.82,17.7,13.4,0,-60.2,247.7
+176,371954128,Burburinho,Rua Vigário Tenório,265,13.79,9.5,24.2,0,-232.1,-105.7
+177,371951526,,Rua Tomazina,285,10.91,6.3,13.8,0,-217.1,-134.1
+178,371961492,,Rua do Apolo,130,6.1,16.3,10.3,0,-73.4,245.5
+179,371961514,,Rua do Apolo,145,23.76,43.2,30.4,0,-149.1,208.5
+180,371960049,Edifício Caixa Econômica Federal (Av. Marquês de Olinda 207),Avenida Marquês de Olinda,240,21.03,14.5,27.9,0,-248.1,-67.4
+181,371945588,,Rua Mariz e Barros,295,9.75,10.5,17.0,0,-170.9,-193.3
+182,371961619,,Rua da Guia,130,7.25,13.5,8.4,0,-54.3,252.4
+183,371961613,,Rua do Apolo,145,14.03,33.5,23.3,0,-127.9,226.4
+184,371951515,,Rua Tomazina,285,4.73,10.7,13.7,0,-224.3,-133.6
+185,371954134,,Rua Vigário Tenório,265,19.27,9.2,23.3,0,-238.9,-105.8
+186,371960044,,Avenida Marquês de Olinda,220,11.03,11.9,25.9,0,-260.3,-24.0
+187,371945585,,Rua dos Arrecifes,305,2.61,36.9,24.5,0,-150.8,-215.2
+188,371961535,Torre Malakoff,Praça do Arsenal,120,11.34,20.3,28.6,0,37.2,260.8
+189,371960188,,Avenida Rio Branco,190,8.26,17.8,32.5,0,-262.3,27.8
+190,605743408,,Rua do Apolo,130,6.1,17.9,11.9,0,-74.8,253.1
+191,371961614,,Rua do Apolo,145,7.28,33.7,22.9,0,-139.6,224.0
+192,371961576,,Rua do Apolo,145,14.03,25.7,22.9,0,-120.6,235.1
+193,371961604,,Rua do Apolo,130,11.33,15.9,11.6,0,-56.4,258.2
+194,371951510,Antiga Casa da Moeda,Rua da Moeda,285,11.38,6.6,10.7,0,-218.8,-148.2
+195,371960127,,Rua Madre de Deus,190,8.26,25.9,19.4,0,-265.7,6.7
+196,371951527,Yalu,Rua Mariz e Barros,300,9.63,18.0,9.5,0,-201.0,-174.3
+197,371954124,,Rua Vigário Tenório,265,11.21,7.0,22.5,0,-244.3,-106.0
+198,371961607,,Rua do Apolo,130,6.1,18.4,9.7,0,-71.1,257.9
+199,371960029,,Rua do Apolo,165,4.19,52.7,41.4,0,-219.2,153.7
+200,371951518,,Travessa Tuyuty,300,11.22,18.2,10.3,0,-198.0,-181.2
+201,371951537,,Rua Tomazina,285,9.98,8.3,13.3,0,-233.9,-134.1
+202,371960069,,Rua Madre de Deus,190,8.26,20.5,22.2,0,-269.9,24.5
+203,371960071,,Avenida Marquês de Olinda,220,11.03,12.0,25.7,0,-270.1,-25.0
+204,371951522,Galeria Arte Plural (Rua da Moeda 140),Rua da Moeda,285,11.45,10.6,12.8,0,-227.3,-148.7
+205,371960110,,Avenida Marquês de Olinda,240,19.83,20.0,27.6,0,-262.9,-70.2
+206,371961497,,Rua do Apolo,130,10.56,17.9,10.5,0,-68.5,263.6
+207,371960168,Edifício Comercial Av. Rio Branco 243 (Cais do Apolo),Avenida Rio Branco,190,24.77,24.1,17.5,0,-270.6,44.0
+208,371961634,Museu dos Bonecos Gigantes,Rua do Apolo,130,9.76,29.3,14.3,0,-54.6,268.9
+209,371951517,,Rua Tomazina,285,10.84,12.5,11.6,0,-242.1,-132.1
+210,371951533,,Travessa Tuyuty,300,10.19,18.9,14.0,0,-198.4,-193.0
+211,371961589,,Rua do Apolo,145,8.22,43.6,34.0,0,-214.3,176.2
+212,371951514,,Rua da Moeda,285,11.41,8.1,14.2,0,-235.6,-148.9
+213,371954120,,Rua Vigário Tenório,265,11.31,18.9,22.0,0,-257.9,-107.3
+214,371961609,,Rua do Apolo,125,6.59,26.8,17.4,0,-109.5,257.4
+215,371961605,,Rua do Apolo,145,8.22,40.3,29.6,0,-210.4,184.7
+216,371961508,,Bairro do Recife,0,11.0,22.8,21.4,0,-136.9,244.9
+217,371951531,,Travessa Tuyuty,300,11.37,11.0,27.1,0,-212.3,-184.0
+218,371961611,,Rua do Apolo,145,8.22,40.3,28.7,0,-206.6,191.8
+219,371951512,Torres,Rua da Moeda,285,11.3,7.4,15.4,0,-241.1,-149.0
+220,371951536,,Rua Madre de Deus,285,10.69,5.7,12.4,0,-250.8,-134.0
+221,371961510,Ministério da Cultura / IPHAN Escritório Técnico,Rua do Apolo,145,10.97,45.3,31.2,0,-183.8,217.4
+222,371951508,,Rua Mariz e Barros,310,14.0,18.1,12.3,0,-196.8,-208.6
+223,371951513,,Rua Mariz e Barros,310,14.0,15.2,9.0,0,-191.4,-213.8
+224,371961506,,Cais do Apolo,145,5.3,49.9,36.8,0,-168.7,232.7
+225,371961519,,Rua do Apolo,125,13.31,39.0,21.8,0,-103.9,268.4
+226,371951524,Torres,Rua da Moeda,285,12.82,7.3,16.7,0,-247.4,-149.2
+227,371961603,Teatro Apolo / Cine-Teatro Apolo (Fachada Histórica - Séc. XIX),Rua do Apolo,145,10.97,42.2,33.5,0,-197.8,210.6
+228,371951516,,Rua Tomazina,285,10.69,5.9,12.5,0,-257.7,-131.6
+229,371961475,,Rua do Apolo,145,6.59,77.3,46.2,0,-129.6,258.8
+230,371951521,,Travessa Tuyuty,300,11.37,4.6,15.6,0,-217.4,-192.8
+231,371951538,,Travessa Tuyuty,300,11.37,20.2,29.7,0,-223.6,-186.7
+232,371951528,,Rua Mariz e Barros,310,13.92,18.0,9.6,0,-191.4,-220.9
+233,371961561,,Rua do Apolo,145,9.76,43.3,29.6,0,-161.1,246.7
+234,371961507,Porto Digital - Apolo 235 (Núcleo de Gestão do Porto Digital),Rua do Apolo,125,13.31,39.9,17.4,0,-101.6,278.0
+235,371951540,,Rua da Moeda,285,12.82,8.5,18.0,0,-254.4,-151.7
+236,371961632,,Cais do Apolo,145,11.77,36.4,27.7,0,-187.6,229.3
+237,371951534,,Rua Mariz e Barros,310,14.49,17.9,10.8,0,-189.4,-228.7
+238,51816218,BR,Avenida Alfredo Lisboa,315,6.7,17.0,22.8,0,-162.0,-249.3
+239,371951532,,Travessa do Amorim,310,12.43,11.3,30.9,0,-204.8,-218.7
+240,371961500,"SECTI - Secretaria de Ciência, Tecnologia e Inovação de PE",Rua Vital de Oliveira,115,20.89,36.6,23.5,0,55.4,295.5
+241,371961522,,Rua do Apolo,145,11.77,43.3,29.5,0,-173.3,245.7
+242,371960066,Palacete Institucional Av. Marquês de Olinda 262 (Tombado IPHAN),Avenida Marquês de Olinda,230,26.0,28.5,28.9,0,-299.4,-31.7
+243,371951520,,Travessa do Amorim,310,15.03,10.9,30.8,0,-213.3,-218.6
+244,371951511,,Travessa Tuyuty,300,11.54,7.5,28.1,0,-239.3,-190.4
+245,284701544,Edifício Sede do Porto Digital / Bandepe (Cais do Apolo 222 - 55m),Rua Cais do Apolo,210,74.94,26.2,29.2,0,-307.9,10.6
+246,371961585,,Rua do Apolo,145,6.59,78.3,41.3,0,-137.8,278.3
+247,371951525,,Travessa Tuyuty,300,12.05,13.4,25.0,0,-247.7,-188.0
+248,371961534,,Cais do Apolo,145,9.76,31.6,22.9,0,-171.9,259.2
+249,371964323,,Rua do Brum,110,12.64,97.1,56.9,0,-24.0,310.7
+250,371961617,,Rua do Observatório,125,8.4,17.1,16.5,0,-130.1,285.3
+251,371961485,,Cais do Apolo,145,9.76,31.9,22.9,0,-168.1,265.3
+252,371951519,,Travessa do Amorim,310,15.03,14.4,31.5,0,-223.8,-221.1
+253,371951541,,Travessa Tuyuty,310,11.99,8.7,13.9,0,-232.0,-214.8
+254,371961586,,Rua Barão Rodrigues Mendes,125,5.73,30.1,19.0,0,-153.6,280.8
+255,371960025,,Rua Álvares Cabral,230,19.41,12.9,26.5,0,-318.3,-38.5
+256,695755253,Istmo do Recife,Bairro do Recife,0,11.0,26.4,39.5,0,-213.3,240.0
+257,371961584,,Rua do Observatório,125,7.68,16.7,13.5,0,-144.5,290.2
+258,371951529,,Travessa do Amorim,310,12.56,11.3,30.8,0,-237.4,-223.2
+259,371951530,,Travessa do Amorim,310,8.75,8.4,14.5,0,-229.9,-234.0
+260,51816221,Itaipava Catorze,Avenida Alfredo Lisboa,186,12.43,60.3,90.2,0,-144.2,-297.2
+261,371794215,"Igreja da Madre de Deus (Barroco - Séc. XVIII, 1709)",Rua Madre de Deus,270,10.42,63.9,33.6,0,-305.3,-126.4
+262,371951539,,Rua Madre de Deus,310,13.16,8.4,30.3,0,-244.6,-224.4
+263,371960181,"Empresarial Manuel dos Santos Moura (1982, 22m)",Avenida Marquês de Olinda,230,22.7,18.1,27.9,0,-331.1,-35.6
+264,371964321,,Rua do Brum,105,11.57,30.1,27.6,0,-101.7,317.2
+265,371961550,,Cais do Apolo,125,4.94,13.6,9.5,0,-158.2,294.8
+266,1312895586,Entrada do Parque de Esculturas Francisco Brennand,Bairro do Recife,0,11.0,10.6,15.1,0,108.6,-319.9
+267,371961592,Receita Federal do Brasil / Alfândega do Porto do Recife,Avenida Alfredo Lisboa,115,5.44,43.7,42.7,0,67.6,336.1
+268,371960178,SegSat Rastreamento,Avenida Marquês de Olinda,230,22.58,12.0,26.9,0,-342.2,-37.7
+269,371794217,,Cais da Alfândega,270,10.42,31.0,14.7,0,-327.7,-107.2
+270,51829399,,Cais do Apolo,11,12.42,33.3,39.8,0,-257.9,238.8
+271,371960162,"Empresarial Manuel dos Santos Moura (1982, 22m)",Avenida Marques de Olinda,230,22.58,13.3,26.5,0,-351.2,-42.0
+272,51829359,,Rua Madre de Deus,321,20.8,67.9,83.4,0,-220.4,-277.7
+273,51816217,Shopping Paço Alfândega (Antigo Convento dos Oratorianos / Alfândega - 1732),Rua da Alfândega,271,16.33,66.1,75.3,0,-305.7,-184.2
+274,371964301,,Rua do Observatório,105,6.05,43.3,33.5,0,-142.0,330.4
+275,374136684,,Cais do Apolo,11,11.75,41.9,23.1,0,-242.0,266.3
+276,371964354,,Rua do Brum,105,7.79,34.4,17.9,0,-105.7,346.5
+277,371964337,,Rua do Observatório,105,6.05,67.4,42.6,0,-121.5,346.7
+278,371961544,,Rua de São Jorge,110,13.65,32.0,53.5,0,21.6,370.6
+279,371964351,,Rua do Brum,105,12.38,34.6,15.6,0,-103.0,357.7
+280,371964334,,Rua do Brum,110,5.28,12.0,37.6,0,-68.0,372.3
+281,51816216,Jaqueira,Rua Aluizio Periquito,321,14.19,56.2,60.5,0,-288.6,-244.8
+282,371964320,,Rua do Brum,105,13.24,30.7,14.0,0,-103.4,365.1
+283,371964335,Superintendência da Polícia Federal em Pernambuco,Cais do Apolo,0,11.0,45.4,58.9,0,-238.6,299.2
+284,371964300,,Rua do Brum,105,13.79,26.8,13.9,0,-99.9,372.8
+285,371964309,,Rua do Brum,105,11.32,27.6,13.0,0,-99.5,380.7
+286,371964331,,Rua do Brum,105,12.4,38.0,15.3,0,-134.8,371.7
+287,51829362,"Edifício Empresarial Rua Madre de Deus 27 (1968, 52m)",Rua Madre de Deus,325,13.46,21.7,36.1,0,-261.7,-297.7
+288,371964317,,Rua do Brum,105,20.76,27.4,13.5,0,-93.1,387.2
+289,371964322,,Rua do Brum,105,12.4,39.5,14.5,0,-131.0,379.6
+290,371961610,WRC25,Rua São de Jorge,110,24.44,39.1,23.4,0,31.1,403.4
+291,371964326,,Rua do Brum,105,20.76,27.3,13.1,0,-97.3,395.9
+292,371961583,,Travessa Tiradentes,110,9.73,12.4,18.7,0,14.8,408.9
+293,371961531,,Travessa Tiradentes,110,12.48,14.1,21.0,0,-2.0,409.5
+294,371964338,,Rua do Brum,110,9.43,8.5,17.0,0,-64.2,404.6
+295,371961512,,Rua de São Jorge,100,39.32,22.7,11.3,0,108.0,395.3
+296,371961564,,Travessa Tiradentes,110,9.91,14.0,20.5,0,8.0,411.0
+297,371961511,,Travessa Tiradentes,110,12.48,14.6,20.6,0,-11.4,413.1
+298,431035745,,Avenida Alfredo Lisboa,186,2.75,86.5,91.4,0,-203.7,-361.4
+299,371964328,,Rua do Brum,105,8.19,28.8,20.7,0,-139.0,391.1
+300,371961573,,Rua de São Jorge,100,39.32,10.5,11.0,0,111.7,403.5
+301,371961490,,Travessa Tiradentes,110,9.94,13.5,22.1,0,-20.8,418.2
+302,371964344,Superintendência da Polícia Federal em Pernambuco,Cais do Apolo,11,4.0,19.5,44.8,0,-226.4,352.8
+303,371961620,,Travessa Tiradentes,110,9.94,13.9,22.8,0,-27.6,419.9
+304,371964318,Cesar School,Cais do Apolo,105,8.19,40.8,16.2,0,-130.0,402.3
+305,371961608,,Rua do Brum,110,7.92,27.5,16.6,0,-54.2,419.5
+306,371961505,,Travessa Tiradentes,110,9.64,9.9,22.1,0,-34.7,421.7
+307,371961546,,Bairro do Recife,0,11.0,36.6,26.5,0,93.1,414.0
+308,371961496,,Bairro do Recife,0,11.0,11.6,9.2,0,111.5,411.2
+309,371964302,,Rua do Brum,105,11.59,68.2,29.7,0,-117.4,411.2
+310,371961476,,Rua de São Jorge,95,44.24,29.8,19.1,0,45.7,430.0
+311,371961526,,Bairro do Recife,0,11.0,13.0,13.1,0,114.5,418.0
+312,371961588,,Rua do Brum,110,7.92,28.3,17.9,0,-52.1,430.8
+313,371964305,,Rua do Brum,105,11.59,68.1,28.6,0,-104.2,425.0
+314,371961481,,Rua Bernardo Vieira de Melo,90,5.73,39.4,17.1,0,5.0,441.1
+315,371964336,,Rua do Brum,105,13.02,31.5,14.2,0,-94.7,432.0
+316,371961538,,Rua do Brum,90,6.14,42.9,18.1,0,-25.9,441.8
+317,371961542,,Bairro do Recife,0,11.0,11.2,18.2,0,82.1,434.9
+318,371961572,,Rua de São Jorge,100,34.85,13.5,12.2,0,119.9,428.3
+319,371961616,,Rua Bernardo Vieira de Melo,90,5.73,23.8,13.8,0,13.0,446.9
+320,371961621,,Rua de São Jorge,100,21.94,41.0,47.6,0,111.3,437.0
+321,371961557,,Rua do Brum,0,11.0,19.0,12.4,0,-53.3,448.8
+322,371961575,EDIF ESPECIAL 84-98 PO-C,Rua Bernardo Vieira de Melo,90,7.04,36.0,15.5,0,-12.7,454.2
+323,371961579,,Rua Bernardo Vieira de Melo,90,6.5,36.4,17.2,0,7.4,455.5
+324,371961509,,Rua do Brum,90,14.78,27.9,13.7,0,-43.8,455.2
+325,371964314,,Bairro do Recife,0,11.0,37.2,15.5,0,-128.0,440.8
+326,371961635,,Rua São de Jorge,100,21.94,35.0,53.6,0,100.2,448.0
+327,371964308,,Rua do Brum,105,12.79,69.0,24.0,0,-113.4,447.3
+328,371961499,,Rua Bernardo Vieira de Melo,90,6.5,43.0,18.7,0,3.5,463.9
+329,371961528,,Rua do Brum,90,7.95,23.9,14.1,0,-44.4,462.4
+330,371961521,,Rua do Brum,90,7.04,17.9,12.3,0,-21.1,464.1
+331,51816249,Accenture,Avenida Alfredo Lisboa,26,12.43,55.0,105.5,0,167.3,437.8
+332,371961562,,Rua do Brum,90,14.74,24.4,14.1,0,-40.4,469.6
+333,51829398,Edifício Caixa Econômica Federal - Cais do Apolo,Cais do Apolo,11,4.33,38.3,58.9,0,-210.5,423.9
+334,371961633,,Rua Bernardo Vieira de Melo,90,7.58,34.5,21.2,0,11.6,477.5
+335,371961591,,Rua do Brum,90,7.06,21.1,17.5,0,-17.6,478.6
+336,371961595,,Rua do Brum,90,11.11,29.5,15.2,0,-39.2,480.1
+337,371961623,,Rua de São Jorge,100,25.64,24.7,61.1,0,95.0,478.8
+338,371961486,,Rua São de Jorge,95,29.88,50.6,95.5,0,54.5,487.8
+339,371961555,,Rua do Brum,90,11.11,27.6,15.7,0,-43.5,489.8
+340,371961597,,Rua Bernardo Vieira de Melo,90,7.58,33.8,21.4,0,3.6,493.9
+341,371961601,,Bairro do Recife,0,11.0,14.1,25.6,0,118.1,482.5
+342,371961590,Moendo na Laje,Avenida Alfredo Lisboa,100,25.64,45.4,53.8,0,117.9,483.0
+343,371961513,,Rua do Brum,90,9.25,50.4,32.5,0,-16.5,497.8
+344,371961627,Moendo na Laje,Avenida Alfredo Lisboa,0,11.0,22.8,42.1,0,137.6,484.2
+345,371961626,,Rua Bernardo Vieira de Melo,75,7.62,26.3,8.3,0,17.5,509.5
+346,371961552,,Bairro do Recife,0,11.0,8.8,13.1,0,0.3,516.8
+347,371961498,,Rua Bernardo Vieira de Melo,75,14.25,29.0,30.6,0,15.9,526.9
+348,371961628,Edifício Executivo Hub Plural,Rua do Brum,75,12.15,48.8,32.6,0,-20.4,534.2
+349,371961548,,Rua Bernardo Vieira de Melo,75,5.3,34.8,17.0,0,17.4,544.8
+350,371961594,,Rua do Brum,75,9.11,46.6,11.7,0,-19.4,546.3
+351,257824558,Tribunal Regional Federal Da 5ª Região | TRF5 | Justiça Federal,Avenida Cais do Apolo,11,70.61,50.7,30.5,0,-200.1,512.0
+352,371961581,CESAR - Prédio Bione,Rua Bione,65,8.14,70.1,28.3,0,-93.4,544.7
+353,371961631,,Rua do Brum,75,9.11,46.4,12.4,0,-17.7,553.6
+354,371964342,,Rua do Brum,65,3.17,27.6,18.2,0,-74.0,556.0
+355,371961630,,Rua do Brum,75,9.11,18.1,7.7,0,-12.7,560.9
+356,371961487,,Rua Bernardo Vieira de Melo,75,5.12,27.4,9.1,0,24.3,562.1
+357,371961493,,Rua do Brum,75,12.7,21.6,7.9,0,-31.5,563.0
+358,371961599,,Rua do Brum,75,9.11,33.9,10.3,0,-10.1,565.2
+359,371961587,,Rua Bernardo Vieira de Melo,75,8.04,50.3,12.5,0,17.1,567.0
+360,371961524,,Rua do Brum,75,9.62,19.7,8.8,0,-32.0,569.4
+361,371964339,,Cais do Apolo,65,5.14,43.7,20.6,0,-109.3,560.9
+362,371961501,,Rua do Brum,75,7.51,28.9,10.6,0,-23.3,574.3
+363,371961598,,Rua Bernardo Vieira de Melo,75,8.04,39.5,19.0,0,20.5,577.0
+364,371961525,,Rua do Brum,75,7.51,40.8,12.7,0,-17.2,580.3
+365,371964349,,Rua do Brum,65,9.02,69.2,22.2,0,-97.1,573.4
+366,371964345,,Rua do Brum,65,9.02,35.2,12.4,0,-68.6,581.6
+367,371961565,,Rua do Brum,75,7.51,41.0,14.0,0,-16.2,587.1
+368,371964346,,Rua do Brum,65,20.42,24.3,9.8,0,-68.2,588.6
+369,371964333,,Rua do Brum,65,9.02,45.5,19.0,0,-100.1,587.8
+370,372100791,,Avenida Militar,25,4.45,42.9,36.6,0,131.0,582.8
+371,371964304,,Rua do Brum,65,10.63,24.9,10.8,0,-62.6,595.0
+372,51816248,,Cais do Porto do Recife,26,12.57,53.4,101.1,0,211.9,564.7
+373,371964358,,Rua do Brum,65,10.63,24.8,9.9,0,-66.4,602.5
+374,371964348,,Rua do Brum,65,10.63,24.2,11.3,0,-60.3,609.1
+375,371964307,,Cais do Apolo,65,6.08,45.4,20.4,0,-102.4,604.8
+376,372100784,EDIF ESPECIAL 84-98 PO-C,Rua Bernardo Vieira de Melo,60,3.18,20.8,8.1,0,11.8,618.6
+377,371964303,,Rua do Brum,65,6.79,45.5,14.5,0,-92.0,612.2
+378,372100788,,Rua Bernardo Vieira de Melo,55,3.7,25.7,10.5,0,62.9,619.2
+379,372100790,,Rua do Brum,60,9.06,40.0,17.3,0,-22.1,626.2
+380,372100789,,Avenida Militar,25,7.35,28.5,34.8,0,143.9,613.7
+381,372100786,,Rua do Ocidente,60,4.58,7.5,11.9,0,10.1,639.2
+382,372100785,,Rua do Ocidente,60,2.75,28.3,10.3,0,-21.5,654.7
+383,371964329,,Rua do Brum,65,8.56,63.0,42.1,0,-90.0,649.3
+384,385586305,Praça do Pilar,Rua de São Jorge,25,7.35,29.4,58.1,0,135.1,669.2
+385,371964359,,Rua do Ocidente,35,7.5,18.4,26.6,0,-49.0,685.9
+386,371964357,,Rua do Brum,35,10.16,56.4,32.0,0,-76.8,684.8
+387,372100787,EDIF ESPECIAL 84-98 PO-C,Rua Bernardo Vieira de Melo,40,2.84,37.3,7.1,0,33.1,689.5
+388,371964315,,Rua do Brum,35,6.58,73.7,51.2,0,-76.9,717.6
+389,603538890,,Bairro do Recife,0,11.0,20.7,7.8,0,35.1,720.9
+390,603538892,,Bairro do Recife,0,11.0,15.2,7.2,0,6.1,724.7
+391,603538893,,Bairro do Recife,0,11.0,15.2,7.2,0,-10.4,727.4
+392,846728727,Terminal Marítimo de Passageiros do Recife,Avenida Militar,26,13.13,86.9,112.5,0,224.3,693.4
+393,603538900,,Rua Bernardo Vieira de Melo,40,13.85,7.5,21.6,0,51.7,727.2
+394,603538898,,Bairro do Recife,0,11.0,6.4,10.0,0,30.4,729.4
+395,603538885,,Bairro do Recife,0,11.0,8.9,28.5,0,20.2,736.3
+396,603538897,,Bairro do Recife,0,11.0,6.4,10.0,0,31.7,738.4
+397,603538891,,Rua do Brum,0,11.0,7.4,15.2,0,-13.8,740.3
+398,603538899,,Bairro do Recife,0,11.0,6.4,10.0,0,54.1,743.2
+399,603538889,EDIF ESPECIAL 84-98 PO-C,Rua Bernardo Vieira de Melo,40,12.28,20.7,7.8,0,37.4,744.4
+400,603538888,,Bairro do Recife,0,11.0,33.0,8.5,0,4.5,747.4
+401,371964316,Hub Plural Recife Antigo,Rua do Brum,35,12.64,69.6,23.5,0,-58.9,747.1
+402,603538894,EDIF ESPECIAL 84-98 PO-C,Rua Bernardo Vieira de Melo,40,12.33,33.0,8.5,0,41.6,756.2
+403,603538887,,Bairro do Recife,0,11.0,33.1,8.5,0,7.2,760.4
+404,371964324,,Rua do Brum,35,10.02,68.7,19.2,0,-70.7,761.2
+405,603538896,,Rua Bernardo Vieira de Melo,40,12.37,6.4,10.0,0,52.0,763.3
+406,603538901,,Rua do Brum,0,11.0,6.4,10.0,0,-7.5,770.5
+407,603538895,EDIF ESPECIAL 84-98 PO-C,Rua Bernardo Vieira de Melo,40,12.33,27.6,7.7,0,46.4,771.6
+408,603538886,,Rua Primavera,40,5.94,42.4,9.6,0,12.9,775.1
+409,371964310,,Rua do Brum,35,10.02,70.9,34.4,0,-55.0,774.4
+410,603538883,Igreja de Nossa Senhora do Pilar,Rua de São Jorge,31,10.36,19.3,26.2,0,107.4,776.1
+411,371964327,,Avenida Militar,25,9.79,43.3,58.3,0,143.5,783.4
+412,371964341,,Rua do Brum,0,11.0,69.9,21.9,0,-50.2,808.5
+413,371964352,,Rua do Brum,0,11.0,69.9,20.9,0,-62.4,820.2
+414,371964347,Tribunal Regional do Trabalho - 6ª Região,Cais do Apolo,11,6.29,65.7,47.6,0,-175.5,807.7
+415,371964340,,Rua do Brum,15,7.39,69.9,22.2,0,-46.5,833.1
+416,371964306,,Rua Projetada,30,11.44,42.4,97.5,0,74.8,853.3
+417,371964330,,Rua do Brum,15,12.14,74.5,49.8,0,-51.2,901.0
+418,695755245,Forte do Brum,Bairro do Recife,0,11.0,12.8,40.8,0,-96.0,899.2
+419,51816245,,Cais do Porto do Recife,26,13.9,101.8,157.9,0,288.3,857.6
+420,371964325,,Bairro do Recife,0,11.0,62.3,177.1,0,21.3,912.6
+421,372106207,Brum,Refugio Avenida Militar,16,6.91,35.0,34.0,0,89.7,917.1
+422,371964353,,Cais do Apolo,15,11.4,22.5,18.5,0,-16.7,933.1
+423,587879306,Palácio Capibaribe Antônio Farias - Sede da Prefeitura do Recife (60m),Cais do Apolo,11,8.07,85.1,27.8,0,-147.7,956.7
+424,371964355,Palácio Capibaribe Antônio Farias - Sede da Prefeitura do Recife (60m),Cais do Apolo,11,8.07,74.3,28.8,0,-145.6,981.0
+425,371964311,,Rua do Brum,15,11.59,21.3,13.4,0,-6.4,999.0
+426,371964356,Palácio Capibaribe Antônio Farias - Sede da Prefeitura do Recife (60m),Cais do Apolo,11,10.32,70.5,42.3,0,-149.2,996.3
+427,374136663,,Bairro do Recife,0,11.0,18.1,52.5,0,154.9,1010.5
+428,51816246,,Cais do Porto do Recife,26,14.46,63.8,151.5,0,297.9,1047.7
+429,374136659,,Bairro do Recife,0,11.0,20.4,54.9,0,144.1,1083.7
+430,374136669,,Cais do Apolo,11,9.27,25.2,31.9,0,-168.0,1114.9
+431,374136670,,Bairro do Recife,0,11.0,53.6,36.6,0,245.9,1103.2
+432,374136671,,Cais do Porto do Recife,26,8.33,26.1,31.6,0,222.0,1162.8
+433,372106211,,Avenida Militar,11,5.13,34.0,74.1,0,-90.2,1202.1
+434,288400277,,Bairro do Recife,0,11.0,18.4,18.3,0,91.6,1214.1
+435,288400276,,Bairro do Recife,0,11.0,18.4,18.3,0,42.8,1233.6
+436,288400282,,Bairro do Recife,0,11.0,18.4,18.3,0,63.2,1235.4
+437,288400278,,Bairro do Recife,0,11.0,18.4,18.3,0,89.3,1235.4
+438,374136665,,Praça da Comunidade Luso Brasileira,26,7.94,17.8,63.9,0,183.3,1226.7
+439,288400221,,Rua Dr Ascânio Peixoto,26,14.45,32.8,145.8,0,129.7,1244.6
+440,374136683,,Rua Dr Ascânio Peixoto,26,3.65,16.8,51.0,0,110.5,1248.1
+441,574195179,,Bairro do Recife,0,11.0,7.5,7.4,0,90.5,1249.6
+442,288400280,,Bairro do Recife,0,11.0,18.4,18.4,0,71.5,1252.5
+443,288400279,,Bairro do Recife,0,11.0,18.4,18.3,0,49.9,1262.0
+444,574195180,,Bairro do Recife,0,11.0,7.5,7.4,0,90.5,1260.3
+445,288400275,,Bairro do Recife,0,11.0,18.4,18.3,0,14.8,1268.3
+446,372106190,,Avenida Militar,11,4.95,20.6,33.2,0,-143.9,1260.6
+447,288400281,,Bairro do Recife,0,11.0,18.4,18.3,0,72.8,1271.5
+448,574195181,,Bairro do Recife,0,11.0,7.5,7.5,0,89.6,1271.6
+449,574195177,BR,Avenida Militar,11,5.5,28.5,36.2,0,-127.6,1272.7
+450,385886797,,Bairro do Recife,0,11.0,8.1,9.5,0,-484.4,1195.8
+451,288400283,,Bairro do Recife,0,11.0,18.4,18.3,0,23.1,1295.5
+452,385886794,,Rua da Aurora,0,11.0,30.3,35.9,0,-494.5,1208.9
+453,288400284,,Bairro do Recife,0,11.0,18.4,18.3,0,30.1,1316.4
+454,374136660,,Avenida Militar,10,4.87,30.7,29.5,0,-74.1,1314.8
+455,374136661,,Rua Carlos Salazar,26,6.88,40.9,213.8,0,204.7,1310.7
+456,374136664,,Bairro do Recife,0,11.0,15.3,63.5,0,176.4,1315.1
+457,385886799,,Bairro do Recife,0,11.0,31.2,31.0,0,-466.4,1250.9
+458,374136674,,Rua Dr Ascânio Peixoto,26,4.26,20.8,22.7,0,116.5,1353.6
+459,824917593,,Rua Projetada,260,2.74,33.7,32.8,0,-446.2,1301.7
+460,381545673,,Rua da Aurora,186,4.92,47.4,39.5,0,-418.0,1331.9
+461,381545698,,Rua da Aurora,186,4.92,43.1,36.2,0,-412.4,1348.2
+462,824917594,,Bairro do Recife,0,140.5,33.7,32.8,0,-492.0,1332.1
+463,381545796,,Rua Dois de Julho,0,11.0,37.6,42.8,0,-440.2,1356.7
