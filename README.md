@@ -9,11 +9,13 @@ Gêmeo Digital Interativo em **Escala Humana Real (`1:1`, `1 unidade = 1 metro`)
 ## Principais Funcionalidades e Sistemas
 
 ### 1. Gêmeo Digital 1:1 do Bairro do Recife (`RecifeVR_Unity`)
-- **463 Edifícios Georreferenciados (`IPTU 2026 + LiDAR PCR + OpenStreetMap`):** alturas, testadas, lotes, quadras e metadados reais inspecionáveis em cena (`RecifeBuildingMetadata`), além de monumentos modelados sob medida:
-  - **Rosa dos Ventos de Cícero Dias (`43 m` de diâmetro)** na Praça Rio Branco (`Km 0`).
+- **463 Edifícios Georreferenciados (`IPTU 2026 + LiDAR PCR + OpenStreetMap`):** alturas, testadas, lotes, quadras e metadados reais inspecionáveis em cena (`RecifeBuildingMetadata`), além de monumentos e conjuntos urbanos modelados sob medida em escala `1:1`:
+  - **Praça do Marco Zero:** **Rosa dos Ventos de Cícero Dias (`43 m`)**, Letreiro **`RECIFE`**, **Caixa Cultural (`1912`)**, **Associação Comercial (ACP)**, **Wedge Santander / Marquês 58** e **Sul América**.
   - **Torre de Cristal (`32,3 m`) e Parque das Esculturas de Francisco Brennand** sobre o molhe de arrecifes.
-  - **Estátua de Chico Science (Manguebeat)**, **Caixa Cultural**, **Associação Comercial (ACP)**, **Sede do Porto Digital**, **Banco do Brasil**, **Sinagoga Kahal Zur Israel** e **Paço do Frevo**.
-- **225 Logradouros, Calçadões e Pontes 1:1:** Av. Rio Branco em pedra portuguesa contínua, Rua do Bom Jesus, Rua da Moeda (com mesas, guarda-sóis e cadeiras plásticas nos bares), Cais do Apolo, Marquês de Olinda e as pontes **Maurício de Nassau**, **Buarque de Macedo**, **12 de Setembro (Giratória)** e **Limoeiro**.
+  - **Av. Alfredo Lisboa & Orla Portuária:** **Mirante do Paço** (brutalismo + tensoestrutura), **Itaipava Catorze (Armazém 14)**, **Armazéns do Porto (`7`, `11`, `12`, `13`)**, **Centro de Artesanato**, **Museu Cais do Sertão** (concreto ocre + cobogós brancos 3D contrastados), **Receita Federal** e **Moinho Recife Business & Life + Moendo na Laje** (silos cilíndricos históricos + retrofit + pergulado rooftop).
+  - **Eixos Históricos:** **Av. Rio Branco** + **Banco do Brasil / Ponto BB**, **Av. Marquês de Olinda** (palacetes bancários IPHAN), **Rua do Bom Jesus** (Embaixada dos Bonecos Gigantes, Sinagoga Kahal Zur Israel e Feirinha de domingo), **Rua da Guia**, **Rua da Moeda** (**Estátua de Chico Science**, bolinhas, bares noturnos) e **Shopping Paço Alfândega + Igreja Madre de Deus**.
+  - **Praça do Arsenal, Tiradentes & Polo Tecnológico:** **Torre Malakoff (`1855`) + Muro do Pátio**, **Paço do Frevo**, **Campo de Futebol Gramado & Quadra Poliesportiva Azul** (pavilhões com telhado cerâmico em L), **Praça Tiradentes**, **EMPREL (Rua do Brum, 123)**, **CESAR & CESAR School**, **Porto Digital (`222`)**, **Polícia Federal**, **TRF5 (`70,6 m`)**, **TRT-6**, **Estações BRT Via Livre** e **Prefeitura do Recife (`925`, `60 m`)**.
+- **225 Logradouros, Calçadões e Pontes 1:1:** Av. Rio Branco em pedra portuguesa contínua, Rua do Bom Jesus, Rua da Guia, Rua da Moeda (com mesas, guarda-sóis e cadeiras plásticas nos bares), Cais do Apolo, Alfredo Lisboa, Marquês de Olinda e as pontes **Maurício de Nassau**, **Buarque de Macedo**, **12 de Setembro (Giratória)** e **Limoeiro**.
 - **Dados Abertos Oficiais PCR:** `739` postes de iluminação pública (LED e vapor de sódio), `31` semáforos CTTU sincronizados, `50` paraciclos, `10` estações Bike PE e árvores tombadas.
 
 ### 2. Personagens Jogáveis: Humano (`1,75 m`) & Capivaras Animadas (`0,82 m`)
@@ -118,7 +120,43 @@ Acesse `http://localhost:8080` no navegador desktop ou no **Meta Quest Browser**
 
 ---
 
+## Esteira de Desenvolvimento Alpha — Para Devs & Assistentes de IA
+
+> **Novo no time? Comece por aqui para contextualizar você e sua IA em 1 minuto:**
+
+1. **[AI_ONBOARDING.md — Manual Completo de Contexto para sua IA](AI_ONBOARDING.md)**  
+   Consolidado com todas as regras arquiteturais, projeção geodésica `1:1`, convenções dos scripts, proteção ao bake estático (`UInt32` / `StaticBatching`), comportamento noturno e checklist de validação visual.
+2. **[Requisitos e Parâmetros Oficiais — Fase Alpha](docs/REQUISITOS_E_PARAMETROS.md)**  
+   Matriz de requisitos (`RF-01..10`, `RNF-01..05`), tabela de constantes do projeto, horários do ciclo 24h e alvos de compilação Android / Meta Quest 3S (`IL2CPP`, `ARM64`, `MinSdkVersion 29`).
+3. **[Catálogo Categorizado de Referências e Fontes](docs/CATALOGO_REFERENCIAS_E_FONTES.md)**  
+   Inventário completo das fontes geoespaciais (`OSM`, `IPTU 2026`, `LiDAR`, `Dados Abertos PCR`, `CTTU/Serttel`), referências arquitetônicas reais setor a setor e pipelines Blender/Python.
+4. **[Skills Portáteis do Projeto (`skills/INSTALL_SKILLS.md`)](skills/INSTALL_SKILLS.md)**  
+   4 skills no padrão `SKILL.md` (`recife-vr-arquitetura-gis`, `recife-vr-otimizacao-quest`, `recife-vr-sistemas-gameplay`, `recife-vr-verificacao-visual`) prontas para instalar no **Antigravity**, **Claude Code** ou **Cursor**.
+
+### Compilação Headless de Cena e APK (Meta Quest 3S)
+> Feche antes qualquer janela aberta do Unity Editor para evitar bloqueio da pasta `Library/`.
+
+```bash
+# 1. Reconstruir cena procedural 1:1 + gerar renders de verificação
+/Applications/Unity/Hub/Editor/6000.6.8f1/Unity.app/Contents/MacOS/Unity \
+  -batchmode -quit -projectPath "RecifeVR_Unity" \
+  -executeMethod RecifeVRSceneSetup.BuildCompleteRecifeCity \
+  -logFile "RecifeVR_Unity/build_scene.log"
+
+# 2. Compilar APK Android ARM64 para Meta Quest 3S (RecifeVR_Unity/Builds/Android/RecifeMarcoZeroVR.apk)
+/Applications/Unity/Hub/Editor/6000.6.8f1/Unity.app/Contents/MacOS/Unity \
+  -batchmode -quit -projectPath "RecifeVR_Unity" \
+  -executeMethod RecifeVR.Editor.RecifeVRBuildScript.BuildAndroidAPK \
+  -logFile "RecifeVR_Unity/build_apk.log"
+```
+
+---
+
 ## Documentação Complementar
+- **[Manual de Onboarding para IA (`AI_ONBOARDING.md`)](AI_ONBOARDING.md)**
+- **[Requisitos e Parâmetros (`docs/REQUISITOS_E_PARAMETROS.md`)](docs/REQUISITOS_E_PARAMETROS.md)**
+- **[Catálogo de Referências e Fontes (`docs/CATALOGO_REFERENCIAS_E_FONTES.md`)](docs/CATALOGO_REFERENCIAS_E_FONTES.md)**
+- **[Guia de Instalação das Skills (`skills/INSTALL_SKILLS.md`)](skills/INSTALL_SKILLS.md)**
 - **[Guia Oficial de Trânsito, Sentidos Viários e Câmeras CTTU](Guia_Transito_E_Cameras_CTTU_Recife_Antigo.md)** — regras reais de mão única/dupla nas pontes e avenidas + lista das câmeras ao vivo Serttel/CTTU.
 - **[Catálogo Completo 1:1 de Construções e Marcos do Recife Antigo](Catalogo_Recife_Antigo_Construcoes_E_Lugares.md)** (+ planilha completa em `Catalogo_Construcoes_Recife_Antigo.csv`).
 - **[Pipeline de Modelos e Animações 3D no Blender (`Modelos_3D/README.md`)](Modelos_3D/README.md)**.

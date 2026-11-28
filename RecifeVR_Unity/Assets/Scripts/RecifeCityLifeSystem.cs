@@ -114,8 +114,8 @@ namespace RecifeVR
 
         private void InitSharedMaterials()
         {
-            Shader std = Shader.Find("Standard") ?? Shader.Find("Universal Render Pipeline/Lit");
-            Shader unlit = Shader.Find("Unlit/Color") ?? std;
+            Shader std = RecifeShaderHelper.GetLitShader();
+            Shader unlit = RecifeShaderHelper.GetUnlitShader();
 
             matSkin1 = MakeInstanced(std, new Color(0.84f, 0.66f, 0.52f), 0.18f);
             matSkin2 = MakeInstanced(std, new Color(0.62f, 0.43f, 0.30f), 0.18f);
@@ -149,8 +149,8 @@ namespace RecifeVR
 
         private Material MakeInstanced(Shader s, Color c, float gloss)
         {
-            Material m = new Material(s) { color = c };
-            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", gloss);
+            Material m = new Material(s);
+            RecifeShaderHelper.ApplyPbrProperties(m, c, null, gloss, 0f);
             m.enableInstancing = true;
             return m;
         }
@@ -174,9 +174,15 @@ namespace RecifeVR
 
             var routeBomJesus = new List<Vector3>
             {
-                new Vector3(-36f, 0.16f,  60f), new Vector3(-52f, 0.16f, 115f),
-                new Vector3(-68f, 0.16f, 175f), new Vector3(-76f, 0.16f, 172f),
-                new Vector3(-60f, 0.16f, 112f), new Vector3(-44f, 0.16f,  58f)
+                new Vector3(-50f, 0.18f,  66f), // Entrada Sul (Galeria Ranulpho / Caixa Cultural)
+                new Vector3(-37f, 0.18f,  98f), // Marta Almeida / Calçadão Palmeiras
+                new Vector3(-25f, 0.18f, 126f), // Embaixada dos Bonecos Gigantes / Cafeteria
+                new Vector3(-13f, 0.18f, 152f), // Sinagoga Kahal Zur Israel
+                new Vector3( -2f, 0.18f, 178f), // Venda Bom Jesus / Praça do Arsenal
+                new Vector3(  1f, 0.18f, 160f), // Calçadão Leste (Sobrados Coloridos Pares)
+                new Vector3(-16f, 0.18f, 124f), // Calçadão Leste (Frente Edifício Bom Jesus)
+                new Vector3(-34f, 0.18f,  86f), // Frente Sobrado 152 / Caixa Cultural
+                new Vector3(-24f, 0.18f,  46f)  // Frente da Caixa Cultural (Marco Zero)
             };
 
             var routeCaisApoloSidewalk = new List<Vector3>
@@ -204,9 +210,19 @@ namespace RecifeVR
                 new Vector3(-152f, 0.16f, -157f), new Vector3(-206f, 0.16f, -163f)
             };
 
-            List<Vector3>[] pedRoutes = new[] { routeMarcoZero, routeRioBrancoNorth, routeBomJesus, routeCaisApoloSidewalk };
+            var routePracaDoArsenal = new List<Vector3>
+            {
+                new Vector3( -38f, 0.18f, 212f), // Em frente ao Paço do Frevo
+                new Vector3(  -4f, 0.18f, 200f), // Esquina Venda Bom Jesus
+                new Vector3(  10f, 0.18f, 256f), // Frente à Torre Malakoff
+                new Vector3( -24f, 0.18f, 266f), // Borda Norte (Observatório)
+                new Vector3( -38f, 0.18f, 236f), // Calçadão dos Bares / Mamulengo
+                new Vector3( -16f, 0.18f, 232f)  // Passeio central dos jardins de Burle Marx
+            };
 
-            for (int i = 0; i < 56; i++)
+            List<Vector3>[] pedRoutes = new[] { routeMarcoZero, routeRioBrancoNorth, routeBomJesus, routeCaisApoloSidewalk, routePracaDoArsenal };
+
+            for (int i = 0; i < 68; i++)
                 SpawnCitizen(CitizenKind.Pedestrian, pedRoutes[i % pedRoutes.Length], i % pedRoutes[i % pedRoutes.Length].Count, i, false);
             for (int m = 0; m < 28; m++)
                 SpawnCitizen(CitizenKind.Pedestrian, routeRuaDaMoeda, m % routeRuaDaMoeda.Count, 300 + m, true);

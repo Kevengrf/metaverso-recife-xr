@@ -1425,6 +1425,8 @@ namespace RecifeVR
                     mouseLookLocked = false;
                     Cursor.lockState = CursorLockMode.None;
                     Cursor.visible = true;
+                    if (kb.mKey.wasPressedThisFrame && isGameActive && RecifeGtaSaHudAndMenu.Instance != null)
+                        RecifeGtaSaHudAndMenu.Instance.RequestOpenMapPage();
                     ToggleMenu();
                 }
 
@@ -1459,7 +1461,7 @@ namespace RecifeVR
 
                 // Teleportes 1 a 7
                 if (kb.digit1Key.wasPressedThisFrame) TeleportTo(new Vector3(16f, 0.2f, -6f), -32f); // Marco Zero
-                if (kb.digit2Key.wasPressedThisFrame) TeleportTo(new Vector3(250f, 2.5f, -6f), 22f); // Torre de Cristal de Brennand
+                if (kb.digit2Key.wasPressedThisFrame) TeleportTo(new Vector3(206f, 2.5f, -98f), 25f); // Torre de Cristal de Brennand
                 if (kb.digit3Key.wasPressedThisFrame) TeleportTo(new Vector3(-305.16f, 1.0f, 2.93f), -90f); // Bandepe 222
                 if (kb.digit4Key.wasPressedThisFrame) TeleportTo(new Vector3(-243f, 1.0f, 46f), -90f); // Banco do Brasil
                 if (kb.digit5Key.wasPressedThisFrame) TeleportTo(new Vector3(-80f, 1.0f, 120f), 45f); // Bom Jesus

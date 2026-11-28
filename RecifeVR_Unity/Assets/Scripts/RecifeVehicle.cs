@@ -21,6 +21,7 @@ namespace RecifeVR
     {
         [Header("Tipo e Características")]
         public RecifeVehicleType vehicleType = RecifeVehicleType.CarroSedan;
+        public string lineDisplay = "";
         public float cruisingSpeed = 10.5f;
         public float currentSpeed = 0f;
         public float acceleration = 4.2f;
@@ -41,6 +42,9 @@ namespace RecifeVR
 
         // Estado de Colisão / Batida Física
         public bool isCrashedOrStalled => crashRecoveryTimer > 0f;
+        public bool IsStoppedAtBusStop() => busStopDwellTimer > 0f;
+        private float baseCruisingSpeed = 10.5f;
+        private float dynamicSpeedScale = 1.0f;
         private Vector3 crashSlideVelocity = Vector3.zero;
         private float crashSpinAngularVel = 0f;
         private float crashRecoveryTimer = 0f;
@@ -55,6 +59,8 @@ namespace RecifeVR
         private bool isBraking = false;
         private float raycastLength = 14.0f;
         private GameObject headlightBeamQuad;
+        private float busStopDwellTimer = 0f;
+        private float busStopCooldownTimer = 0f;
 
         private static AudioClip sharedCrashClip;
         private static AudioClip sharedHornClip;
@@ -77,7 +83,14 @@ namespace RecifeVR
             }
 
             currentSpeed = cruisingSpeed * 0.8f;
+            baseCruisingSpeed = cruisingSpeed;
             EnsureCrashAudioClips();
+        }
+
+        public void SetTrafficTimeScale(float scale)
+        {
+            dynamicSpeedScale = Mathf.Clamp(scale, 0.45f, 1.15f);
+            if (baseCruisingSpeed > 0f) cruisingSpeed = baseCruisingSpeed * dynamicSpeedScale;
         }
 
         private static void EnsureCrashAudioClips()
@@ -187,7 +200,7 @@ namespace RecifeVR
         private void EnsureSmokeVisual()
         {
             if (smokePuffObj != null) return;
-            Shader s = Shader.Find("Sprites/Default") ?? Shader.Find("Standard");
+            Shader s = RecifeShaderHelper.GetTransparentShader();
             smokePuffObj = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             smokePuffObj.name = "Fumaca_Batida_Capo";
             smokePuffObj.transform.SetParent(transform, false);
@@ -284,11 +297,31 @@ namespace RecifeVR
                 RecifeCityLifeSystem.Instance.CheckVehicleRunOver(transform.position + transform.forward * frontOffset, transform.forward * currentSpeed, hitRadius);
             }
 
-            // 1. Verificação Anti-Colisão Frontal (outros veículos + carro do jogador parado na pista)
+            // 1. Verificação Anti-Colisão Frontal + Parada em Pontos Oficiais Grande Recife (apenas ônibus!)
+            if (busStopCooldownTimer > 0f) busStopCooldownTimer -= dt;
+            if (vehicleType == RecifeVehicleType.OnibusGrandeRecife && busStopDwellTimer <= 0f && busStopCooldownTimer <= 0f && RecifeGrandeRecifeBusAPI.Instance != null)
+            {
+                var stops = RecifeGrandeRecifeBusAPI.Instance.officialStops;
+                for (int si = 0; si < stops.Count; si++)
+                {
+                    if (Vector2.Distance(new Vector2(transform.position.x, transform.position.z), new Vector2(stops[si].position.x, stops[si].position.z)) < 11.5f)
+                    {
+                        busStopDwellTimer = 2.2f;
+                        busStopCooldownTimer = 14.0f;
+                        break;
+                    }
+                }
+            }
+
             bool vehicleAhead = CheckVehicleAhead(out float distanceToObstacle);
 
             float targetSpeed = cruisingSpeed;
-            if (vehicleAhead)
+            if (busStopDwellTimer > 0f)
+            {
+                busStopDwellTimer -= dt;
+                targetSpeed = 0f;
+            }
+            else if (vehicleAhead)
             {
                 if (distanceToObstacle <= stopDistance)
                     targetSpeed = 0f;
@@ -417,7 +450,7 @@ namespace RecifeVR
             headlightBeamQuad.transform.localScale = new Vector3(w, len, 1f);
             Destroy(headlightBeamQuad.GetComponent<Collider>());
 
-            Shader s = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Transparent") ?? Shader.Find("Standard");
+            Shader s = RecifeShaderHelper.GetTransparentShader();
             Material m = new Material(s) { color = new Color(1.0f, 0.96f, 0.78f, 0.24f) };
             headlightBeamQuad.GetComponent<Renderer>().sharedMaterial = m;
             headlightBeamQuad.SetActive(false);

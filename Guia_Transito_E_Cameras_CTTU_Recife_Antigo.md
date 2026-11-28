@@ -47,7 +47,25 @@ Todas as **5 câmeras abaixo** estão instanciadas nas coordenadas georreferenci
 
 ---
 
-## 4. Simulação de Colisões, Batidas e Vida Viária na Cena 3D
+## 4. Rede Oficial de Ônibus & Paradas Grande Recife (`SEI` + API RUMO em Tempo Real)
+
+As paradas oficiais e linhas de ônibus do Bairro do Recife seguem as coordenadas **UTM Zone 25S** extraídas diretamente dos endpoints JSON do sistema oficial **RUMO Grande Recife** (`https://virtual.granderecife.pe.gov.br/rumo/`):
+
+### Endpoints Públicos Descobertos (RUMO CTM)
+- **Mapa completo de paradas (`7.187` pontos na RMR):** `GET /rumo/json_mapa_paradas`
+- **Linhas e atendimento por parada:** `GET /rumo/json_modal_paradas?codigo-parada=<CODIGO>`
+- **Calendário operacional:** `GET /rumo/json_calendario_operacional/?data=YYYY-MM-DD`
+- **Quadro horário e tarifas:** `GET /rumo/json-quadro-horario/?diatipo=DUT&codigolinha=<LINHA>&dtiniciovalidade=...&dtterminovalidade=...`
+- **Traçado (shape) e paradas da sublinha:** `GET /rumo/json_shape/?codigoSublinha=...` e `GET /rumo/json_paradas_linha/?codigoSublinha=...`
+
+### Paradas Oficiais Instanciadas na Ilha (`1:1`) & Pinturas SEI (`RecifeGrandeRecifeBusAPI.cs`)
+- **Corredor Marquês de Olinda / Alfredo Lisboa:** `180567` (Marquês de Olinda, 35), `180034` (Cais do Sertão / Gramado), `180553` (Oposto Rua do Moinho) — atendidas pelas linhas **`521` (Alto Santa Isabel · Azul Radial)**, **`117` (TI Recife/PCR · Azul Radial)**, **`032` (Setúbal · Azul Radial)** e **`064` (Piedade Opcional · Amarelo/Branco)** + **`515` (Nova Descoberta Bacurau · Azul-Marinho/Amarelo)**.
+- **Corredor Cais do Apolo / Prefeitura (`925`):** `180566` (Ponte Maurício de Nassau), `180335` (Av. Rio Branco), `180044` (Pista Oeste), `180038` (Frente nº 142), **Estação BRT `180514` (Istmo do Recife)**, `180040` (Praça Tiradentes / TRF5), `180039` (Oposto TRT-6), **Estação BRT `180372` (Forte do Brum)** e `180041` (Prefeitura / Pilar) — atendidas pelas linhas **`1076` (TI Pelópidas BRT Via Livre · Vermelho/Prata)**, **`1971` (Amparo Conorte · Verde Interterminal)** e **`746` (Alto do Capitão · Vermelho Troncal/Comum)**.
+- Pressione **`O`** perto de qualquer parada na cena para abrir o painel **Grande Recife RUMO** sincronizado ao relógio da ilha e com consulta ao vivo à API.
+
+---
+
+## 5. Simulação de Colisões, Batidas e Vida Viária na Cena 3D
 
 Além de seguir estritamente os sentidos oficiais acima (`RecifeTrafficSystem`), os veículos e modais leves contam com física reativa (`RecifeVehicle` e `RecifeCityLifeSystem`):
 - **Colisões entre veículos e disparos:** derrapagem com impulso físico, rotação de impacto, inclinação de chassi (motos tombam lateralmente), som de batida + freada + buzina, fumaça no capô e acionamento automático do pisca-alerta âmbar.

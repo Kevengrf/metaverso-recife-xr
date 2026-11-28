@@ -160,7 +160,7 @@ namespace RecifeVR
                     Vector3 boatPos = new Vector3(25.5f, 0.4f, 4.0f);
                     float bobbingY = Mathf.Sin(t * 1.5f) * 0.15f;
                     Vector3 camPos5 = boatPos + new Vector3(Mathf.Sin(t * 0.1f) * 5f, 1.4f + bobbingY, Mathf.Cos(t * 0.1f) * 5f);
-                    Vector3 lookTarget5 = new Vector3(260.0f, 25.0f, -363.0f);
+                    Vector3 lookTarget5 = new Vector3(216.5f, 18.0f, -91.3f);
                     camT.position = Vector3.Lerp(camT.position, camPos5, Time.deltaTime * 4.0f);
                     camT.rotation = Quaternion.Slerp(camT.rotation, Quaternion.LookRotation(lookTarget5 - camT.position), Time.deltaTime * 3.0f);
                     break;

@@ -55,7 +55,9 @@ namespace RecifeVR
             else if (Instance != this) { Destroy(gameObject); return; }
 
             CreateFixedLandmarkLights();
-            EnsureAllEmissionMaterialsRegistered();
+            // Evita varrer dezenas de milhares de MeshRenderers no Awake quando a lista já foi pré-populada no build da cena
+            if (rioBrancoLitMaterials == null || rioBrancoLitMaterials.Count == 0)
+                EnsureAllEmissionMaterialsRegistered();
         }
 
         /// <summary>
@@ -113,7 +115,32 @@ namespace RecifeVR
                 new Vector3(-135f, 8f,  38f), // Av. Rio Branco (Meio 1)
                 new Vector3(-205f, 8f,  58f), // Av. Rio Branco (Meio 2)
                 new Vector3(-275f, 8f,  78f), // Av. Rio Branco x Cais do Apolo
-                new Vector3(-245f, 9f, 175f)  // Porto Digital / Cais do Apolo
+                new Vector3(-245f, 9f, 175f), // Porto Digital / Cais do Apolo
+                new Vector3(  25f, 13f, 258f), // Fachada da Torre Malakoff (Praça do Arsenal)
+                new Vector3( -40f, 12f, 202f), // Fachada do Museu Paço do Frevo (Praça do Arsenal)
+                new Vector3( -18f, 10f, 235f), // Jardins de Burle Marx & Bares da Praça do Arsenal
+                new Vector3( -12f, 10f,  42f), // Caixa Cultural Recife (Fachada Neoclássica Marco Zero)
+                new Vector3( -32f,  8f, 104f), // Rua do Bom Jesus Sul (Embaixada dos Bonecos / Marta Almeida)
+                new Vector3( -14f,  8f, 148f), // Rua do Bom Jesus Norte (Sinagoga Kahal Zur Israel)
+                new Vector3( -44f, 12f, -24f), // Edifício Maurício de Nassau / Sul América (Esquina Marco Zero)
+                new Vector3( -54f, 12f,   4f), // Wedge Marco Zero / Santander Cultural & Marquês de Olinda 58
+                new Vector3( -38f, 12f,  36f), // Associação Comercial de Pernambuco - ACP
+                new Vector3(-235f, 12f,  74f), // Edifício Sede do Banco do Brasil / Ponto BB (Av. Rio Branco 240)
+                new Vector3(-335f, 10f, -184f), // Shopping Paço Alfândega / Cais da Alfândega
+                new Vector3( -95f,  8f,  152f), // Rua da Guia Sul / Central (Boi Voador & Barracão da Guia)
+                new Vector3( -64f,  8f,  212f), // Rua da Guia Norte / As Galerias & Praça do Arsenal
+                new Vector3(-155f,  9f,  -30f), // Av. Marquês de Olinda Central (Citibank & Bradesco)
+                new Vector3(-250f,  9f,  -46f), // Av. Marquês de Olinda Oeste (Francisco Amorim & Ponte Nassau)
+                new Vector3(-175f, 10f,  415f), // Av. Cais do Apolo / Caixa & CESAR School
+                new Vector3(-190f, 12f,  512f), // TRF5 / Justiça Federal Cais do Apolo
+                new Vector3(-158f, 10f,  808f), // TRT 6ª Região / Cais do Apolo 739
+                new Vector3(-118f, 12f,  955f), // Prefeitura do Recife / Palácio Capibaribe & BRT Forte do Brum
+                new Vector3(  22f,  7f,   14f), // Letreiro "RECIFE" & Armazéns do Porto no Marco Zero
+                new Vector3(  66f, 12f,  165f), // Museu Cais do Sertão & Centro de Artesanato (Alfredo Lisboa)
+                new Vector3(-195f, 14f, -275f), // Mirante do Paço & Armazém 14 / Itaipava Catorze (Sul Alfredo Lisboa)
+                new Vector3( 112f, 16f,  468f), // Moinho Recife & Moendo na Laje / Av. Alfredo Lisboa 810
+                new Vector3(-104f, 11f,  475f), // Praça Tiradentes, EMPREL (Rua do Brum 123) & CESAR
+                new Vector3( -26f, 12f,  355f)  // Campo Gramado & Quadra Poliesportiva Azul
             };
 
             Color[] fixedColors = new Color[]
@@ -125,10 +152,35 @@ namespace RecifeVR
                 new Color(1.00f, 0.90f, 0.72f),
                 new Color(1.00f, 0.90f, 0.72f),
                 new Color(1.00f, 0.90f, 0.72f),
-                new Color(1.00f, 0.90f, 0.72f)
+                new Color(1.00f, 0.90f, 0.72f),
+                new Color(0.98f, 0.96f, 0.90f), // Torre Malakoff
+                new Color(1.00f, 0.86f, 0.66f), // Paço do Frevo
+                new Color(1.00f, 0.82f, 0.50f), // Jardins e Bares Arsenal
+                new Color(1.00f, 0.90f, 0.64f), // Caixa Cultural
+                new Color(1.00f, 0.84f, 0.54f), // Rua do Bom Jesus Sul
+                new Color(1.00f, 0.86f, 0.58f), // Sinagoga Kahal Zur Israel
+                new Color(0.98f, 0.94f, 0.86f), // Sul América
+                new Color(1.00f, 0.88f, 0.62f), // Wedge Santander / Marquês 58
+                new Color(1.00f, 0.92f, 0.76f), // ACP
+                new Color(1.00f, 0.92f, 0.68f), // Banco do Brasil / Ponto BB
+                new Color(1.00f, 0.84f, 0.56f), // Shopping Paço Alfândega
+                new Color(1.00f, 0.83f, 0.52f), // Rua da Guia Sul/Central
+                new Color(1.00f, 0.85f, 0.54f), // Rua da Guia Norte / As Galerias
+                new Color(1.00f, 0.90f, 0.68f), // Av. Marquês de Olinda Central
+                new Color(1.00f, 0.89f, 0.66f), // Av. Marquês de Olinda Oeste
+                new Color(1.00f, 0.90f, 0.70f), // Cais do Apolo CESAR/Caixa
+                new Color(0.95f, 0.95f, 1.00f), // TRF5
+                new Color(0.95f, 0.92f, 0.82f), // TRT-6
+                new Color(1.00f, 0.94f, 0.78f), // Prefeitura do Recife
+                new Color(1.00f, 0.95f, 0.80f), // Letreiro RECIFE & Armazéns
+                new Color(1.00f, 0.88f, 0.56f), // Cais do Sertão & Artesanato
+                new Color(0.98f, 0.90f, 0.72f), // Mirante do Paço & Armazém 14
+                new Color(0.92f, 0.94f, 1.00f), // Moinho Recife & Moendo na Laje
+                new Color(1.00f, 0.89f, 0.62f), // Praça Tiradentes, EMPREL & CESAR
+                new Color(0.94f, 0.98f, 0.90f)  // Campo Gramado & Quadra Azul
             };
 
-            float[] fixedRanges = new float[] { 48f, 36f, 36f, 42f, 42f, 42f, 42f, 42f };
+            float[] fixedRanges = new float[] { 48f, 36f, 36f, 42f, 42f, 42f, 42f, 42f, 46f, 42f, 48f, 44f, 44f, 44f, 42f, 42f, 42f, 52f, 52f, 44f, 44f, 48f, 48f, 48f, 55f, 50f, 65f, 38f, 58f, 62f, 65f, 58f, 52f };
 
             for (int i = 0; i < fixedSpots.Length; i++)
             {

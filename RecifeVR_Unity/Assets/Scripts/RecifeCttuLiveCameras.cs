@@ -41,6 +41,7 @@ namespace RecifeVR
             [HideInInspector] public Renderer iconBgRenderer;
         }
 
+        public bool cttuSensorsVisible = false; // Inicia DESATIVADO; usuário ativa no Menu!
         public bool showLiveMonitor = false;
         public int selectedCameraIndex = 0;
         public int lockedCameraIndex = -1;
@@ -88,6 +89,22 @@ namespace RecifeVR
             InitOfficialCameras();
             Build3DCamerasIconsAndSigns();
             BuildWatchDogsLineAndVrMonitor();
+            SetSensorsVisibleFromMenu(cttuSensorsVisible);
+        }
+
+        public void SetSensorsVisibleFromMenu(bool visible)
+        {
+            cttuSensorsVisible = visible;
+            if (!visible)
+            {
+                lockedCameraIndex = -1;
+                if (hackLine != null) hackLine.enabled = false;
+            }
+            for (int i = 0; i < cameras.Count; i++)
+            {
+                if (cameras[i].iconBillboard != null)
+                    cameras[i].iconBillboard.gameObject.SetActive(visible);
+            }
         }
 
         private void InitOfficialCameras()
@@ -237,9 +254,9 @@ namespace RecifeVR
             root.transform.SetParent(null, false);
             propsRoot = root.transform;
 
-            Shader std = Shader.Find("Standard") ?? Shader.Find("Universal Render Pipeline/Lit");
-            Shader unlitCol = Shader.Find("Unlit/Color") ?? std;
-            Shader spriteSh = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Transparent") ?? std;
+            Shader std = RecifeShaderHelper.GetLitShader();
+            Shader unlitCol = RecifeShaderHelper.GetUnlitShader();
+            Shader spriteSh = RecifeShaderHelper.GetTransparentShader();
 
             Material matPole = new Material(std) { color = new Color(0.20f, 0.23f, 0.27f) };
             Material matCttuBlue = new Material(std) { color = new Color(0.05f, 0.32f, 0.72f) };
@@ -312,7 +329,7 @@ namespace RecifeVR
 
         private void BuildWatchDogsLineAndVrMonitor()
         {
-            Shader unlitCol = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Standard");
+            Shader unlitCol = RecifeShaderHelper.GetTransparentShader();
 
             // 1. Linha de conexão ctOS (liga jogador -> ícone da câmera sob a mira)
             GameObject lineGo = new GameObject("WatchDogs_ctOS_HackLine");
@@ -405,11 +422,11 @@ namespace RecifeVR
                 }
             }
 
-            // 2. Detectar MIRA sobre ícone de câmera (Watch Dogs Target Lock-On!)
+            // 2. Detectar MIRA sobre ícone de câmera (somente quando sensores CTTU estiverem ativados no Menu!)
             lockedCameraIndex = -1;
             Vector3 rayOrigin = Vector3.zero;
             Vector3 rayDir = Vector3.forward;
-            bool hasAimRay = GetAimRay(cam, out rayOrigin, out rayDir);
+            bool hasAimRay = cttuSensorsVisible && GetAimRay(cam, out rayOrigin, out rayDir);
 
             if (inActiveGameplay && hasAimRay)
             {
@@ -753,9 +770,9 @@ namespace RecifeVR
             Camera cam = Camera.main ?? FindFirstObjectByType<Camera>();
 
             // -----------------------------------------------------------------
-            // 1. ÍCONES 2D FLUTUANTES NO CAMPO DE VISÃO + RETÍCULA WATCH DOGS
+            // 1. ÍCONES 2D FLUTUANTES NO CAMPO DE VISÃO + RETÍCULA WATCH DOGS (apenas se ativado no Menu)
             // -----------------------------------------------------------------
-            if (cam != null)
+            if (cam != null && cttuSensorsVisible)
             {
                 for (int i = 0; i < cameras.Count; i++)
                 {

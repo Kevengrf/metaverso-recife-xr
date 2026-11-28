@@ -211,8 +211,8 @@ namespace RecifeVR
 
         private void InitMaterialsAndVisuals()
         {
-            Shader std = Shader.Find("Standard") ?? Shader.Find("Universal Render Pipeline/Lit");
-            Shader unlit = Shader.Find("Unlit/Color") ?? Shader.Find("Sprites/Default") ?? std;
+            Shader std = RecifeShaderHelper.GetLitShader();
+            Shader unlit = RecifeShaderHelper.GetUnlitShader();
 
             highlightMaterial = new Material(std);
             highlightMaterial.color = new Color(0.18f, 0.88f, 1.0f, 1.0f);
@@ -307,26 +307,13 @@ namespace RecifeVR
         private Material MakePresetMat(Shader s, Color c, float gloss, float metallic)
         {
             Material m = new Material(s);
-            m.color = c;
-            if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", gloss);
-            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", gloss);
-            if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metallic);
+            RecifeShaderHelper.ApplyPbrProperties(m, c, null, gloss, metallic);
             return m;
         }
 
         private void SetupTransparentMaterial(Material m)
         {
-            if (m.HasProperty("_Mode"))
-            {
-                m.SetFloat("_Mode", 3);
-                m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-                m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-                m.SetInt("_ZWrite", 0);
-                m.DisableKeyword("_ALPHATEST_ON");
-                m.EnableKeyword("_ALPHABLEND_ON");
-                m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
-                m.renderQueue = 3000;
-            }
+            RecifeShaderHelper.SetTransparentMode(m, m.color);
         }
 
         // =========================================================================

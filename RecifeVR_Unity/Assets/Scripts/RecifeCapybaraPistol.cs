@@ -21,6 +21,9 @@ namespace RecifeVR
     {
         public static RecifeCapybaraPistol Instance { get; private set; }
 
+        [Header("Equipamento (Spawna sem arma; jogador equipa no Menu)")]
+        public bool isPistolEquipped = false;
+
         public float fireCooldown = 0.16f;
         public float maxRange = 220f;
 
@@ -128,14 +131,12 @@ namespace RecifeVR
 
         private GameObject BuildCompactPistolModel(string rootName, float scaleMul, out Transform slideOut, out Transform muzzleOut, out GameObject flashOut)
         {
-            Shader std = Shader.Find("Standard") ?? Shader.Find("Universal Render Pipeline/Lit");
-            Shader unlit = Shader.Find("Unlit/Color") ?? std;
+            Shader std = RecifeShaderHelper.GetLitShader();
+            Shader unlit = RecifeShaderHelper.GetUnlitShader();
 
-            Material matGunDark = new Material(std) { color = new Color(0.14f, 0.15f, 0.18f) };
-            if (matGunDark.HasProperty("_Glossiness")) matGunDark.SetFloat("_Glossiness", 0.55f);
-            Material matSlideSilver = new Material(std) { color = new Color(0.74f, 0.77f, 0.81f) };
-            if (matSlideSilver.HasProperty("_Glossiness")) matSlideSilver.SetFloat("_Glossiness", 0.72f);
-            Material matGripBrown = new Material(std) { color = new Color(0.28f, 0.16f, 0.10f) };
+            Material matGunDark = RecifeShaderHelper.CreateLitMaterial(new Color(0.14f, 0.15f, 0.18f), 0.62f, 0.65f);
+            Material matSlideSilver = RecifeShaderHelper.CreateLitMaterial(new Color(0.74f, 0.77f, 0.81f), 0.78f, 0.88f);
+            Material matGripBrown = RecifeShaderHelper.CreateLitMaterial(new Color(0.28f, 0.16f, 0.10f), 0.25f, 0f);
             Material matFlash = new Material(unlit) { color = new Color(1.0f, 0.86f, 0.22f) };
 
             GameObject root = new GameObject(rootName);
@@ -184,7 +185,7 @@ namespace RecifeVR
 
         private void BuildTracerAndSparkPool()
         {
-            Shader unlit = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Standard");
+            Shader unlit = RecifeShaderHelper.GetTransparentShader();
 
             GameObject trObj = new GameObject("Player_Pistol_BulletTracer");
             trObj.transform.SetParent(null);
@@ -272,12 +273,22 @@ namespace RecifeVR
             reticleTex = Texture2D.whiteTexture;
         }
 
+        public void TogglePistolEquipped()
+        {
+            isPistolEquipped = !isPistolEquipped;
+            if (!isPistolEquipped)
+            {
+                if (tpPistolRoot != null) tpPistolRoot.SetActive(false);
+                if (fpPistolRoot != null) fpPistolRoot.SetActive(false);
+            }
+        }
+
         /// <summary>
-        /// Habilitado para AMBOS: Humano (1.75m) E Capivara (0.82m), tanto em 1ª Pessoa quanto em 3ª Pessoa (quando a pé e fora d'água)!
+        /// Habilitado quando equipado no Menu para Humano (1.75m) E Capivara (0.82m), tanto em 1ª Pessoa quanto em 3ª Pessoa (fora d'água)!
         /// </summary>
         private bool IsPistolArmedActive()
         {
-            if (player == null || !player.isGameActive) return false;
+            if (!isPistolEquipped || player == null || !player.isGameActive) return false;
             return player.currentMode == RecifeVRPlayerController.LocomotionMode.Pedestre_1aPessoa_1_70m
                 && !player.isSwimming;
         }

@@ -53,7 +53,7 @@ namespace RecifeVR
             gizmoRoot = new GameObject("Editor_UnityStyle_Rotation_Gizmo");
             gizmoRoot.transform.SetParent(null);
 
-            Shader unlit = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Color") ?? Shader.Find("Standard");
+            Shader unlit = RecifeShaderHelper.GetTransparentShader();
 
             ringX = CreateRing("Gizmo_Ring_X_Red", unlit, colX);
             ringY = CreateRing("Gizmo_Ring_Y_Green", unlit, colY);

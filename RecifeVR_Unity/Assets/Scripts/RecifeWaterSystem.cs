@@ -202,7 +202,7 @@ namespace RecifeVR
 
         private void CreateFoamPool(int count)
         {
-            Shader s = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Transparent") ?? Shader.Find("Standard");
+            Shader s = RecifeShaderHelper.GetTransparentShader();
             for (int i = 0; i < count; i++)
             {
                 GameObject q = GameObject.CreatePrimitive(PrimitiveType.Quad);
@@ -223,8 +223,8 @@ namespace RecifeVR
 
         private void SpawnRiverBoatsFleet()
         {
-            Shader std = Shader.Find("Standard") ?? Shader.Find("Universal Render Pipeline/Lit");
-            Shader spr = Shader.Find("Sprites/Default") ?? std;
+            Shader std = RecifeShaderHelper.GetLitShader();
+            Shader spr = RecifeShaderHelper.GetTransparentShader();
 
             Color[] hullColors = new Color[]
             {
@@ -307,8 +307,8 @@ namespace RecifeVR
 
         private void SpawnSimpleBoat(List<Vector3> route, int startIdx, Color hullCol, Material matWood, Material matWhite, Material matWake, bool hasCanopy, bool hasSail, float speed, int id)
         {
-            Shader std = Shader.Find("Standard") ?? Shader.Find("Universal Render Pipeline/Lit");
-            Material matHull = new Material(std) { color = hullCol };
+            Shader std = RecifeShaderHelper.GetLitShader();
+            Material matHull = RecifeShaderHelper.CreateLitMaterial(hullCol, 0.45f, 0.05f);
 
             Vector3 p0 = route[startIdx % route.Count];
             Vector3 p1 = route[(startIdx + 1) % route.Count];

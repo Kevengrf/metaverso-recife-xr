@@ -36,7 +36,7 @@ namespace RecifeVR
             DisplayHud = 4,
             Audio = 5,
             CityExplore = 6,
-            Teleports = 7,
+            Map = 7,
             ConfirmReset = 8,
             ConfirmQuit = 9
         }
@@ -54,11 +54,47 @@ namespace RecifeVR
         private int selectedIndex = 0;
         private int lastHoveredIndex = -1;
 
-        // Texturas procedurais planas (Radar circular, anel, blip, pixel)
+        // Texturas procedurais e mapa tático GTA V (2048x2048 + Grafo GPS Dijkstra)
         private Texture2D whiteTex;
         private Texture2D radarCircleTex;
         private Texture2D radarRingTex;
         private Texture2D radarBlipTex;
+        private Texture2D radarArrowTex;
+        private Texture2D gtaMapTex;
+        private Texture2D gtaLegendBgTex;
+
+        private const float MAP_MIN_X = -870f;
+        private const float MAP_MIN_Z = -460f;
+        private const float MAP_SIZE = 1600f;
+
+        [Serializable]
+        private class RoadGraphPayload
+        {
+            public float[] nx;
+            public float[] nz;
+            public int[] ea;
+            public int[] eb;
+        }
+        private struct RoadEdge { public int to; public float cost; }
+        private Vector2[] roadNodes;
+        private List<RoadEdge>[] roadAdj;
+
+        // Estado Interativo do Mapa GTA V + Navegação GPS Ativa
+        private bool openMapOnNextPause = false;
+        private Vector2 mapCamWorldXZ = new Vector2(-120f, 160f);
+        private float mapZoomPxPerM = 1.05f;
+        private bool isDraggingMap = false;
+        private Vector2 dragStartMouse = Vector2.zero;
+        private Vector2 dragLastMouse = Vector2.zero;
+        private int selectedPoiIndex = 0;
+        private float poiScrollOffset = 0f;
+
+        public bool hasWaypoint = false;
+        public Vector2 waypointXZ = Vector2.zero;
+        public string waypointLabel = "MARCADOR GPS";
+        private readonly List<Vector2> gpsRoutePoints = new List<Vector2>();
+        private float gpsRouteDistanceM = 0f;
+        private float routeRefreshTimer = 0f;
 
         // Áudio procedural estilo menu GTA SA (cliques secos PS2/PC)
         private AudioSource uiAudio;
@@ -114,26 +150,40 @@ namespace RecifeVR
         private struct LandmarkBlip
         {
             public string label;
+            public string fullName;
             public Vector2 posXZ;
             public Color color;
-            public LandmarkBlip(string l, float x, float z, Color c) { label = l; posXZ = new Vector2(x, z); color = c; }
+            public LandmarkBlip(string l, string fn, float x, float z, Color c) { label = l; fullName = fn; posXZ = new Vector2(x, z); color = c; }
         }
 
         private static readonly LandmarkBlip[] LANDMARKS = new LandmarkBlip[]
         {
-            new LandmarkBlip("MZ",    2f,    0f, new Color(0.98f, 0.84f, 0.22f)), // Marco Zero
-            new LandmarkBlip("TB",  259f,   15f, new Color(0.35f, 0.88f, 0.82f)), // Torre Brennand
-            new LandmarkBlip("PD", -305f,    3f, new Color(0.28f, 0.62f, 0.98f)), // Porto Digital
-            new LandmarkBlip("RM", -180f, -158f, new Color(0.95f, 0.28f, 0.24f)), // Rua da Moeda
-            new LandmarkBlip("BJ",  -58f,  125f, new Color(0.95f, 0.58f, 0.22f)), // Bom Jesus
-            new LandmarkBlip("PB", -308f,   87f, new Color(0.85f, 0.85f, 0.90f)), // Ponte Buarque
-            new LandmarkBlip("PN", -180f, -120f, new Color(0.85f, 0.85f, 0.90f)), // Ponte Nassau
-            // Ícones Ciano das Câmeras de Trânsito CTTU / Serttel (Estilo Watch Dogs) nos seus lugares reais no mapa!
-            new LandmarkBlip("CAM",   0.2f,   21.5f, new Color(0.00f, 0.92f, 1.00f)), // CAMFT009 Marco Zero
-            new LandmarkBlip("CAM", -150.1f,  45.9f, new Color(0.00f, 0.92f, 1.00f)), // CAM-LB14 Rio Branco
-            new LandmarkBlip("CAM", -296.0f,  88.5f, new Color(0.00f, 0.92f, 1.00f)), // CTTU-AP01 Ponte Buarque x Apolo
-            new LandmarkBlip("CAM",  -92.0f, 979.9f, new Color(0.00f, 0.92f, 1.00f)), // CAMFT008 Prefeitura
-            new LandmarkBlip("CAM", -457.5f,-711.7f, new Color(0.00f, 0.92f, 1.00f))  // CAM-LB13 Cais Santa Rita
+            new LandmarkBlip("MZ",  "Marco Zero / Rosa dos Ventos",              2f,    0f, new Color(0.98f, 0.84f, 0.22f)),
+            new LandmarkBlip("BB",  "Banco do Brasil / Ponto BB (Rio Branco)",-240f,  105f, new Color(0.98f, 0.86f, 0.14f)),
+            new LandmarkBlip("RA",  "Rua dos Amores / Av. Barbosa Lima",      -205f,  156f, new Color(0.98f, 0.34f, 0.66f)),
+            new LandmarkBlip("PA",  "Praça do Arsenal (Malakoff & Frevo)",     -16f,  233f, new Color(0.96f, 0.36f, 0.68f)),
+            new LandmarkBlip("BJ",  "Rua do Bom Jesus (Sinagoga & Feirinha)",  -27f,  152f, new Color(0.95f, 0.58f, 0.22f)),
+            new LandmarkBlip("CS",  "Museu Cais do Sertão & Gramado",          118f,  308f, new Color(0.94f, 0.68f, 0.22f)),
+            new LandmarkBlip("RM",  "Rua da Moeda (Bares & Chico Science)",   -180f, -158f, new Color(0.95f, 0.28f, 0.24f)),
+            new LandmarkBlip("SF",  "Shopping Paço Alfândega (Cais)",         -306f, -184f, new Color(0.96f, 0.72f, 0.26f)),
+            new LandmarkBlip("PD",  "Porto Digital 222 (Bandepe)",            -305f,    3f, new Color(0.28f, 0.62f, 0.98f)),
+            new LandmarkBlip("RG",  "Rua da Guia (Bares & Sobrados)",          -88f,  178f, new Color(0.32f, 0.86f, 0.54f)),
+            new LandmarkBlip("MO",  "Av. Marquês de Olinda (Palacetes)",      -178f,  -34f, new Color(0.88f, 0.70f, 0.38f)),
+            new LandmarkBlip("TR",  "TRF5 / Cais do Apolo Central",           -190f,  512f, new Color(0.32f, 0.72f, 0.96f)),
+            new LandmarkBlip("PR",  "Prefeitura do Recife (Apolo 925)",       -145f,  965f, new Color(0.98f, 0.42f, 0.26f)),
+            new LandmarkBlip("PT",  "Praça Tiradentes (EMPREL & CESAR)",      -104f,  487f, new Color(0.32f, 0.84f, 0.40f)),
+            new LandmarkBlip("MR",  "Moinho Recife & Moendo na Laje",          112f,  468f, new Color(0.96f, 0.52f, 0.24f)),
+            new LandmarkBlip("MP",  "Mirante do Paço & Armazém 14",           -200f, -275f, new Color(0.90f, 0.82f, 0.42f)),
+            new LandmarkBlip("CC",  "Caixa Cultural Recife",                   -17f,   56f, new Color(0.96f, 0.88f, 0.42f)),
+            new LandmarkBlip("TB",  "Torre de Cristal de Brennand",            216.5f, -91.3f, new Color(0.35f, 0.88f, 0.82f)),
+            new LandmarkBlip("PB",  "Ponte Buarque de Macedo",                -308f,   87f, new Color(0.85f, 0.85f, 0.90f)),
+            new LandmarkBlip("PN",  "Ponte Maurício de Nassau",               -180f, -120f, new Color(0.85f, 0.85f, 0.90f)),
+            // Ícones Ciano das Câmeras de Trânsito CTTU / Serttel (visíveis quando ativadas no menu)
+            new LandmarkBlip("CAM", "CAMFT009 Marco Zero",                       0.2f,  21.5f, new Color(0.00f, 0.92f, 1.00f)),
+            new LandmarkBlip("CAM", "CAM-LB14 Av. Rio Branco",                -150.1f,  45.9f, new Color(0.00f, 0.92f, 1.00f)),
+            new LandmarkBlip("CAM", "CTTU-AP01 Ponte Buarque x Apolo",        -296.0f,  88.5f, new Color(0.00f, 0.92f, 1.00f)),
+            new LandmarkBlip("CAM", "CAMFT008 Prefeitura do Recife",           -92.0f, 979.9f, new Color(0.00f, 0.92f, 1.00f)),
+            new LandmarkBlip("CAM", "CAM-LB13 Cais Santa Rita",               -457.5f,-711.7f, new Color(0.00f, 0.92f, 1.00f))
         };
 
         void OnEnable()
@@ -161,8 +211,8 @@ namespace RecifeVR
 
         private void CreateVrGtaSaUI()
         {
-            Shader unlitCol = Shader.Find("Unlit/Color") ?? Shader.Find("Sprites/Default") ?? Shader.Find("Standard");
-            Shader unlitTex = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Transparent") ?? unlitCol;
+            Shader unlitCol = RecifeShaderHelper.GetUnlitShader();
+            Shader unlitTex = RecifeShaderHelper.GetTransparentShader();
 
             // 1. MENU DE PAUSA VR (Plano Preto Sólido GTA SA + Linha Azul-Acinzentada + 2 Colunas)
             vrPauseRoot = new GameObject("GTA_SA_VR_PauseMenu");
@@ -309,7 +359,7 @@ namespace RecifeVR
             radarCircleTex.Apply();
             radarRingTex.Apply();
 
-            // Blip quadrado com borda preta (estilo radar GTA SA)
+            // Blip quadrado com borda preta
             int B = 16;
             radarBlipTex = new Texture2D(B, B, TextureFormat.RGBA32, false);
             for (int y = 0; y < B; y++)
@@ -321,6 +371,69 @@ namespace RecifeVR
                 }
             }
             radarBlipTex.Apply();
+
+            // Seta direcional branca do jogador estilo GTA V (16x16)
+            radarArrowTex = new Texture2D(B, B, TextureFormat.RGBA32, false);
+            for (int y = 0; y < B; y++)
+            {
+                for (int x = 0; x < B; x++)
+                {
+                    float nx = (x - 7.5f) / 7.5f;
+                    float ny = (y - 7.5f) / 7.5f; // +1 = topo (frente)
+                    bool inside = (ny >= -0.45f) && (Mathf.Abs(nx) <= (1f - (ny + 0.45f) / 1.40f)) && (ny >= -0.35f + Mathf.Abs(nx) * 0.45f - 0.15f);
+                    bool edge = (ny >= -0.58f) && (Mathf.Abs(nx) <= (1f - (ny + 0.58f) / 1.65f) + 0.14f) && (ny >= -0.48f + Mathf.Abs(nx) * 0.45f - 0.22f);
+                    radarArrowTex.SetPixel(x, y, inside ? Color.white : (edge ? Color.black : Color.clear));
+                }
+            }
+            radarArrowTex.filterMode = FilterMode.Bilinear;
+            radarArrowTex.Apply();
+
+            gtaLegendBgTex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            for (int i = 0; i < 4; i++) gtaLegendBgTex.SetPixel(i % 2, i / 2, new Color(0.04f, 0.06f, 0.08f, 0.90f));
+            gtaLegendBgTex.Apply();
+
+            LoadGtaVMapAndGraph();
+        }
+
+        public void RequestOpenMapPage()
+        {
+            openMapOnNextPause = true;
+        }
+
+        private void LoadGtaVMapAndGraph()
+        {
+            if (gtaMapTex == null) gtaMapTex = Resources.Load<Texture2D>("RecifeGTAV_Map");
+            if (roadNodes == null)
+            {
+                TextAsset ta = Resources.Load<TextAsset>("RecifeRoadGraph");
+                if (ta != null && !string.IsNullOrEmpty(ta.text))
+                {
+                    RoadGraphPayload pg = JsonUtility.FromJson<RoadGraphPayload>(ta.text);
+                    if (pg != null && pg.nx != null && pg.nz != null && pg.nx.Length == pg.nz.Length)
+                    {
+                        int n = pg.nx.Length;
+                        roadNodes = new Vector2[n];
+                        roadAdj = new List<RoadEdge>[n];
+                        for (int i = 0; i < n; i++)
+                        {
+                            roadNodes[i] = new Vector2(pg.nx[i], pg.nz[i]);
+                            roadAdj[i] = new List<RoadEdge>(4);
+                        }
+                        if (pg.ea != null && pg.eb != null)
+                        {
+                            int eCount = Mathf.Min(pg.ea.Length, pg.eb.Length);
+                            for (int i = 0; i < eCount; i++)
+                            {
+                                int a = pg.ea[i], b = pg.eb[i];
+                                if (a < 0 || a >= n || b < 0 || b >= n || a == b) continue;
+                                float c = Vector2.Distance(roadNodes[a], roadNodes[b]);
+                                roadAdj[a].Add(new RoadEdge { to = b, cost = c });
+                                roadAdj[b].Add(new RoadEdge { to = a, cost = c });
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         private void CreateUiAudio()
@@ -367,10 +480,31 @@ namespace RecifeVR
 
             bool isVR = UnityEngine.XR.XRSettings.isDeviceActive;
 
-            // Atualiza zona/rua e nome de veículo em jogo (PC e VR!)
+            // Atualiza zona/rua, rota GPS e nome de veículo em jogo (PC e VR!)
             if (player.isGameActive)
             {
                 UpdateZoneAndVehiclePopups();
+                if (hasWaypoint)
+                {
+                    Vector2 pXZ = new Vector2(player.transform.position.x, player.transform.position.z);
+                    if (Vector2.Distance(pXZ, waypointXZ) < 14f)
+                    {
+                        hasWaypoint = false;
+                        gpsRoutePoints.Clear();
+                        displayedVehicleName = "Destino Alcancado!";
+                        vehicleFadeTimer = 3.0f;
+                    }
+                    else
+                    {
+                        routeRefreshTimer += Time.deltaTime;
+                        if (gpsRoutePoints.Count > 0) gpsRoutePoints[0] = pXZ;
+                        if (routeRefreshTimer >= 0.75f)
+                        {
+                            routeRefreshTimer = 0f;
+                            RecomputeGpsRoute();
+                        }
+                    }
+                }
                 if (pageStack.Count > 0 || currentPage != MenuPage.MainMenu)
                 {
                     pageStack.Clear();
@@ -381,6 +515,14 @@ namespace RecifeVR
             }
             else
             {
+                if (openMapOnNextPause)
+                {
+                    openMapOnNextPause = false;
+                    pageStack.Clear();
+                    pageStack.Push(MenuPage.MainMenu);
+                    currentPage = MenuPage.Map;
+                    mapCamWorldXZ = new Vector2(player.transform.position.x, player.transform.position.z);
+                }
                 if (isVR) HandleVrAndGamepadMenuInputs();
                 else
                 {
@@ -655,9 +797,24 @@ namespace RecifeVR
             if (Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(2f, 0f)) < 48f) return "Marco Zero";
             if (pos.x < -315f && pos.z > 65f && pos.z < 185f) return "Ponte Buarque de Macedo";
             if (pos.x >= -265f && pos.x <= -95f && pos.z >= -176f && pos.z <= -140f) return "Rua da Moeda";
+            if (pos.x >= -75f && pos.x <= 55f && pos.z >= 175f && pos.z <= 282f) return "Praça do Arsenal · Malakoff & Frevo";
+            if (Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(-17f, 52f)) < 26f) return "Caixa Cultural · Marco Zero";
+            if (Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(118f, 308f)) < 75f) return "Museu Cais do Sertão · Varanda Urbana";
+            if (Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(78f, 196f)) < 48f) return "Gramado Cais do Sertão · Artesanato";
+            if (Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(-210f, -278f)) < 68f) return "Mirante do Paço & Armazém 14";
+            if (pos.x >= -170f && pos.x <= 240f && pos.z >= -320f && pos.z <= 710f && Mathf.Abs(pos.x - pos.z * 0.42f) < 60f) return "Av. Alfredo Lisboa · Armazéns do Porto";
+            if (pos.x >= -360f && pos.x <= -260f && pos.z >= -230f && pos.z <= -105f) return "Shopping Paço Alfândega · Cais";
+            if (pos.x >= -145f && pos.x <= -32f && pos.z >= 75f && pos.z <= 275f) return "Rua da Guia · Bares & Sobrados";
+            if (pos.x >= -365f && pos.x <= -42f && pos.z >= -75f && pos.z <= -5f) return "Av. Marquês de Olinda · Palacetes";
             if (pos.x >= -295f && pos.x <= -32f && pos.z >= 5f && pos.z <= 92f) return "Avenida Rio Branco";
+            if (Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(-145f, 965f)) < 85f) return "Prefeitura do Recife · Palácio Capibaribe";
+            if (Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(-104f, 470f)) < 58f) return "Praça Tiradentes · EMPREL & CESAR";
+            if (Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(-28f, 355f)) < 42f) return "Gramado & Quadra Poliesportiva";
+            if (Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(105f, 465f)) < 68f) return "Moinho Recife & Moendo na Laje";
+            if (Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(-180f, 512f)) < 68f) return "TRF5 / CESAR · Av. Cais do Apolo";
+            if (pos.x >= -265f && pos.x <= -30f && pos.z > 200f && pos.z < 1090f) return "Avenida Cais do Apolo";
             if (pos.x < -210f && pos.z > -60f && pos.z < 340f) return "Cais do Apolo / Porto Digital";
-            if (pos.x >= -95f && pos.x <= -20f && pos.z >= 70f && pos.z <= 220f) return "Rua do Bom Jesus";
+            if (pos.x >= -65f && pos.x <= 24f && pos.z >= 55f && pos.z <= 185f) return "Rua do Bom Jesus · Sinagoga & Casario";
             return "Bairro do Recife Antigo";
         }
 
@@ -666,6 +823,23 @@ namespace RecifeVR
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
             var mouse = Mouse.current;
+
+            if (currentPage == MenuPage.Map)
+            {
+                if (kb != null)
+                {
+                    float panSpd = (360f / Mathf.Max(0.3f, mapZoomPxPerM)) * Time.unscaledDeltaTime;
+                    if (kb.wKey.isPressed || kb.upArrowKey.isPressed) mapCamWorldXZ.y += panSpd;
+                    if (kb.sKey.isPressed || kb.downArrowKey.isPressed) mapCamWorldXZ.y -= panSpd;
+                    if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) mapCamWorldXZ.x -= panSpd;
+                    if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) mapCamWorldXZ.x += panSpd;
+                    if (kb.equalsKey.wasPressedThisFrame || kb.numpadPlusKey.wasPressedThisFrame) mapZoomPxPerM = Mathf.Clamp(mapZoomPxPerM * 1.28f, 0.45f, 5.5f);
+                    if (kb.minusKey.wasPressedThisFrame || kb.numpadMinusKey.wasPressedThisFrame) mapZoomPxPerM = Mathf.Clamp(mapZoomPxPerM / 1.28f, 0.45f, 5.5f);
+                    if (kb.deleteKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame || kb.cKey.wasPressedThisFrame) ClearWaypoint();
+                    if (kb.tKey.wasPressedThisFrame && hasWaypoint) TeleportToWaypointAndResume();
+                }
+                return;
+            }
 
             int count = GetCurrentPageItemCount();
             if (kb != null && count > 0)
@@ -810,10 +984,10 @@ namespace RecifeVR
             GUIStyle dayStyle = MakeStyle(14, FontStyle.Bold, TextAnchor.UpperRight);
             DrawOutlinedText(new Rect(iconBox.x - 165, marginT + 38, 150, 22), dayStr, dayStyle, COL_TEXT_IDLE, 2);
 
-            // B. CANTO INFERIOR ESQUERDO: MINIMAPA / RADAR CIRCULAR (4px borda preta)
+            // B. CANTO INFERIOR ESQUERDO: MINIMAPA RETANGULAR ESTILO GTA V + GPS ROTA ROXA + BARRAS DE STATUS
             if (radarMode != RadarMode.Desligado)
             {
-                DrawCircularRadar(new Rect(28f, sh - 178f, 150f, 150f));
+                DrawGtaVMinimap(new Rect(24f, sh - 178f, 246f, 146f));
             }
 
             // C. CANTO INFERIOR DIREITO: Nome do Bairro/Rua e Veículo com fade automático
@@ -831,62 +1005,157 @@ namespace RecifeVR
             }
         }
 
-        private void DrawCircularRadar(Rect r)
+        private Vector2 WorldToMinimapPx(Vector2 worldXZ, Vector2 playerXZ, float playerYawDeg, Vector2 pivot, float pxPerM)
         {
-            // Fundo circular (Mapa+Ícones ou só aro translúcido)
-            GUI.DrawTexture(r, radarMode == RadarMode.MapaEIcones ? radarCircleTex : radarRingTex);
+            Vector2 d = worldXZ - playerXZ;
+            float a = -playerYawDeg * Mathf.Deg2Rad;
+            float ca = Mathf.Cos(a);
+            float sa = Mathf.Sin(a);
+            // Em tela OnGUI (+X direita, +Y baixo): vx = d.x, vy = -d.y
+            float rx = d.x * ca - (-d.y) * sa;
+            float ry = d.x * sa + (-d.y) * ca;
+            return pivot + new Vector2(rx, ry) * pxPerM;
+        }
 
-            Vector2 center = r.center;
-            float radius = (r.width * 0.5f) - 10f;
-            float worldRange = 360f; // Alcance visível no radar em metros
-            float playerYawRad = (player.cameraTransform != null ? player.cameraTransform.eulerAngles.y : player.transform.eulerAngles.y) * Mathf.Deg2Rad;
-            float cosY = Mathf.Cos(playerYawRad);
-            float sinY = Mathf.Sin(playerYawRad);
+        private void DrawGuiThickLine(Vector2 a, Vector2 b, float thickness, Color col)
+        {
+            Vector2 delta = b - a;
+            float len = delta.magnitude;
+            if (len < 0.5f) return;
+            float angle = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
+            Matrix4x4 prevMat = GUI.matrix;
+            Color prevCol = GUI.color;
+            GUIUtility.RotateAroundPivot(angle, a);
+            GUI.color = col;
+            GUI.DrawTexture(new Rect(a.x, a.y - thickness * 0.5f, len, thickness), whiteTex ?? Texture2D.whiteTexture);
+            GUI.matrix = prevMat;
+            GUI.color = prevCol;
+        }
 
+        private void DrawGtaVMinimap(Rect r)
+        {
+            if (gtaMapTex == null || roadNodes == null) LoadGtaVMapAndGraph();
+
+            // Moldura preta estilo GTA V + fundo oceano
+            DrawSolidRect(new Rect(r.x - 3f, r.y - 3f, r.width + 6f, r.height + 6f), Color.black);
+            DrawSolidRect(r, new Color(0.09f, 0.14f, 0.19f, 0.96f));
+
+            float playerYawDeg = player.cameraTransform != null ? player.cameraTransform.eulerAngles.y : player.transform.eulerAngles.y;
             Vector2 pPos = new Vector2(player.transform.position.x, player.transform.position.z);
+            bool driving = player.currentMode == RecifeVRPlayerController.LocomotionMode.Veiculo_Urbano_Recife;
+            float pxPerM = driving ? 0.68f : 0.92f; // Zoom dinâmico estilo GTA V (mais aberto dirigindo)
 
-            // Desenha silhueta estilizada da Ilha no modo MapaEIcones
-            if (radarMode == RadarMode.MapaEIcones)
+            GUI.BeginGroup(r);
+            Vector2 pivot = new Vector2(r.width * 0.5f, r.height * 0.66f);
+
+            // 1. Mapa vetorial GTA V 2048x2048 rotacionado pela direção da câmera/veículo
+            if (radarMode == RadarMode.MapaEIcones && gtaMapTex != null)
             {
-                // Bloco aproximado da Ilha do Recife centralizado em (-110, 80) girando com a câmera
-                Vector2 relIsland = new Vector2(-110f, 80f) - pPos;
-                Vector2 rotIsl = new Vector2(relIsland.x * cosY - relIsland.y * sinY, relIsland.x * sinY + relIsland.y * cosY);
-                Vector2 islPx = center + new Vector2(rotIsl.x, -rotIsl.y) / worldRange * radius;
-                float islW = (240f / worldRange) * radius;
-                float islH = (420f / worldRange) * radius;
-                // Apenas um marcador discreto de terra sob os blips dentro do raio
-                Vector2 clamped = center + Vector2.ClampMagnitude(islPx - center, radius * 0.55f);
-                DrawSolidRect(new Rect(clamped.x - islW * 0.25f, clamped.y - islH * 0.18f, islW * 0.5f, islH * 0.36f), new Color(0.32f, 0.36f, 0.34f, 0.45f));
+                Matrix4x4 prevM = GUI.matrix;
+                GUIUtility.RotateAroundPivot(-playerYawDeg, pivot);
+                float texDrawSize = MAP_SIZE * pxPerM;
+                float texX = pivot.x + (MAP_MIN_X - pPos.x) * pxPerM;
+                float texY = pivot.y - (MAP_MIN_Z + MAP_SIZE - pPos.y) * pxPerM;
+                GUI.DrawTexture(new Rect(texX, texY, texDrawSize, texDrawSize), gtaMapTex);
+                GUI.matrix = prevM;
             }
 
-            // Blips dos marcos históricos (giram com a câmera e travam na borda circular!)
+            // 2. Traçado da Rota GPS Roxa estilo GTA V ao longo das ruas reais
+            if (hasWaypoint && gpsRoutePoints.Count >= 2)
+            {
+                Color casingCol = new Color(0.18f, 0.04f, 0.28f, 0.95f);
+                Color routeCol = new Color(0.76f, 0.34f, 1.00f, 1.00f);
+                for (int i = 0; i < gpsRoutePoints.Count - 1; i++)
+                {
+                    Vector2 pa = WorldToMinimapPx(gpsRoutePoints[i], pPos, playerYawDeg, pivot, pxPerM);
+                    Vector2 pb = WorldToMinimapPx(gpsRoutePoints[i + 1], pPos, playerYawDeg, pivot, pxPerM);
+                    DrawGuiThickLine(pa, pb, 5.5f, casingCol);
+                }
+                for (int i = 0; i < gpsRoutePoints.Count - 1; i++)
+                {
+                    Vector2 pa = WorldToMinimapPx(gpsRoutePoints[i], pPos, playerYawDeg, pivot, pxPerM);
+                    Vector2 pb = WorldToMinimapPx(gpsRoutePoints[i + 1], pPos, playerYawDeg, pivot, pxPerM);
+                    DrawGuiThickLine(pa, pb, 3.2f, routeCol);
+                }
+            }
+
+            // 3. Blips dos pontos de interesse (limitados dentro da borda do minimapa como no GTA V!)
+            var cttu = RecifeCttuLiveCameras.Instance;
+            bool showCamBlips = (cttu != null && cttu.cttuSensorsVisible);
+            float pad = 8f;
             for (int i = 0; i < LANDMARKS.Length; i++)
             {
-                Vector2 delta = LANDMARKS[i].posXZ - pPos;
-                float rx = delta.x * cosY - delta.y * sinY;
-                float rz = delta.x * sinY + delta.y * cosY;
-                Vector2 offsetPx = new Vector2(rx, -rz) / worldRange * radius;
-                if (offsetPx.magnitude > radius - 4f)
-                    offsetPx = offsetPx.normalized * (radius - 4f);
-
-                Vector2 bp = center + offsetPx;
+                if (LANDMARKS[i].label == "CAM" && !showCamBlips) continue;
+                Vector2 bp = WorldToMinimapPx(LANDMARKS[i].posXZ, pPos, playerYawDeg, pivot, pxPerM);
+                bp.x = Mathf.Clamp(bp.x, pad, r.width - pad);
+                bp.y = Mathf.Clamp(bp.y, pad, r.height - pad);
                 Color prev = GUI.color;
                 GUI.color = LANDMARKS[i].color;
-                GUI.DrawTexture(new Rect(bp.x - 5f, bp.y - 5f, 10f, 10f), radarBlipTex);
+                GUI.DrawTexture(new Rect(bp.x - 4.5f, bp.y - 4.5f, 9f, 9f), radarBlipTex);
                 GUI.color = prev;
             }
 
-            // Indicador de Norte (N) travado na borda do radar (clássico GTA SA!)
-            Vector2 nOff = new Vector2(-sinY, -cosY) * (radius + 1f);
-            Vector2 nPos = center + nOff;
-            DrawSolidRect(new Rect(nPos.x - 8, nPos.y - 8, 16, 16), Color.black);
-            GUIStyle nStyle = MakeStyle(11, FontStyle.Bold, TextAnchor.MiddleCenter);
-            GUI.color = Color.white;
-            GUI.Label(new Rect(nPos.x - 8, nPos.y - 8, 16, 16), "N", nStyle);
+            // 4. Ônibus Grande Recife em tempo real (blips verdes)
+            var traffic = RecifeTrafficSystem.Instance;
+            if (traffic != null)
+            {
+                for (int vi = 0; vi < traffic.activeVehicles.Count; vi++)
+                {
+                    var veh = traffic.activeVehicles[vi];
+                    if (veh == null || !veh.gameObject.activeInHierarchy || veh.vehicleType != RecifeVehicleType.OnibusGrandeRecife) continue;
+                    Vector2 bp = WorldToMinimapPx(new Vector2(veh.transform.position.x, veh.transform.position.z), pPos, playerYawDeg, pivot, pxPerM);
+                    if (bp.x < 0f || bp.x > r.width || bp.y < 0f || bp.y > r.height) continue;
+                    Color prev = GUI.color;
+                    GUI.color = new Color(0.20f, 0.94f, 0.42f, 1f);
+                    GUI.DrawTexture(new Rect(bp.x - 3.5f, bp.y - 3.5f, 7f, 7f), radarBlipTex);
+                    GUI.color = prev;
+                }
+            }
 
-            // Jogador fixo no centro do radar
-            DrawSolidRect(new Rect(center.x - 5, center.y - 5, 10, 10), Color.black);
-            DrawSolidRect(new Rect(center.x - 3, center.y - 3, 6, 6), Color.white);
+            // 5. Pino Roxo de Destino Marcado (travado na borda se distante)
+            if (hasWaypoint)
+            {
+                Vector2 wp = WorldToMinimapPx(waypointXZ, pPos, playerYawDeg, pivot, pxPerM);
+                wp.x = Mathf.Clamp(wp.x, pad, r.width - pad);
+                wp.y = Mathf.Clamp(wp.y, pad, r.height - pad);
+                DrawSolidRect(new Rect(wp.x - 6f, wp.y - 6f, 12f, 12f), Color.black);
+                DrawSolidRect(new Rect(wp.x - 4f, wp.y - 4f, 8f, 8f), new Color(0.82f, 0.36f, 1.0f, 1f));
+            }
+
+            // 6. Indicador de Norte (N) correndo pela borda + Seta do Jogador GTA V fixa no centro inferior
+            Vector2 northDir = (WorldToMinimapPx(pPos + Vector2.up * 100f, pPos, playerYawDeg, Vector2.zero, 1f)).normalized;
+            float scaleX = Mathf.Abs(northDir.x) > 0.001f ? ((r.width * 0.5f - 9f) / Mathf.Abs(northDir.x)) : 9999f;
+            float scaleY = Mathf.Abs(northDir.y) > 0.001f ? ((r.height * 0.5f - 9f) / Mathf.Abs(northDir.y)) : 9999f;
+            Vector2 nPos = new Vector2(r.width * 0.5f, r.height * 0.5f) + northDir * Mathf.Min(scaleX, scaleY);
+            DrawSolidRect(new Rect(nPos.x - 7f, nPos.y - 7f, 14f, 14f), Color.black);
+            GUI.color = new Color(0.92f, 0.92f, 0.92f, 1f);
+            GUI.Label(new Rect(nPos.x - 7f, nPos.y - 8f, 14f, 15f), "N", MakeStyle(10, FontStyle.Bold, TextAnchor.MiddleCenter));
+            GUI.color = Color.white;
+
+            if (radarArrowTex != null)
+                GUI.DrawTexture(new Rect(pivot.x - 8f, pivot.y - 8f, 16f, 16f), radarArrowTex);
+            else
+                DrawSolidRect(new Rect(pivot.x - 4f, pivot.y - 4f, 8f, 8f), Color.white);
+
+            GUI.EndGroup();
+
+            // 7. Barra Tripla estilo GTA V abaixo do minimapa (Vida / Colete / Fôlego) + Distância da Rota
+            float barY = r.yMax + 5f;
+            float segW = (r.width - 4f) / 3f;
+            DrawSolidRect(new Rect(r.x - 3f, barY - 2f, r.width + 6f, 9f), Color.black);
+            DrawSolidRect(new Rect(r.x, barY, segW, 5f), new Color(0.32f, 0.78f, 0.36f, 0.95f));
+            DrawSolidRect(new Rect(r.x + segW + 2f, barY, segW, 5f), new Color(0.24f, 0.68f, 0.90f, 0.95f));
+            DrawSolidRect(new Rect(r.x + (segW + 2f) * 2f, barY, segW, 5f), new Color(0.92f, 0.78f, 0.24f, 0.95f));
+
+            if (hasWaypoint)
+            {
+                string gpsStr = $"GPS: {Mathf.RoundToInt(gpsRouteDistanceM)}m  •  {waypointLabel}";
+                DrawOutlinedText(new Rect(r.x, r.y - 24f, 290f, 22f), gpsStr, MakeStyle(12, FontStyle.Bold, TextAnchor.LowerLeft), new Color(0.84f, 0.56f, 1.0f, 1f), 2);
+            }
+            else
+            {
+                DrawOutlinedText(new Rect(r.x, r.y - 22f, 250f, 20f), "[M] MAPA GTA V  •  [O] ONIBUS RUMO", MakeStyle(11, FontStyle.Bold, TextAnchor.LowerLeft), new Color(0.75f, 0.79f, 0.84f, 0.9f), 1);
+            }
         }
 
         // -------------------------------------------------------------------------
@@ -906,6 +1175,12 @@ namespace RecifeVR
 
             // Linha horizontal sutil abaixo do título
             DrawSolidRect(new Rect(72f, 106f, sw - 144f, 2f), new Color(0.42f, 0.56f, 0.62f, 0.55f));
+
+            if (currentPage == MenuPage.Map)
+            {
+                DrawGtaVMapMenu(sw, sh);
+                return;
+            }
 
             // Conteúdo da tela atual
             float startY = 148f;
@@ -985,6 +1260,382 @@ namespace RecifeVR
                 hintStyle, new Color(0.55f, 0.58f, 0.62f, 1f), 1);
         }
 
+        private void DrawGtaVMapMenu(float sw, float sh)
+        {
+            if (gtaMapTex == null || roadNodes == null) LoadGtaVMapAndGraph();
+
+            float topY = 118f;
+            float botY = sh - 76f;
+            float totalH = Mathf.Max(260f, botY - topY);
+            float legW = Mathf.Clamp(sw * 0.25f, 280f, 370f);
+            Rect mapRect = new Rect(72f, topY, sw - 144f - legW - 14f, totalH);
+            Rect legRect = new Rect(mapRect.xMax + 14f, topY, legW, totalH);
+
+            Vector2 mousePos = Event.current.mousePosition;
+            Event ev = Event.current;
+
+            // Zoom via ScrollWheel dentro do mapa
+            if (mapRect.Contains(mousePos) && ev.type == EventType.ScrollWheel)
+            {
+                float oldZoom = mapZoomPxPerM;
+                float factor = ev.delta.y < 0f ? 1.18f : (1f / 1.18f);
+                float newZoom = Mathf.Clamp(oldZoom * factor, 0.45f, 5.5f);
+                // Mantém o ponto sob o cursor fixo durante o zoom!
+                Vector2 cursorWorldBefore = new Vector2(
+                    mapCamWorldXZ.x + (mousePos.x - mapRect.center.x) / oldZoom,
+                    mapCamWorldXZ.y - (mousePos.y - mapRect.center.y) / oldZoom);
+                mapZoomPxPerM = newZoom;
+                mapCamWorldXZ = new Vector2(
+                    cursorWorldBefore.x - (mousePos.x - mapRect.center.x) / newZoom,
+                    cursorWorldBefore.y + (mousePos.y - mapRect.center.y) / newZoom);
+                ev.Use();
+            }
+
+            // Arrastar mapa (Pan) ou Marcar Rota (Clique Simples)
+            if (ev.type == EventType.MouseDown && ev.button == 0 && mapRect.Contains(mousePos))
+            {
+                isDraggingMap = true;
+                dragStartMouse = mousePos;
+                dragLastMouse = mousePos;
+                ev.Use();
+            }
+            else if (ev.type == EventType.MouseDrag && ev.button == 0 && isDraggingMap)
+            {
+                Vector2 d = mousePos - dragLastMouse;
+                mapCamWorldXZ.x -= d.x / mapZoomPxPerM;
+                mapCamWorldXZ.y += d.y / mapZoomPxPerM;
+                dragLastMouse = mousePos;
+                ev.Use();
+            }
+            else if (ev.type == EventType.MouseUp && ev.button == 0 && isDraggingMap)
+            {
+                bool wasClick = Vector2.Distance(mousePos, dragStartMouse) < 6f;
+                isDraggingMap = false;
+                if (wasClick && mapRect.Contains(mousePos))
+                {
+                    Vector2 clickedWorld = new Vector2(
+                        mapCamWorldXZ.x + (mousePos.x - mapRect.center.x) / mapZoomPxPerM,
+                        mapCamWorldXZ.y - (mousePos.y - mapRect.center.y) / mapZoomPxPerM);
+
+                    // Snap em um POI próximo (dentro de 14px)
+                    int snapIdx = -1;
+                    float bestDist = 14f;
+                    var cttuCheck = RecifeCttuLiveCameras.Instance;
+                    bool showCam = cttuCheck != null && cttuCheck.cttuSensorsVisible;
+                    for (int i = 0; i < LANDMARKS.Length; i++)
+                    {
+                        if (LANDMARKS[i].label == "CAM" && !showCam) continue;
+                        Vector2 pScr = new Vector2(
+                            mapRect.center.x + (LANDMARKS[i].posXZ.x - mapCamWorldXZ.x) * mapZoomPxPerM,
+                            mapRect.center.y - (LANDMARKS[i].posXZ.y - mapCamWorldXZ.y) * mapZoomPxPerM);
+                        float dScr = Vector2.Distance(mousePos, pScr);
+                        if (dScr < bestDist) { bestDist = dScr; snapIdx = i; }
+                    }
+
+                    if (snapIdx >= 0)
+                    {
+                        selectedPoiIndex = snapIdx;
+                        SetWaypointAndComputeRoute(LANDMARKS[snapIdx].posXZ, LANDMARKS[snapIdx].fullName);
+                    }
+                    else
+                    {
+                        SetWaypointAndComputeRoute(clickedWorld, $"PONTO ({clickedWorld.x:F0}, {clickedWorld.y:F0})");
+                    }
+                    PlaySfx(sfxSelect);
+                }
+                ev.Use();
+            }
+            else if (ev.type == EventType.MouseDown && ev.button == 1 && mapRect.Contains(mousePos))
+            {
+                if (hasWaypoint) { ClearWaypoint(); PlaySfx(sfxBack); }
+                else PopPageOrResume();
+                ev.Use();
+            }
+
+            // Fundo & Moldura do Viewport do Mapa
+            DrawSolidRect(new Rect(mapRect.x - 2f, mapRect.y - 2f, mapRect.width + 4f, mapRect.height + 4f), new Color(0.28f, 0.36f, 0.44f, 0.9f));
+            DrawSolidRect(mapRect, new Color(0.08f, 0.13f, 0.18f, 1f));
+
+            GUI.BeginGroup(mapRect);
+            Vector2 mCenter = new Vector2(mapRect.width * 0.5f, mapRect.height * 0.5f);
+            if (gtaMapTex != null)
+            {
+                float texDrawSize = MAP_SIZE * mapZoomPxPerM;
+                float texX = mCenter.x + (MAP_MIN_X - mapCamWorldXZ.x) * mapZoomPxPerM;
+                float texY = mCenter.y - (MAP_MIN_Z + MAP_SIZE - mapCamWorldXZ.y) * mapZoomPxPerM;
+                GUI.DrawTexture(new Rect(texX, texY, texDrawSize, texDrawSize), gtaMapTex);
+            }
+
+            // Rota GPS Roxa no Mapa Completo
+            if (hasWaypoint && gpsRoutePoints.Count >= 2)
+            {
+                Color casingCol = new Color(0.16f, 0.04f, 0.25f, 0.95f);
+                Color routeCol = new Color(0.76f, 0.34f, 1.00f, 1.00f);
+                for (int i = 0; i < gpsRoutePoints.Count - 1; i++)
+                {
+                    Vector2 pa = mCenter + new Vector2(gpsRoutePoints[i].x - mapCamWorldXZ.x, -(gpsRoutePoints[i].y - mapCamWorldXZ.y)) * mapZoomPxPerM;
+                    Vector2 pb = mCenter + new Vector2(gpsRoutePoints[i + 1].x - mapCamWorldXZ.x, -(gpsRoutePoints[i + 1].y - mapCamWorldXZ.y)) * mapZoomPxPerM;
+                    DrawGuiThickLine(pa, pb, 6.5f, casingCol);
+                }
+                for (int i = 0; i < gpsRoutePoints.Count - 1; i++)
+                {
+                    Vector2 pa = mCenter + new Vector2(gpsRoutePoints[i].x - mapCamWorldXZ.x, -(gpsRoutePoints[i].y - mapCamWorldXZ.y)) * mapZoomPxPerM;
+                    Vector2 pb = mCenter + new Vector2(gpsRoutePoints[i + 1].x - mapCamWorldXZ.x, -(gpsRoutePoints[i + 1].y - mapCamWorldXZ.y)) * mapZoomPxPerM;
+                    DrawGuiThickLine(pa, pb, 3.8f, routeCol);
+                }
+            }
+
+            // Pontos de Interesse (POIs)
+            var cttu = RecifeCttuLiveCameras.Instance;
+            bool showCamBlips = cttu != null && cttu.cttuSensorsVisible;
+            int hoveredPoi = -1;
+            for (int i = 0; i < LANDMARKS.Length; i++)
+            {
+                if (LANDMARKS[i].label == "CAM" && !showCamBlips) continue;
+                Vector2 bp = mCenter + new Vector2(LANDMARKS[i].posXZ.x - mapCamWorldXZ.x, -(LANDMARKS[i].posXZ.y - mapCamWorldXZ.y)) * mapZoomPxPerM;
+                if (bp.x < -20 || bp.x > mapRect.width + 20 || bp.y < -20 || bp.y > mapRect.height + 20) continue;
+
+                Rect iconR = new Rect(bp.x - 6f, bp.y - 6f, 12f, 12f);
+                if (iconR.Contains(mousePos - mapRect.position)) hoveredPoi = i;
+                bool isSel = (i == selectedPoiIndex || i == hoveredPoi);
+                if (isSel) DrawSolidRect(new Rect(bp.x - 9f, bp.y - 9f, 18f, 18f), Color.white);
+                Color prev = GUI.color;
+                GUI.color = LANDMARKS[i].color;
+                GUI.DrawTexture(iconR, radarBlipTex);
+                GUI.color = prev;
+                if (mapZoomPxPerM >= 0.85f || isSel)
+                    DrawOutlinedText(new Rect(bp.x - 55f, bp.y - 22f, 110f, 16f), LANDMARKS[i].label, MakeStyle(10, FontStyle.Bold, TextAnchor.MiddleCenter), Color.white, 1);
+            }
+
+            // Ônibus Grande Recife em tempo real no Mapa
+            var traffic = RecifeTrafficSystem.Instance;
+            if (traffic != null)
+            {
+                for (int vi = 0; vi < traffic.activeVehicles.Count; vi++)
+                {
+                    var veh = traffic.activeVehicles[vi];
+                    if (veh == null || !veh.gameObject.activeInHierarchy || veh.vehicleType != RecifeVehicleType.OnibusGrandeRecife) continue;
+                    Vector2 bp = mCenter + new Vector2(veh.transform.position.x - mapCamWorldXZ.x, -(veh.transform.position.z - mapCamWorldXZ.y)) * mapZoomPxPerM;
+                    if (bp.x < 0 || bp.x > mapRect.width || bp.y < 0 || bp.y > mapRect.height) continue;
+                    Color prev = GUI.color;
+                    GUI.color = new Color(0.20f, 0.94f, 0.42f, 1f);
+                    GUI.DrawTexture(new Rect(bp.x - 4f, bp.y - 4f, 8f, 8f), radarBlipTex);
+                    GUI.color = prev;
+                }
+            }
+
+            // Waypoint marcado
+            if (hasWaypoint)
+            {
+                Vector2 wp = mCenter + new Vector2(waypointXZ.x - mapCamWorldXZ.x, -(waypointXZ.y - mapCamWorldXZ.y)) * mapZoomPxPerM;
+                DrawSolidRect(new Rect(wp.x - 8f, wp.y - 8f, 16f, 16f), Color.black);
+                DrawSolidRect(new Rect(wp.x - 6f, wp.y - 6f, 12f, 12f), new Color(0.84f, 0.36f, 1.0f, 1f));
+                DrawOutlinedText(new Rect(wp.x + 10f, wp.y - 10f, 220f, 20f), $"{waypointLabel} ({gpsRouteDistanceM:F0}m)", MakeStyle(12, FontStyle.Bold, TextAnchor.MiddleLeft), new Color(0.90f, 0.68f, 1f), 2);
+            }
+
+            // Jogador no Mapa Completo
+            Vector2 pPos = new Vector2(player.transform.position.x, player.transform.position.z);
+            Vector2 pScrPos = mCenter + new Vector2(pPos.x - mapCamWorldXZ.x, -(pPos.y - mapCamWorldXZ.y)) * mapZoomPxPerM;
+            float yaw = player.cameraTransform != null ? player.cameraTransform.eulerAngles.y : player.transform.eulerAngles.y;
+            Matrix4x4 pm = GUI.matrix;
+            GUIUtility.RotateAroundPivot(yaw, pScrPos);
+            if (radarArrowTex != null) GUI.DrawTexture(new Rect(pScrPos.x - 9f, pScrPos.y - 9f, 18f, 18f), radarArrowTex);
+            else DrawSolidRect(new Rect(pScrPos.x - 5f, pScrPos.y - 5f, 10f, 10f), Color.white);
+            GUI.matrix = pm;
+
+            // Controles de Zoom [+] [-] e [C] no canto superior esquerdo do mapa
+            Rect btnPlus = new Rect(12f, 12f, 32f, 28f);
+            Rect btnMinus = new Rect(48f, 12f, 32f, 28f);
+            Rect btnCenter = new Rect(84f, 12f, 92f, 28f);
+            DrawSolidRect(btnPlus, new Color(0.08f, 0.11f, 0.15f, 0.9f));
+            DrawSolidRect(btnMinus, new Color(0.08f, 0.11f, 0.15f, 0.9f));
+            DrawSolidRect(btnCenter, new Color(0.08f, 0.11f, 0.15f, 0.9f));
+            GUI.Label(btnPlus, "+", MakeStyle(18, FontStyle.Bold, TextAnchor.MiddleCenter));
+            GUI.Label(btnMinus, "-", MakeStyle(18, FontStyle.Bold, TextAnchor.MiddleCenter));
+            GUI.Label(btnCenter, "EU [FOCO]", MakeStyle(12, FontStyle.Bold, TextAnchor.MiddleCenter));
+
+            if (ev.type == EventType.MouseDown && ev.button == 0)
+            {
+                Vector2 locM = mousePos - mapRect.position;
+                if (btnPlus.Contains(locM)) { mapZoomPxPerM = Mathf.Clamp(mapZoomPxPerM * 1.28f, 0.45f, 5.5f); ev.Use(); }
+                else if (btnMinus.Contains(locM)) { mapZoomPxPerM = Mathf.Clamp(mapZoomPxPerM / 1.28f, 0.45f, 5.5f); ev.Use(); }
+                else if (btnCenter.Contains(locM)) { mapCamWorldXZ = pPos; ev.Use(); }
+            }
+
+            if (hoveredPoi >= 0)
+            {
+                Vector2 mLoc = mousePos - mapRect.position;
+                Rect tipR = new Rect(Mathf.Min(mLoc.x + 14f, mapRect.width - 250f), Mathf.Max(8f, mLoc.y - 34f), 240f, 28f);
+                DrawSolidRect(tipR, new Color(0.05f, 0.08f, 0.11f, 0.95f));
+                DrawOutlinedText(tipR, LANDMARKS[hoveredPoi].fullName, MakeStyle(12, FontStyle.Bold, TextAnchor.MiddleCenter), Color.white, 1);
+            }
+            GUI.EndGroup();
+
+            // LEGENDA INTERATIVA ESTILO GTA V (coluna direita)
+            if (gtaLegendBgTex != null) GUI.DrawTexture(legRect, gtaLegendBgTex);
+            DrawOutlinedText(new Rect(legRect.x + 14f, legRect.y + 10f, legRect.width - 28f, 28f),
+                "LEGENDA / DESTINOS (GPS)", MakeStyle(17, FontStyle.Bold, TextAnchor.MiddleLeft), COL_TEXT_ACTIVE, 1);
+
+            float btnAreaTop = legRect.yMax - 82f;
+            float listTop = legRect.y + 44f;
+            float listH = btnAreaTop - listTop - 6f;
+            Rect listView = new Rect(legRect.x + 8f, listTop, legRect.width - 16f, listH);
+
+            if (listView.Contains(mousePos) && ev.type == EventType.ScrollWheel)
+            {
+                poiScrollOffset = Mathf.Max(0f, poiScrollOffset + ev.delta.y * 18f);
+                ev.Use();
+            }
+
+            GUI.BeginGroup(listView);
+            float rowY = -poiScrollOffset;
+            for (int i = 0; i < LANDMARKS.Length; i++)
+            {
+                if (LANDMARKS[i].label == "CAM" && !showCamBlips) continue;
+                Rect rPoi = new Rect(0f, rowY, listView.width, 28f);
+                bool h = rPoi.Contains(mousePos - listView.position);
+                bool act = (i == selectedPoiIndex);
+                if (act || h) DrawSolidRect(rPoi, new Color(0.28f, 0.42f, 0.50f, act ? 0.55f : 0.30f));
+
+                DrawSolidRect(new Rect(6f, rowY + 8f, 12f, 12f), LANDMARKS[i].color);
+                DrawOutlinedText(new Rect(26f, rowY, listView.width - 70f, 28f), LANDMARKS[i].fullName, MakeStyle(13, FontStyle.Bold, TextAnchor.MiddleLeft), act ? Color.white : COL_TEXT_IDLE, 1);
+                float dist = Vector2.Distance(pPos, LANDMARKS[i].posXZ);
+                DrawOutlinedText(new Rect(listView.width - 54f, rowY, 48f, 28f), $"{dist:F0}m", MakeStyle(12, FontStyle.Normal, TextAnchor.MiddleRight), COL_TEXT_IDLE, 1);
+
+                if (ev.type == EventType.MouseDown && ev.button == 0 && h)
+                {
+                    selectedPoiIndex = i;
+                    mapCamWorldXZ = LANDMARKS[i].posXZ;
+                    SetWaypointAndComputeRoute(LANDMARKS[i].posXZ, LANDMARKS[i].fullName);
+                    PlaySfx(sfxSelect);
+                    ev.Use();
+                }
+                rowY += 30f;
+            }
+            GUI.EndGroup();
+
+            // Botões GPS & Teleporte no rodapé da legenda
+            Rect tpBtn = new Rect(legRect.x + 12f, btnAreaTop, legRect.width - 24f, 34f);
+            Rect clrBtn = new Rect(legRect.x + 12f, btnAreaTop + 40f, legRect.width - 24f, 34f);
+            DrawSolidRect(tpBtn, hasWaypoint ? new Color(0.46f, 0.22f, 0.72f, 0.92f) : new Color(0.20f, 0.24f, 0.28f, 0.7f));
+            DrawSolidRect(clrBtn, new Color(0.24f, 0.28f, 0.32f, 0.9f));
+            DrawOutlinedText(tpBtn, hasWaypoint ? "TELEPORTAR AO MARCADOR [T]" : "CLIQUE NO MAPA PARA MARCAR", MakeStyle(13, FontStyle.Bold, TextAnchor.MiddleCenter), Color.white, 1);
+            DrawOutlinedText(clrBtn, "LIMPAR ROTA GPS [DEL / C]", MakeStyle(13, FontStyle.Bold, TextAnchor.MiddleCenter), Color.white, 1);
+
+            if (ev.type == EventType.MouseDown && ev.button == 0)
+            {
+                if (tpBtn.Contains(mousePos) && hasWaypoint) { TeleportToWaypointAndResume(); ev.Use(); }
+                else if (clrBtn.Contains(mousePos)) { ClearWaypoint(); PlaySfx(sfxBack); ev.Use(); }
+            }
+
+            // Rodapé
+            Rect backRect = new Rect(72f, sh - 66f, 200f, 38f);
+            bool backHover = backRect.Contains(mousePos);
+            DrawOutlinedText(backRect, "VOLTAR [ESC / M]", MakeStyle(20, FontStyle.Bold, TextAnchor.MiddleLeft), backHover ? COL_TEXT_ACTIVE : COL_TEXT_IDLE, 2);
+            if (ev.type == EventType.MouseDown && ev.button == 0 && backHover) { PopPageOrResume(); ev.Use(); }
+            DrawOutlinedText(new Rect(sw - 780f, sh - 60f, 708f, 30f),
+                "ARRASTAR: MOVER  |  SCROLL / +-: ZOOM  |  CLIQUE ESQ: MARCAR ROTA GPS  |  CLIQUE DIR / DEL: LIMPAR",
+                MakeStyle(13, FontStyle.Normal, TextAnchor.MiddleRight), new Color(0.65f, 0.69f, 0.74f, 1f), 1);
+        }
+
+        private void SetWaypointAndComputeRoute(Vector2 targetXZ, string label)
+        {
+            hasWaypoint = true;
+            waypointXZ = targetXZ;
+            waypointLabel = label;
+            RecomputeGpsRoute();
+        }
+
+        private void ClearWaypoint()
+        {
+            hasWaypoint = false;
+            gpsRoutePoints.Clear();
+            gpsRouteDistanceM = 0f;
+        }
+
+        private void TeleportToWaypointAndResume()
+        {
+            if (!hasWaypoint || player == null) return;
+            PlaySfx(sfxSelect);
+            player.TeleportTo(new Vector3(waypointXZ.x, 0.8f, waypointXZ.y), player.transform.eulerAngles.y);
+            player.ResumeGame();
+        }
+
+        private void RecomputeGpsRoute()
+        {
+            gpsRoutePoints.Clear();
+            gpsRouteDistanceM = 0f;
+            if (!hasWaypoint || player == null) return;
+
+            Vector2 startXZ = new Vector2(player.transform.position.x, player.transform.position.z);
+            if (roadNodes == null || roadNodes.Length == 0 || roadAdj == null)
+            {
+                gpsRoutePoints.Add(startXZ);
+                gpsRoutePoints.Add(waypointXZ);
+                gpsRouteDistanceM = Vector2.Distance(startXZ, waypointXZ);
+                return;
+            }
+
+            int startIdx = FindNearestRoadNode(startXZ);
+            int goalIdx = FindNearestRoadNode(waypointXZ);
+            int n = roadNodes.Length;
+
+            float[] dist = new float[n];
+            int[] prev = new int[n];
+            bool[] visited = new bool[n];
+            for (int i = 0; i < n; i++) { dist[i] = float.MaxValue; prev[i] = -1; }
+            dist[startIdx] = 0f;
+
+            // Dijkstra limpo (grafo tem ~650 nós: < 0.4ms em runtime!)
+            for (int iter = 0; iter < n; iter++)
+            {
+                int u = -1;
+                float best = float.MaxValue;
+                for (int i = 0; i < n; i++)
+                {
+                    if (!visited[i] && dist[i] < best) { best = dist[i]; u = i; }
+                }
+                if (u < 0 || u == goalIdx) break;
+                visited[u] = true;
+
+                var edges = roadAdj[u];
+                for (int e = 0; e < edges.Count; e++)
+                {
+                    int v = edges[e].to;
+                    float nd = dist[u] + edges[e].cost;
+                    if (nd < dist[v])
+                    {
+                        dist[v] = nd;
+                        prev[v] = u;
+                    }
+                }
+            }
+
+            gpsRoutePoints.Add(startXZ);
+            if (prev[goalIdx] >= 0 || startIdx == goalIdx)
+            {
+                List<int> rev = new List<int>();
+                for (int cur = goalIdx; cur >= 0; cur = prev[cur]) rev.Add(cur);
+                for (int i = rev.Count - 1; i >= 0; i--) gpsRoutePoints.Add(roadNodes[rev[i]]);
+            }
+            gpsRoutePoints.Add(waypointXZ);
+
+            for (int i = 0; i < gpsRoutePoints.Count - 1; i++)
+                gpsRouteDistanceM += Vector2.Distance(gpsRoutePoints[i], gpsRoutePoints[i + 1]);
+        }
+
+        private int FindNearestRoadNode(Vector2 p)
+        {
+            int best = 0;
+            float bestSq = float.MaxValue;
+            for (int i = 0; i < roadNodes.Length; i++)
+            {
+                float dSq = (roadNodes[i] - p).sqrMagnitude;
+                if (dSq < bestSq) { bestSq = dSq; best = i; }
+            }
+            return best;
+        }
+
         /// <summary>
         /// Barra segmentada clássica do GTA San Andreas: 16 blocos retangulares verticais (sem bolinha!).
         /// </summary>
@@ -1016,7 +1667,7 @@ namespace RecifeVR
             MenuPage.DisplayHud => "VIDEO E HUD",
             MenuPage.Audio => "CONFIGURACAO DE AUDIO",
             MenuPage.CityExplore => "CIDADE E EXPLORACAO",
-            MenuPage.Teleports => "TELEPORTES  —  ILHA DO RECIFE",
+            MenuPage.Map => "MAPA DE RECIFE  —  GPS ESTILO GTA V",
             MenuPage.ConfirmReset => "REINICIAR NO MARCO ZERO?",
             MenuPage.ConfirmQuit => "SAIR DO JOGO?",
             _ => "MENU"
@@ -1024,14 +1675,14 @@ namespace RecifeVR
 
         private int GetCurrentPageItemCount() => currentPage switch
         {
-            MenuPage.MainMenu => 8,
+            MenuPage.MainMenu => 10,
             MenuPage.Options => 6,
             MenuPage.Controls => 5,
             MenuPage.ClimateSun => 7,
             MenuPage.DisplayHud => 6,
             MenuPage.Audio => 3,
             MenuPage.CityExplore => 7,
-            MenuPage.Teleports => 8,
+            MenuPage.Map => 1,
             MenuPage.ConfirmReset => 2,
             MenuPage.ConfirmQuit => 2,
             _ => 1
@@ -1049,8 +1700,10 @@ namespace RecifeVR
                         "CONTINUAR",
                         "MODO DE EXPLORACAO",
                         "SKIN DO PERSONAGEM (TECLA K)",
-                        "TELEPORTES RAPIDOS (MAPA)",
-                        "CAMERAS CTTU AO VIVO (TECLA C)",
+                        "PISTOLA 3D (EQUIPAR / GUARDAR)",
+                        "MAPA DO RECIFE (GTA V / TECLA M)",
+                        "ONIBUS GRANDE RECIFE (RUMO TEMPO REAL)",
+                        "CAMERAS CTTU (ctOS NO MAPA / TECLA C)",
                         "OPCOES",
                         "REINICIAR NO MARCO ZERO",
                         "SAIR DO JOGO"
@@ -1058,7 +1711,18 @@ namespace RecifeVR
                     label = mainItems[idx];
                     if (idx == 1) val = GetModeLabel(player.GetExplorationModeIndex());
                     else if (idx == 2) val = player.GetCurrentSkinLabel();
-                    else if (idx == 4) val = "SERTTEL RECIFE";
+                    else if (idx == 3)
+                    {
+                        var pistol = RecifeCapybaraPistol.Instance;
+                        val = (pistol != null && pistol.isPistolEquipped) ? "EQUIPADA" : "DESEQUIPADA";
+                    }
+                    else if (idx == 4) val = hasWaypoint ? $"{gpsRouteDistanceM:F0}M ATIVO" : "GPS + TELEPORTE";
+                    else if (idx == 5) val = "TECLA O";
+                    else if (idx == 6)
+                    {
+                        var cttu = RecifeCttuLiveCameras.Instance;
+                        val = (cttu != null && cttu.cttuSensorsVisible) ? "ATIVADAS" : "DESATIVADAS";
+                    }
                     break;
 
                 case MenuPage.Options:
@@ -1123,18 +1787,8 @@ namespace RecifeVR
                     else label = "VOLTAR";
                     break;
 
-                case MenuPage.Teleports:
-                    string[] tps = {
-                        "1. MARCO ZERO / ROSA DOS VENTOS",
-                        "2. TORRE DE CRISTAL DE BRENNAND",
-                        "3. RUA DA MOEDA (BARES)",
-                        "4. PORTO DIGITAL 222 (BANDEPE)",
-                        "5. AV. RIO BRANCO / BANCO DO BRASIL",
-                        "6. RUA DO BOM JESUS",
-                        "7. PONTE BUARQUE DE MACEDO",
-                        "VOLTAR"
-                    };
-                    label = tps[idx];
+                case MenuPage.Map:
+                    label = hasWaypoint ? $"DESTINO ATIVO: {waypointLabel}" : "SELECIONE UM PONTO NO MAPA";
                     break;
 
                 case MenuPage.ConfirmReset:
@@ -1163,6 +1817,7 @@ namespace RecifeVR
                 case MenuPage.MainMenu:
                     if (selectedIndex == 1) { player.SetExplorationModeIndex(player.GetExplorationModeIndex() + dir); PlaySfx(sfxSelect); }
                     else if (selectedIndex == 2) { player.CyclePlayerSkin(); PlaySfx(sfxSelect); }
+                    else if (selectedIndex == 3 && RecifeCapybaraPistol.Instance != null) { RecifeCapybaraPistol.Instance.TogglePistolEquipped(); PlaySfx(sfxSelect); }
                     break;
 
                 case MenuPage.Controls:
@@ -1259,17 +1914,42 @@ namespace RecifeVR
                     if (selectedIndex == 0) { PlaySfx(sfxSelect); player.ResumeGame(); }
                     else if (selectedIndex == 1) { player.SetExplorationModeIndex(player.GetExplorationModeIndex() + 1); PlaySfx(sfxSelect); }
                     else if (selectedIndex == 2) { player.CyclePlayerSkin(); PlaySfx(sfxSelect); }
-                    else if (selectedIndex == 3) PushPage(MenuPage.Teleports);
+                    else if (selectedIndex == 3 && RecifeCapybaraPistol.Instance != null)
+                    {
+                        RecifeCapybaraPistol.Instance.TogglePistolEquipped();
+                        displayedVehicleName = RecifeCapybaraPistol.Instance.isPistolEquipped ? "Pistola 3D Equipada!" : "Sem Arma (Guardada)";
+                        vehicleFadeTimer = 3.0f;
+                        PlaySfx(sfxSelect);
+                    }
                     else if (selectedIndex == 4)
+                    {
+                        mapCamWorldXZ = new Vector2(player.transform.position.x, player.transform.position.z);
+                        PushPage(MenuPage.Map);
+                    }
+                    else if (selectedIndex == 5)
                     {
                         PlaySfx(sfxSelect);
                         player.ResumeGame();
-                        var cttu = RecifeCttuLiveCameras.Instance ?? FindFirstObjectByType<RecifeCttuLiveCameras>();
-                        if (cttu != null) cttu.OpenMonitorFromMenu();
+                        var busApi = RecifeGrandeRecifeBusAPI.Instance ?? FindFirstObjectByType<RecifeGrandeRecifeBusAPI>();
+                        if (busApi != null) busApi.OpenPanelFromMenu();
                     }
-                    else if (selectedIndex == 5) PushPage(MenuPage.Options);
-                    else if (selectedIndex == 6) PushPage(MenuPage.ConfirmReset);
-                    else if (selectedIndex == 7) PushPage(MenuPage.ConfirmQuit);
+                    else if (selectedIndex == 6)
+                    {
+                        PlaySfx(sfxSelect);
+                        var cttu = RecifeCttuLiveCameras.Instance ?? FindFirstObjectByType<RecifeCttuLiveCameras>();
+                        if (cttu != null)
+                        {
+                            cttu.SetSensorsVisibleFromMenu(!cttu.cttuSensorsVisible);
+                            if (cttu.cttuSensorsVisible)
+                            {
+                                player.ResumeGame();
+                                cttu.OpenMonitorFromMenu();
+                            }
+                        }
+                    }
+                    else if (selectedIndex == 7) PushPage(MenuPage.Options);
+                    else if (selectedIndex == 8) PushPage(MenuPage.ConfirmReset);
+                    else if (selectedIndex == 9) PushPage(MenuPage.ConfirmQuit);
                     break;
 
                 case MenuPage.Options:
@@ -1321,17 +2001,9 @@ namespace RecifeVR
                     else AdjustCurrentOption(1);
                     break;
 
-                case MenuPage.Teleports:
-                    if (selectedIndex == 7) { PopPageOrResume(); break; }
-                    PlaySfx(sfxSelect);
-                    if (selectedIndex == 0) player.TeleportTo(new Vector3(16f, 0.5f, -6f), -32f);
-                    else if (selectedIndex == 1) player.TeleportTo(new Vector3(250f, 2.5f, -6f), 22f);
-                    else if (selectedIndex == 2) player.TeleportTo(new Vector3(-235f, 0.5f, -163.5f), 82f);
-                    else if (selectedIndex == 3) player.TeleportTo(new Vector3(-305.16f, 1.0f, 2.93f), -90f);
-                    else if (selectedIndex == 4) player.TeleportTo(new Vector3(-243f, 1.0f, 46f), -90f);
-                    else if (selectedIndex == 5) player.TeleportTo(new Vector3(-60f, 1.0f, 120f), 20f);
-                    else if (selectedIndex == 6) player.TeleportTo(new Vector3(-297f, 3.5f, 75f), 135f);
-                    player.ResumeGame();
+                case MenuPage.Map:
+                    if (hasWaypoint) TeleportToWaypointAndResume();
+                    else PopPageOrResume();
                     break;
 
                 case MenuPage.ConfirmReset:

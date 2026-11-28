@@ -1,0 +1,81 @@
+# Documento de Requisitos e Parâmetros — Metaverso Recife 1:1 XR (Fase Alpha)
+
+**Versão:** `Alpha 1.0.0` (`bundleVersion: 1.0.0`, `AndroidBundleVersionCode: 1`)  
+**Engine:** Unity 6 (`6000.6.8f1`)  
+**Application ID (Android / Quest):** `com.comunidadeiv.recifevr`
+
+---
+
+## 1. Objetivos da Fase Alpha
+Entregar um ambiente navegável fiel à geografia, arquitetura e dinâmica urbana da Ilha do Recife em **escala real 1:1**, validado em build Desktop e **APK Android ARM64 para Meta Quest 3S**, com documentação técnica autossustentável para integração de novos desenvolvedores e seus agentes de IA.
+
+---
+
+## 2. Requisitos Funcionais (RF)
+
+| ID | Módulo / Funcionalidade | Critério Implementado na Fase Alpha | Script(s) Principal(is) |
+| :--- | :--- | :--- | :--- |
+| **RF-01** | **Cidade Procedural 1:1** | Geração completa de `463` edifícios (IPTU/OSM/LiDAR), `225` ruas/pontes e `739` postes/`31` semáforos/`50` paraciclos/`10` estações Bike PE. | `RecifeVRSceneSetup.cs` |
+| **RF-02** | **Marcos e Bairros Históricos** | Modelagem 1:1 de Marco Zero + Letreiro `RECIFE`, Brennand, Av. Rio Branco + BB, Av. Marquês de Olinda, Rua do Bom Jesus, Rua da Guia, Rua da Moeda, Paço Alfândega, Cais do Apolo (TRF5, TRT-6, Prefeitura 925, BRTs), Av. Alfredo Lisboa (Cais do Sertão, Mirante do Paço, Armazéns, Moinho & Moendo na Laje), Praça Tiradentes, EMPREL, CESAR, Gramado/Quadra e Torre Malakoff com muro. | `RecifeVRSceneSetup.cs`, `RecifeBuildingMetadata.cs` |
+| **RF-03** | **Locomoção Híbrida (VR + Desktop)** | Suporte a **1ª Pessoa**, **3ª Pessoa**, **Carro Dirigível** (`F`/`Enter`), **Modo Deus/Drone** (`V`) e teleporte rápido entre `17` pontos da ilha via Menu GTA SA (`ESC`). | `RecifeVRPlayerController.cs`, `RecifeGtaSaHudAndMenu.cs` |
+| **RF-04** | **Avatares Multi-Escala** | Humano (`1,75 m`) e 2 Capivaras animadas (`Carpincho_LowPoly` e `Capivara_Playable_082m`, `0,82 m` em pé / `0,54 m` quadrúpede) com 8 animações e alternância em tempo real (`△`/`Y`/`G`/`Tab`). | `RecifeVRPlayerController.cs`, `Recife3D/Capivara/*` |
+| **RF-05** | **Pistola 3D Opcional** | Spawn **desarmado por padrão** (`isPistolEquipped = false`); toggle no Menu de Pausa; compatível com Humano e Capivaras (1ª e 3ª pessoa). | `RecifeCapybaraPistol.cs` |
+| **RF-06** | **Trânsito Real CTTU & Física** | Fluxo fiel de mão única/dupla nas 4 pontes e vias, faixas de ônibus, bloqueio em calçadões, colisões com derrapagem/tombamento de bikes/motos e pedestres reativos. | `RecifeTrafficSystem.cs`, `RecifeVehicle.cs`, `RecifeCityLifeSystem.cs` |
+| **RF-07** | **Câmeras CTTU / Serttel Ao Vivo** | 5 câmeras georreferenciadas com marcadores 3D ciano na rua, blips `CAM` no radar, hack por mira+tiro (*ctOS*) e painel (`C`). | `RecifeCttuLiveCameras.cs`, `RecifeGtaSaHudAndMenu.cs` |
+| **RF-08** | **Água, Natação e Embarcações** | Malha do Rio Capibaribe com textura e normal map animados, escadaria no Marco Zero, flutuação/nado com colisor sólido em barcos e catamarã. | `RecifeWaterSystem.cs`, `RecifeWaterAnimation.cs`, `RecifeBoatFloating.cs` |
+| **RF-09** | **Ciclo 24h & Agendas Urbanas** | Presets solares/noturnos, céu noturno estrelado `#030612` mantendo arquitetura visível, janelas e postes temporizados, Feirinha do Bom Jesus (domingo) e Bares Noturnos da Moeda (`17h–03h`). | `RecifeSunSkyController.cs`, `RecifeNightLightingController.cs`, `RecifeRuaDaMoedaSchedule.cs`, `RecifeBomJesusFeiraSchedule.cs` |
+| **RF-10** | **Ferramentas In-Game de Edição/Importação** | Modo criativo, gizmo de rotação e importador runtime de `.obj`. | `RecifeCreativeEditor.cs`, `RecifeRotationGizmo.cs`, `RecifeRuntimeObjImporter.cs` |
+
+---
+
+## 3. Requisitos Não-Funcionais (RNF)
+
+| ID | Categoria | Meta / Padrão Obrigatório |
+| :--- | :--- | :--- |
+| **RNF-01** | **Fidelidade Métrica** | `1 unidade Unity = 1,00 metro real`, centrado em `(-8.0631502, -34.8711387)`. |
+| **RNF-02** | **Empacotamento Android / Quest** | `IL2CPP`, `ARM64`, `AndroidMinSdkVersion >= 29`, OpenXR `1.18.0` + Meta OpenXR `2.6.1`, XR Interaction Toolkit `3.6.1`. |
+| **RNF-03** | **Startup & Draw Calls** | Obrigatória execução de `OptimizeCitySceneForFastStartupAndFPS()` no build da cena (merge estático por material com `IndexFormat.UInt32` e `StaticBatching`), preservando objetos dinâmicos e evitando varreduras `FindObjects` pesadas em `Awake()`. |
+| **RNF-04** | **Determinismo Procedural** | `RecifeVRSceneSetup.BuildCompleteRecifeCity` deve terminar com código de saída `0` (`UNITY_EXIT=0`) sem exceções ou erros `CS` e gerar renders de verificação automatizados em `Renders_Preview/`. |
+| **RNF-05** | **Preservação de Contribuições Manuais** | Elementos editados manualmente (ex.: estátua de Chico Science, bolinhas, árvores, mesas e cadeiras da Rua da Moeda em `BuildRuaDaMoedaBars`) não devem ser sobrescritos ao evoluir fachadas vizinhas. |
+
+---
+
+## 4. Tabela de Parâmetros Mestres do Projeto
+
+### 4.1 Parâmetros Geodésicos & Cena
+| Parâmetro | Valor Oficial | Onde é Definido |
+| :--- | :--- | :--- |
+| Origem `(0, 0, 0)` | Lat `-8.0631502`, Lon `-34.8711387` (Rosa dos Ventos) | `tools/fetch_recife_open_data.py`, `RecifeVRSceneSetup.cs` |
+| Caixa Geográfica da Ilha | Lat `[-8.0715, -8.0525]`, Lon `[-34.8795, -34.8645]` | `tools/fetch_recife_open_data.py` |
+| Base de Edifícios & Ruas | `463` edifícios / `225` logradouros (`475 KB` JSON) | `RecifeVR_Unity/Assets/Recife3D/city_database_unity.json` |
+| Base Dados Abertos PCR | `739` postes, `31` semáforos, `50` paraciclos, `10` estações | `RecifeVR_Unity/Assets/Recife3D/recife_open_data_gis.json` |
+| Letreiro `RECIFE` (Marco Zero) | Posição `(20.5, 0.08, 15.5)`, rotação `68°` | `RecifeVRSceneSetup.cs` |
+
+### 4.2 Parâmetros de Personagens & Jogabilidade
+| Parâmetro | Valor Oficial | Onde é Definido |
+| :--- | :--- | :--- |
+| Altura Humano | `1.75 m` | `RecifeVRPlayerController.cs` |
+| Altura Capivara (Bípede / Quadrúpede) | `0.82 m` (pé) / `0.54 m` (4 patas) | `Carpincho_LowPoly_Playable.fbx`, `Capivara_Playable_082m.fbx` |
+| Ossos / Animações Capivara | `21 ossos`, `8 clipes` (`Idle`, `Walk`, `Run`, `Jump`, `Quad_*`, `Swim`) | `Modelos_3D/*`, `Recife3D/Capivara/*.controller` |
+| Velocidade Máx. Quadrúpede | `9.4 m/s` | `RecifeVRPlayerController.cs` |
+| Estado Inicial da Pistola | Desarmado (`isPistolEquipped = false`) | `RecifeCapybaraPistol.cs` |
+
+### 4.3 Parâmetros de Iluminação, Agenda & Otimização
+| Parâmetro | Valor Oficial | Onde é Definido |
+| :--- | :--- | :--- |
+| Cor do Céu Noturno | `#030612` (com iluminação preservada nas fachadas) | `RecifeSunSkyController.cs`, `RecifeNightLightingController.cs` |
+| Luzes Fixas Permanentes (Marcos) | `33` PointLights com sombras desabilitadas (`LightShadows.None`) | `RecifeNightLightingController.cs` |
+| Janelas Iluminadas / Postes | Janelas `17:40–03:00` · Postes `17:40–05:00` | `RecifeNightLightingController.cs` |
+| Feirinha Bom Jesus | Ativa aos domingos (`dayOfWeekIndex == 0`) | `RecifeBomJesusFeiraSchedule.cs` |
+| Bares Rua da Moeda | Ativos `17:00–03:00` | `RecifeRuaDaMoedaSchedule.cs` |
+| Prefixo de Streetscapes Otimizados | `06B_` até `06H_`, `06_Rua_Da_Moeda`, `Vegetacao_` | `OptimizeCitySceneForFastStartupAndFPS()` |
+| Formato de Índice Pós-Combine | `UnityEngine.Rendering.IndexFormat.UInt32` | `CombineVisualSubmeshesUnderParent()` |
+
+### 4.4 Configuração de Build Android / Meta Quest 3S
+| Parâmetro | Valor | Arquivo |
+| :--- | :--- | :--- |
+| Unity Editor | `6000.6.8f1` (`237b6593792b`) | `ProjectSettings/ProjectVersion.txt` |
+| Package / Bundle ID | `com.comunidadeiv.recifevr` | `ProjectSettings/ProjectSettings.asset` |
+| Método de Build Batchmode | `RecifeVR.Editor.RecifeVRBuildScript.BuildAndroidAPK` | `Assets/Editor/RecifeVRBuildScript.cs` |
+| Caminho do APK Gerado | `RecifeVR_Unity/Builds/Android/RecifeMarcoZeroVR.apk` | `Assets/Editor/RecifeVRBuildScript.cs` |
+| Scripting Backend & Arquitetura | `IL2CPP` (`1`) · `ARM64` · `MinSdkVersion 29` | `ProjectSettings/ProjectSettings.asset`, `RecifeVRBuildScript.cs` |

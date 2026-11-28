@@ -17,6 +17,9 @@ __pycache__/
 [Bb]uilds/
 [Ll]ogs/
 [Uu]serSettings/
+# Cena 289MB gerada deterministicamente por RecifeVRSceneSetup.BuildCompleteRecifeCity() (AutoBuildIfNeeded)
+RecifeVR_Unity/Assets/Scenes/RecifeMarcoZeroVR.unity
+RecifeVR_Unity/Assets/Scenes/RecifeMarcoZeroVR.unity.meta
 RecifeVR_Unity/.utmp/
 RecifeVR_Unity/.claude/
 RecifeVR_Unity/*.csproj

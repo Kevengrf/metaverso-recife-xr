@@ -165,10 +165,8 @@ namespace RecifeVR
                 mf.sharedMesh = mesh;
 
                 MeshRenderer mr = root.AddComponent<MeshRenderer>();
-                Shader s = Shader.Find("Standard") ?? Shader.Find("Universal Render Pipeline/Lit");
-                Material mat = new Material(s);
-                mat.color = new Color(0.92f, 0.90f, 0.86f);
-                if (mat.HasProperty("_Glossiness")) mat.SetFloat("_Glossiness", 0.35f);
+                Shader s = RecifeShaderHelper.GetLitShader();
+                Material mat = RecifeShaderHelper.CreateLitMaterial(new Color(0.92f, 0.90f, 0.86f), 0.35f, 0f);
 
                 // Procura textura .png ou .jpg com o mesmo nome na mesma pasta
                 string dir = Path.GetDirectoryName(filePath);

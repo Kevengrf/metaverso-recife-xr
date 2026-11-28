@@ -70,7 +70,7 @@ namespace RecifeVR
             quad.transform.localScale = new Vector3(1.2f, 1.2f, 1f);
             Destroy(quad.GetComponent<Collider>());
 
-            Shader s = Shader.Find("Sprites/Default") ?? Shader.Find("Unlit/Transparent") ?? Shader.Find("Standard");
+            Shader s = RecifeShaderHelper.GetTransparentShader();
             vrFlashMaterial = new Material(s);
             vrFlashMaterial.color = new Color(flashColor.r, flashColor.g, flashColor.b, 0f);
 

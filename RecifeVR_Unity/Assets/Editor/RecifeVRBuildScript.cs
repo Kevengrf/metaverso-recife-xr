@@ -83,5 +83,52 @@ namespace RecifeVR.Editor
                 Debug.LogError($"[RecifeVR Build] FALHA no build: {summary.result}. Total de erros: {summary.totalErrors}");
             }
         }
+
+        [MenuItem("RecifeVR 1:1/Build Windows (.EXE) no Desktop")]
+        public static void BuildWindowsEXE()
+        {
+            Debug.Log("[RecifeVR Build] Iniciando build Windows 64-bit (.EXE) para o Desktop...");
+
+            if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64))
+            {
+                Debug.LogError("[RecifeVR Build] Módulo Windows Build Support (Mono) não está instalado nesta versão do Unity.");
+                return;
+            }
+
+            EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64);
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+            PlayerSettings.productName = "Recife Marco Zero VR";
+            PlayerSettings.companyName = "Comunidade IV";
+            PlayerSettings.bundleVersion = "1.0.0";
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+            PlayerSettings.resizableWindow = true;
+
+            string desktop = System.Environment.GetFolderPath(System.Environment.SpecialFolder.Desktop);
+            string outFolder = Path.Combine(desktop, "RecifeMarcoZeroVR_Windows");
+            Directory.CreateDirectory(outFolder);
+            string exePath = Path.Combine(outFolder, "RecifeMarcoZeroVR.exe");
+
+            string[] scenes = new string[] { "Assets/Scenes/RecifeMarcoZeroVR.unity" };
+            var opts = new BuildPlayerOptions
+            {
+                scenes = scenes,
+                locationPathName = exePath,
+                target = BuildTarget.StandaloneWindows64,
+                targetGroup = BuildTargetGroup.Standalone,
+                options = BuildOptions.None
+            };
+
+            BuildReport report = BuildPipeline.BuildPlayer(opts);
+            BuildSummary summary = report.summary;
+            if (summary.result == BuildResult.Succeeded)
+            {
+                Debug.Log($"[RecifeVR Build] SUCESSO! Windows .EXE gerado ({summary.totalSize / (1024 * 1024):F1} MB) em: {exePath}");
+            }
+            else
+            {
+                Debug.LogError($"[RecifeVR Build] FALHA no build Windows .EXE: {summary.result}. Erros: {summary.totalErrors}");
+            }
+        }
     }
 }

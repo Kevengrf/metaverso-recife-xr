@@ -121,12 +121,12 @@ namespace RecifeVR
             nightSkyDomeRoot.transform.SetParent(null);
             nightSkyDomeRoot.transform.position = Vector3.zero;
 
-            Shader unlit = Shader.Find("Unlit/Color") ?? Shader.Find("Sprites/Default") ?? Shader.Find("Standard");
-            starMaterial = new Material(unlit) { color = new Color(0.95f, 0.97f, 1.0f, 1f) };
+            Shader unlit = RecifeShaderHelper.GetUnlitShader();
+            starMaterial = new Material(unlit) { color = new Color(1.1f, 1.12f, 1.25f, 1f) };
             starMaterial.enableInstancing = true;
 
-            moonMaterial = new Material(unlit) { color = new Color(0.96f, 0.95f, 0.86f, 1f) };
-            sunDiscMaterial = new Material(unlit) { color = new Color(1.0f, 0.96f, 0.78f, 1f) };
+            moonMaterial = new Material(unlit) { color = new Color(1.15f, 1.12f, 0.98f, 1f) };
+            sunDiscMaterial = new Material(unlit) { color = new Color(1.45f, 1.32f, 0.96f, 1f) };
 
             // 0. Disco Solar 3D visível durante o dia (04:50 -> 18:00: nasce no Leste/Marco Zero e se põe no Oeste)
             sunDiscObj = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -180,7 +180,7 @@ namespace RecifeVR
             vrClockRoot = new GameObject("GTA_Clock_VR_HUD");
             vrClockRoot.transform.SetParent(null);
 
-            Shader unlit = Shader.Find("Unlit/Color") ?? Shader.Find("Sprites/Default");
+            Shader unlit = RecifeShaderHelper.GetUnlitShader();
             GameObject bg = GameObject.CreatePrimitive(PrimitiveType.Cube);
             bg.transform.SetParent(vrClockRoot.transform, false);
             bg.transform.localScale = new Vector3(0.42f, 0.14f, 0.01f);

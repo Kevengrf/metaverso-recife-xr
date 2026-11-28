@@ -15,19 +15,28 @@ namespace RecifeVR
     {
         public static RecifeTrafficSystem Instance { get; private set; }
 
-        [Header("Controle de Tráfego")]
+        [Header("Controle de Tráfego por Horário CTTU")]
         public bool trafficEnabled = true;
+        public string currentTrafficRegimeLabel = "Pico Comercial";
 
         [HideInInspector]
         public List<RecifeVehicle> activeVehicles = new List<RecifeVehicle>();
 
         private Transform trafficRoot;
+        private float timeFlowTimer = 0f;
 
-        // Materiais compartilhados
+        // Materiais compartilhados (Pinturas Oficiais SEI / Grande Recife + Via Livre BRT!)
         private Material matBusWhite;
         private Material matBusGreen;
+        private Material matBusBlueRadial;
+        private Material matBusRedTroncal;
+        private Material matBusYellowAlim;
+        private Material matBusBacurauDark;
+        private Material matBusBrtRed;
+        private Material matBusBrtSilver;
         private Material matBusGlass;
         private Material matBusLedSign;
+        private Material matBusLedWhite;
         private Material matCarTire;
         private Material matCarChrome;
         private Material matHeadlight;
@@ -48,18 +57,106 @@ namespace RecifeVR
 
             InitMaterials();
             SpawnInitialFleet();
+            UpdateTimeBasedTrafficFlow(force: true);
+        }
+
+        void Update()
+        {
+            timeFlowTimer += Time.deltaTime;
+            if (timeFlowTimer >= 1.5f)
+            {
+                timeFlowTimer = 0f;
+                UpdateTimeBasedTrafficFlow(force: false);
+            }
+        }
+
+        /// <summary>
+        /// Regra real CTTU de volume viário conforme o horário do dia e dia da semana:
+        /// - Pico Manhã (06:30–09:00) & Pico Tarde (16:30–19:30) Seg–Sex: 100% da frota + velocidade de retenção (0.76x);
+        /// - Horário Comercial (09:00–16:30): ~68% da frota, fluidez 1.0x;
+        /// - Noite Cultural (19:30–23:30): ~42% dos carros/táxis e ônibus reduzidos;
+        /// - Madrugada Bacurau (00:00–05:30): ~18% (táxis, motos raras e linha 515 Nova Descoberta Bacurau!).
+        /// </summary>
+        public void UpdateTimeBasedTrafficFlow(bool force)
+        {
+            if (!trafficEnabled) return;
+            var sun = RecifeSunSkyController.Instance;
+            float h = sun != null ? sun.timeOfDay : 10.0f;
+            int dow = sun != null ? sun.dayOfWeekIndex : 1; // 0=DOM
+            bool isWeekend = (dow == 0 || dow == 6);
+
+            float activeRatio;
+            float speedScale;
+            bool isMadrugada = (h >= 0f && h < 5.5f);
+
+            if (!isWeekend && ((h >= 6.5f && h < 9.0f) || (h >= 16.5f && h < 19.5f)))
+            {
+                activeRatio = 1.0f;
+                speedScale = 0.76f;
+                currentTrafficRegimeLabel = (h < 12f) ? "Pico Manha CTTU (100% Frota · Entrada Ilha)" : "Pico Tarde CTTU (100% Frota · Saida Cais do Apolo)";
+            }
+            else if (h >= 9.0f && h < 16.5f && dow != 0)
+            {
+                activeRatio = isWeekend ? 0.45f : 0.72f;
+                speedScale = 1.0f;
+                currentTrafficRegimeLabel = isWeekend ? "Sabado Comercial (45% Frota)" : "Horario Comercial (72% Frota)";
+            }
+            else if (h >= 19.5f && h < 23.8f)
+            {
+                activeRatio = 0.42f;
+                speedScale = 1.08f;
+                currentTrafficRegimeLabel = "Noite Cultural / Bares (42% Frota · Fluido)";
+            }
+            else if (isMadrugada)
+            {
+                activeRatio = 0.20f;
+                speedScale = 1.12f;
+                currentTrafficRegimeLabel = "Madrugada · Operacao Bacurau 515 (20% Frota)";
+            }
+            else
+            {
+                activeRatio = dow == 0 ? 0.35f : 0.55f;
+                speedScale = 1.05f;
+                currentTrafficRegimeLabel = dow == 0 ? "Domingo Turistico (35% Frota)" : "Transicao Viaria (55% Frota)";
+            }
+
+            int total = activeVehicles.Count;
+            int maxActive = Mathf.Max(2, Mathf.RoundToInt(total * activeRatio));
+            for (int i = 0; i < total; i++)
+            {
+                var v = activeVehicles[i];
+                if (v == null) continue;
+                bool isBacurauBus = (v.vehicleType == RecifeVehicleType.OnibusGrandeRecife && v.lineDisplay.Contains("515"));
+                bool shouldBeActive;
+                if (isMadrugada)
+                    shouldBeActive = isBacurauBus || (v.vehicleType == RecifeVehicleType.CarroTaxiRecife && (i % 2 == 0)) || (i % 6 == 0);
+                else
+                    shouldBeActive = (i < maxActive) && !(isBacurauBus && activeRatio > 0.6f); // 515 roda à noite/madrugada; diurnos no resto!
+
+                if (v.gameObject.activeSelf != shouldBeActive)
+                    v.gameObject.SetActive(shouldBeActive);
+                if (shouldBeActive)
+                    v.SetTrafficTimeScale(speedScale);
+            }
         }
 
         private void InitMaterials()
         {
-            Shader std = Shader.Find("Standard") ?? Shader.Find("Universal Render Pipeline/Lit");
+            Shader std = RecifeShaderHelper.GetLitShader();
 
-            matBusWhite = new Material(std) { color = new Color(0.95f, 0.95f, 0.94f) };
-            matBusGreen = new Material(std) { color = new Color(0.08f, 0.42f, 0.18f) }; // Verde oficial Grande Recife
-            matBusGlass = new Material(std) { color = new Color(0.18f, 0.22f, 0.28f, 0.85f) };
-            matBusLedSign = new Material(std) { color = new Color(1.0f, 0.85f, 0.15f) }; // Itinerário LED Amarelo
-            matCarTire = new Material(std) { color = new Color(0.12f, 0.12f, 0.13f) };
-            matCarChrome = new Material(std) { color = new Color(0.85f, 0.85f, 0.87f) };
+            matBusWhite = RecifeShaderHelper.CreateLitMaterial(new Color(0.95f, 0.95f, 0.94f), 0.55f, 0.08f);
+            matBusGreen = RecifeShaderHelper.CreateLitMaterial(new Color(0.08f, 0.44f, 0.20f), 0.55f, 0.08f);      // SEI Verde Interterminal / Conorte
+            matBusBlueRadial = RecifeShaderHelper.CreateLitMaterial(new Color(0.09f, 0.34f, 0.76f), 0.55f, 0.08f); // SEI Azul Radial
+            matBusRedTroncal = RecifeShaderHelper.CreateLitMaterial(new Color(0.80f, 0.14f, 0.16f), 0.55f, 0.08f); // SEI Vermelho Perimetral/Troncal
+            matBusYellowAlim = RecifeShaderHelper.CreateLitMaterial(new Color(0.95f, 0.72f, 0.10f), 0.55f, 0.08f); // SEI Amarelo Alimentadora / Opcional
+            matBusBacurauDark = RecifeShaderHelper.CreateLitMaterial(new Color(0.10f, 0.16f, 0.34f), 0.58f, 0.12f);// Bacurau Noturno 515
+            matBusBrtRed = RecifeShaderHelper.CreateLitMaterial(new Color(0.86f, 0.10f, 0.12f), 0.58f, 0.08f);     // BRT Via Livre Vermelho
+            matBusBrtSilver = RecifeShaderHelper.CreateLitMaterial(new Color(0.82f, 0.84f, 0.87f), 0.65f, 0.45f);  // BRT Via Livre Prata
+            matBusGlass = RecifeShaderHelper.CreateLitMaterial(new Color(0.14f, 0.20f, 0.26f, 0.90f), 0.88f, 0.18f);
+            matBusLedSign = new Material(std) { color = new Color(1.0f, 0.78f, 0.10f) };     // Letreiro LED Âmbar
+            matBusLedWhite = new Material(std) { color = new Color(0.96f, 0.97f, 0.98f) };
+            matCarTire = RecifeShaderHelper.CreateLitMaterial(new Color(0.12f, 0.12f, 0.13f), 0.14f, 0f);
+            matCarChrome = RecifeShaderHelper.CreateLitMaterial(new Color(0.85f, 0.85f, 0.87f), 0.88f, 0.90f);
             matHeadlight = new Material(std) { color = new Color(1.0f, 0.98f, 0.85f) };
             matBrakeLight = new Material(std) { color = new Color(0.55f, 0.05f, 0.05f) };
             matTaxiStripe = new Material(std) { color = new Color(0.10f, 0.40f, 0.85f) }; // Azul Táxi Recife
@@ -67,29 +164,21 @@ namespace RecifeVR
 
         private void SpawnInitialFleet()
         {
-            // ROTAS 100% FIÉIS ÀS REGRAS OFICIAIS DA CTTU RECIFE + OPENSTREETMAP (ZERO CONTRAMÃO!):
-            // 1. Corredor Prioritário Ônibus/Táxi/Moto: Entrada MÃO ÚNICA pela Ponte Maurício de Nassau -> Marquês de Olinda (Leste)
-            //    -> Alfredo Lisboa (Norte) -> Cais do Apolo Pista Oeste (Sul) -> Saída MÃO ÚNICA pela Ponte Buarque de Macedo!
+            // ROTAS 100% FIÉIS ÀS REGRAS ATUAIS DA CTTU + GRANDE RECIFE RUMO (SEM SUBIR EM CALÇADAS!):
             var routeCorredorOnibusPontes = BuildCorredorOnibusMauricioNassauBuarqueRoute();
-
-            // 2. Circuito Mão Dupla Sul/Norte: Entrada Ponte 12 de Setembro (Leste) -> Alfredo Lisboa (Mão Única Norte)
-            //    -> Cais do Apolo Oeste (Sul) -> Cais do Apolo Sul (Mão Única Sul!) -> Cais da Alfândega (Sul) -> Saída Ponte 12 de Setembro!
             var routeCircuitoGeralIlha = BuildCircuitoGeralPonte12SetembroRoute();
-
-            // 3. Conector Madre de Deus Norte (Mão Única Norte) -> Av. Cais do Apolo Pista Leste (Norte) -> Pista Oeste (Sul) -> Saída Ponte Buarque!
             var routeMadreDeDeusApolo = BuildMadreDeDeusCaisApoloRoute();
-
-            // 4. Anel Viário Interno Mão Única CTTU: Rua Mariz e Barros (Mão Única Sul->Norte) -> Rua do Apolo (Norte)
-            //    -> Rua do Observatório -> Rua da Guia (Mão Única Norte->Sul) -> Rua Dona Maria César (Sul)
             var routeAnelInternoMaoUnica = BuildAnelInternoMarizGuiaRoute();
 
-            // 1. Ônibus Consórcio Grande Recife (6 unidades nos corredores oficiais de transporte público)
-            SpawnBus(routeCorredorOnibusPontes, 0, "Linha 011 - Piedade / Derby (Via Ponte Maurício de Nassau)");
-            SpawnBus(routeCorredorOnibusPontes, 7, "Linha 1973 - Casa Caiada / Cais do Apolo (Saída Ponte Buarque)");
-            SpawnBus(routeCorredorOnibusPontes, 13, "Linha 061 - Piedade / Ponte Buarque de Macedo");
-            SpawnBus(routeMadreDeDeusApolo, 2, "Linha 743 - TI PE-15 / Cais do Apolo (Via Madre de Deus)");
-            SpawnBus(routeMadreDeDeusApolo, 9, "Linha 032 - Setúbal / Prefeitura");
-            SpawnBus(routeCircuitoGeralIlha, 4, "Linha 107 - Circular Bairro do Recife / Alfredo Lisboa");
+            // 1. Frota Oficial Grande Recife com cores SEI & Letreiros Reais (dados reais de /rumo/json_modal_paradas!)
+            SpawnBus(routeCorredorOnibusPontes, 1, "521 ALTO STA ISABEL", matBusBlueRadial, true);     // Paradas 180567, 180034, 180553
+            SpawnBus(routeCorredorOnibusPontes, 6, "032 SETUBAL (CBV)", matBusBlueRadial, false);      // Zona Sul Borborema Radial Azul
+            SpawnBus(routeCorredorOnibusPontes, 10, "117 TI RECIFE / PCR", matBusBlueRadial, false);   // Paradas 180567, 180034, 180041
+            SpawnBus(routeCorredorOnibusPontes, 14, "064 PIEDADE OPCIONAL", matBusYellowAlim, false); // Opcional Branco/Amarelo-Dourado
+            SpawnBus(routeMadreDeDeusApolo, 1, "1076 PELOPIDAS BRT", matBusBrtRed, true);             // Estações BRT 180514 & 180372
+            SpawnBus(routeMadreDeDeusApolo, 6, "1971 AMPARO CONORTE", matBusGreen, false);            // SEI Verde Interterminal (Apolo)
+            SpawnBus(routeMadreDeDeusApolo, 10, "746 ALTO DO CAPITAO", matBusRedTroncal, false);      // SEI Vermelho (Tiradentes / TRT6)
+            SpawnBus(routeCircuitoGeralIlha, 4, "515 N. DESCOBERTA BACURAU", matBusBacurauDark, false); // Linha 515 Rumo Grande Recife!
 
             // 2. Carros Urbanos e Táxis (18 unidades respeitando restrição de ônibus/táxi na Maurício de Nassau!)
             Color[] carColors = new Color[] {
@@ -168,106 +257,122 @@ namespace RecifeVR
                 new Vector3(-551.6f, 0.24f, -102.3f),
                 new Vector3(-460.0f, 0.24f,  -85.5f),
                 new Vector3(-372.1f, 0.24f,  -69.8f),
-                new Vector3(-363.4f, 0.24f,  -68.5f),
-                // 2. Av. Marquês de Olinda (MÃO ÚNICA LESTE — 30 km/h)
-                new Vector3(-277.6f, 0.22f,  -52.6f),
-                new Vector3(-180.0f, 0.22f,  -34.5f),
-                new Vector3(-135.5f, 0.22f,  -26.3f),
-                new Vector3( -39.5f, 0.22f,  -11.0f), // Borda oeste da Av. Alfredo Lisboa (longe da Rosa dos Ventos!)
-                // 3. Av. Alfredo Lisboa (MÃO ÚNICA NORTE — 60 km/h)
-                new Vector3( -14.5f, 0.22f,   32.6f),
-                new Vector3(  50.7f, 0.22f,  166.0f),
-                new Vector3(  88.1f, 0.22f,  274.0f),
-                // 4. Conexão Norte (Rua Vital de Oliveira / Observatório -> Cais do Apolo Pista Oeste Sentido Sul)
-                new Vector3(  32.7f, 0.22f,  293.3f),
-                new Vector3(-170.8f, 0.22f,  316.0f),
-                new Vector3(-218.0f, 0.24f,  302.0f),
-                // 5. Av. Cais do Apolo — Pista Oeste (Sentido SUL)
-                new Vector3(-254.0f, 0.24f,  220.0f),
-                new Vector3(-282.0f, 0.24f,  140.0f),
-                new Vector3(-298.8f, 0.24f,   85.9f),
-                // 6. SAÍDA MÃO ÚNICA OESTE pela Ponte Buarque de Macedo (30 km/h)
-                new Vector3(-313.0f, 0.28f,   89.4f),
-                new Vector3(-420.0f, 0.28f,  121.0f),
-                new Vector3(-581.7f, 0.28f,  168.9f),
-                // 7. Retorno externo em Santo Antônio (Rua do Imperador -> 1º de Março) para fechar o loop contínuo
-                new Vector3(-631.1f, 0.24f,  -20.0f),
-                new Vector3(-578.2f, 0.24f, -106.6f)
+                new Vector3(-363.4f, 0.22f,  -68.0f),
+                // 2. Av. Marquês de Olinda (eixo exato: passa na parada 180567)
+                new Vector3(-277.6f, 0.20f,  -52.2f),
+                new Vector3(-135.5f, 0.20f,  -26.1f),
+                new Vector3( -38.6f, 0.20f,   -9.8f),
+                // 3. Av. Alfredo Lisboa (eixo exato seg[3], seg[7], seg[1], seg[9] — ZERO invasão de praça ou calçada!)
+                new Vector3( -13.8f, 0.20f,   35.2f),
+                new Vector3(  45.1f, 0.20f,  166.9f),
+                new Vector3(  61.5f, 0.20f,  214.0f), // Parada 180034 (Cais do Sertão / Gramado)
+                new Vector3(  82.4f, 0.20f,  274.1f),
+                new Vector3( 114.7f, 0.20f,  367.3f),
+                new Vector3( 152.0f, 0.20f,  495.0f), // Parada 180553 (Moinho)
+                // 4. Retorno viário exato pela Travessa Tiradentes seg[1]->seg[0]->seg[2] -> Cais do Apolo
+                new Vector3( 121.2f, 0.20f,  386.3f),
+                new Vector3(  63.6f, 0.20f,  408.0f),
+                new Vector3( -67.0f, 0.20f,  444.0f),
+                new Vector3(-148.7f, 0.20f,  462.8f),
+                // 5. Av. Cais do Apolo — Pista Oeste EXATA seg[1] (100% no asfalto, fora dos prédios/rio!)
+                new Vector3(-156.8f, 0.22f,  487.4f),
+                new Vector3(-169.2f, 0.22f,  401.6f),
+                new Vector3(-179.0f, 0.22f,  334.7f),
+                new Vector3(-187.8f, 0.22f,  294.4f),
+                new Vector3(-214.0f, 0.22f,  244.9f),
+                new Vector3(-231.0f, 0.22f,  215.4f),
+                new Vector3(-263.2f, 0.22f,  157.7f),
+                new Vector3(-284.6f, 0.22f,  120.2f),
+                new Vector3(-298.8f, 0.22f,   85.3f),
+                // 6. SAÍDA MÃO ÚNICA OESTE pela Ponte Buarque de Macedo seg[0]->seg[2]->seg[4]
+                new Vector3(-313.1f, 0.24f,   88.8f),
+                new Vector3(-420.0f, 0.24f,  120.5f),
+                new Vector3(-581.7f, 0.24f,  167.8f),
+                new Vector3(-631.1f, 0.22f,  -20.0f),
+                new Vector3(-578.2f, 0.22f, -106.6f)
             };
         }
 
-        /// <summary>
-        /// ROTA 2 (Circuito Geral Mão Dupla Sul/Norte — Carros, Táxis, Ônibus e Motos):
-        /// Entra pela Ponte 12 de Setembro (Pista Leste Sul->Norte, 60 km/h) -> Av. Alfredo Lisboa (Mão Única Norte)
-        /// -> Cais do Apolo Oeste (Sentido Sul) -> Cais do Apolo Sul (MÃO ÚNICA SUL!) -> Cais da Alfândega (Mão Única Sul)
-        /// -> Sai pela Ponte 12 de Setembro (Pista Oeste Norte->Sul)!
-        /// </summary>
         private List<Vector3> BuildCircuitoGeralPonte12SetembroRoute()
         {
             return new List<Vector3>
             {
-                // 1. Ponte 12 de Setembro — Pista de Entrada (Sul -> Norte)
+                // 1. Ponte 12 de Setembro — Entrada (Sul -> Norte)
                 new Vector3(-376.1f, 0.24f, -545.3f),
-                new Vector3(-256.0f, 0.24f, -388.1f),
-                // 2. Av. Alfredo Lisboa (MÃO ÚNICA SUL -> NORTE)
-                new Vector3(-192.4f, 0.22f, -321.1f),
-                new Vector3( -39.1f, 0.22f,  -54.1f),
-                new Vector3( -35.6f, 0.22f,   -9.7f),
-                new Vector3( -12.9f, 0.22f,   32.6f),
-                new Vector3(  50.7f, 0.22f,  166.0f),
-                new Vector3( 120.3f, 0.22f,  367.8f),
-                // 3. Travessia Norte (Tiradentes -> Cais do Apolo Pista Oeste Sentido Sul)
-                new Vector3( -67.0f, 0.22f,  447.0f),
-                new Vector3(-165.0f, 0.24f,  460.0f),
-                new Vector3(-238.0f, 0.24f,  255.0f),
-                new Vector3(-284.0f, 0.24f,  132.0f),
-                new Vector3(-298.8f, 0.24f,   85.9f),
-                // 4. Cais do Apolo Trecho Sul (AGORA 100% NA MÃO CERTA CTTU: MÃO ÚNICA SUL!)
-                new Vector3(-328.0f, 0.24f,   32.0f),
-                new Vector3(-362.8f, 0.24f,  -32.1f),
-                new Vector3(-363.4f, 0.24f,  -68.5f),
-                // 5. Cais da Alfândega (MÃO ÚNICA SUL — 30 km/h, frente ao Paço Alfândega)
-                new Vector3(-358.4f, 0.22f,  -92.5f),
-                new Vector3(-307.0f, 0.22f, -289.8f),
-                new Vector3(-276.0f, 0.22f, -322.5f),
-                new Vector3(-257.7f, 0.22f, -374.1f),
-                // 6. Ponte 12 de Setembro — Pista de Saída (Norte -> Sul)
-                new Vector3(-262.0f, 0.24f, -382.8f),
+                new Vector3(-256.0f, 0.24f, -385.5f),
+                // 2. Av. Alfredo Lisboa (eixo exato!)
+                new Vector3(-197.0f, 0.20f, -315.1f),
+                new Vector3( -44.4f, 0.20f,  -51.0f),
+                new Vector3( -38.6f, 0.20f,   -9.8f),
+                new Vector3( -13.8f, 0.20f,   35.2f),
+                new Vector3(  45.1f, 0.20f,  166.9f),
+                new Vector3(  82.4f, 0.20f,  274.1f),
+                // 3. Rua do Observatório EXATA -> Pista Oeste Cais do Apolo seg[1]!
+                new Vector3(  16.3f, 0.20f,  269.1f),
+                new Vector3( -33.1f, 0.20f,  277.1f),
+                new Vector3(-170.8f, 0.20f,  313.9f),
+                new Vector3(-181.7f, 0.22f,  315.3f),
+                new Vector3(-187.8f, 0.22f,  294.4f),
+                new Vector3(-214.0f, 0.22f,  244.9f),
+                new Vector3(-231.0f, 0.22f,  215.4f),
+                new Vector3(-263.2f, 0.22f,  157.7f),
+                new Vector3(-284.6f, 0.22f,  120.2f),
+                new Vector3(-298.8f, 0.22f,   85.3f),
+                // 4. Cais do Apolo Sul EXATO -> Cais da Alfândega EXATO -> Ponte 12 de Setembro
+                new Vector3(-362.8f, 0.22f,  -31.9f),
+                new Vector3(-363.4f, 0.22f,  -68.0f),
+                new Vector3(-358.4f, 0.20f,  -91.8f),
+                new Vector3(-307.0f, 0.20f, -287.9f),
+                new Vector3(-276.0f, 0.20f, -320.3f),
+                new Vector3(-257.8f, 0.20f, -371.6f),
+                new Vector3(-262.0f, 0.24f, -380.2f),
                 new Vector3(-383.2f, 0.24f, -539.6f)
             };
         }
 
-        /// <summary>
-        /// ROTA 3 (Conector Rua Madre de Deus Norte + Av. Cais do Apolo Mão Dupla Dividida):
-        /// Sobe pela Rua Madre de Deus Norte (MÃO ÚNICA NORTE) -> Pista Leste do Cais do Apolo (Sentido Norte)
-        /// -> Retorno Norte -> Pista Oeste do Cais do Apolo (Sentido Sul) -> Saída MÃO ÚNICA pela Ponte Buarque!
-        /// </summary>
         private List<Vector3> BuildMadreDeDeusCaisApoloRoute()
         {
             return new List<Vector3>
             {
-                // Vem da Ponte Maurício de Nassau (Mão Única Leste) -> dobra à esquerda na Madre de Deus Norte!
-                new Vector3(-551.6f, 0.24f, -102.3f),
-                new Vector3(-363.4f, 0.24f,  -68.5f),
-                new Vector3(-277.6f, 0.22f,  -52.6f),
-                // Rua Madre de Deus Norte (MÃO ÚNICA SUL -> NORTE: (-277.6, -52.6) -> (-292.4, 84.1))
-                new Vector3(-284.5f, 0.22f,   15.0f),
-                new Vector3(-292.4f, 0.24f,   84.1f),
-                // Av. Cais do Apolo — Pista Leste (Sentido NORTE da mão dupla dividida!)
-                new Vector3(-262.0f, 0.24f,  170.0f),
-                new Vector3(-212.0f, 0.24f,  310.0f),
-                new Vector3(-139.7f, 0.24f,  533.5f),
-                // Retorno na rótula norte do Cais do Apolo
-                new Vector3(-152.0f, 0.24f,  538.0f),
-                // Av. Cais do Apolo — Pista Oeste (Sentido SUL da mão dupla dividida!)
-                new Vector3(-224.0f, 0.24f,  308.0f),
-                new Vector3(-274.0f, 0.24f,  162.0f),
-                new Vector3(-298.8f, 0.24f,   85.9f),
-                // Saída em MÃO ÚNICA pela Ponte Buarque de Macedo!
-                new Vector3(-313.0f, 0.28f,   89.4f),
-                new Vector3(-450.0f, 0.28f,  130.0f),
-                new Vector3(-581.7f, 0.28f,  168.9f),
-                new Vector3(-615.0f, 0.24f,   20.0f)
+                // Entrada Ponte Maurício Nassau -> Marquês Olinda -> Rua Madre de Deus Norte EXATA
+                new Vector3(-551.6f, 0.24f, -101.6f),
+                new Vector3(-363.4f, 0.22f,  -68.0f),
+                new Vector3(-277.6f, 0.20f,  -52.2f),
+                new Vector3(-284.8f, 0.20f,   15.0f),
+                new Vector3(-292.4f, 0.22f,   83.5f),
+                // Av. Cais do Apolo Pista Leste EXATA seg[0] & seg[3] (100% na pista — passa pelo Istmo 695755253 & Prefeitura 925!)
+                new Vector3(-265.9f, 0.22f,  140.8f),
+                new Vector3(-241.9f, 0.22f,  179.4f),
+                new Vector3(-223.9f, 0.22f,  210.9f),
+                new Vector3(-195.4f, 0.22f,  260.9f),
+                new Vector3(-179.2f, 0.22f,  288.0f),
+                new Vector3(-166.0f, 0.22f,  357.5f),
+                new Vector3(-153.6f, 0.22f,  434.5f),
+                new Vector3(-146.2f, 0.22f,  478.5f),
+                new Vector3(-139.7f, 0.22f,  529.9f),
+                new Vector3(-125.7f, 0.22f,  627.8f),
+                new Vector3(-109.2f, 0.22f,  741.7f),
+                new Vector3(-100.2f, 0.22f,  815.2f),
+                new Vector3( -89.2f, 0.22f,  899.3f), // Estação BRT Forte do Brum
+                new Vector3( -74.3f, 0.22f, 1012.8f), // Parada 180041 Prefeitura
+                // Retorno Norte seg[2] -> Volta pela Pista Oeste EXATA seg[1]!
+                new Vector3( -81.8f, 0.22f, 1043.8f),
+                new Vector3( -90.0f, 0.22f,  979.9f),
+                new Vector3(-100.0f, 0.22f,  911.9f),
+                new Vector3(-119.6f, 0.22f,  772.8f),
+                new Vector3(-139.4f, 0.22f,  611.3f),
+                new Vector3(-156.8f, 0.22f,  487.4f), // Parada 180040 Praça Tiradentes / TRF5
+                new Vector3(-174.7f, 0.22f,  364.8f),
+                new Vector3(-187.8f, 0.22f,  294.4f),
+                new Vector3(-214.0f, 0.22f,  244.9f),
+                new Vector3(-240.3f, 0.22f,  199.4f),
+                new Vector3(-263.2f, 0.22f,  157.7f),
+                new Vector3(-284.6f, 0.22f,  120.2f),
+                new Vector3(-298.8f, 0.22f,   85.3f),
+                // Saída Ponte Buarque
+                new Vector3(-313.1f, 0.24f,   88.8f),
+                new Vector3(-581.7f, 0.24f,  167.8f),
+                new Vector3(-615.0f, 0.22f,   20.0f)
             };
         }
 
@@ -307,27 +412,37 @@ namespace RecifeVR
         // CONSTRUTORES PROCEDURAIS DOS VEÍCULOS 1:1
         // =========================================================================
 
-        private void SpawnBus(List<Vector3> route, int startIndex, string lineName)
+        private void SpawnBus(List<Vector3> route, int startIndex, string lineName, Material liveryStripeMat, bool hasRoofAc)
         {
             Vector3 pos = route[startIndex];
             Vector3 next = route[(startIndex + 1) % route.Count];
             Quaternion rot = Quaternion.LookRotation((next - pos).normalized, Vector3.up);
 
-            GameObject busObj = new GameObject($"Onibus_GrandeRecife_{activeVehicles.Count + 1}");
+            string safeLine = lineName.Replace("/", "_").Replace(" ", "_");
+            GameObject busObj = new GameObject($"Onibus_{safeLine}_{activeVehicles.Count + 1}");
             busObj.transform.SetParent(trafficRoot, false);
             busObj.transform.position = pos;
             busObj.transform.rotation = rot;
 
             var veh = busObj.AddComponent<RecifeVehicle>();
             veh.vehicleType = RecifeVehicleType.OnibusGrandeRecife;
+            veh.lineDisplay = lineName;
             veh.waypoints = route;
             veh.currentWaypointIndex = (startIndex + 1) % route.Count;
 
-            // Carroceria Principal (12.0m x 2.6m x 3.2m)
-            CreateBox(busObj.transform, "Chassi_Branco", new Vector3(0f, 1.6f, 0f), new Vector3(2.6f, 2.7f, 12.0f), matBusWhite);
-            CreateBox(busObj.transform, "Faixa_Verde_Esq", new Vector3(-1.32f, 0.9f, 0f), new Vector3(0.06f, 0.65f, 11.9f), matBusGreen);
-            CreateBox(busObj.transform, "Faixa_Verde_Dir", new Vector3( 1.32f, 0.9f, 0f), new Vector3(0.06f, 0.65f, 11.9f), matBusGreen);
-            CreateBox(busObj.transform, "Saia_Inferior_Verde", new Vector3(0f, 0.42f, 0f), new Vector3(2.55f, 0.35f, 11.8f), matBusGreen);
+            bool isBrt = (liveryStripeMat == matBusBrtRed);
+            bool isBacurau = (liveryStripeMat == matBusBacurauDark);
+            Material bodyMat = isBrt ? matBusBrtSilver : (isBacurau ? matBusBacurauDark : matBusWhite);
+            Material accentMat = liveryStripeMat ?? matBusGreen;
+
+            // Carroceria Principal (12.0m x 2.6m x 3.2m) — pintura SEI / Via Livre diferenciada por linha!
+            CreateBox(busObj.transform, "Chassi_Principal", new Vector3(0f, 1.6f, 0f), new Vector3(2.6f, 2.7f, 12.0f), bodyMat);
+            CreateBox(busObj.transform, "Faixa_SEI_Esq", new Vector3(-1.32f, 0.92f, 0f), new Vector3(0.06f, 0.72f, 11.9f), accentMat);
+            CreateBox(busObj.transform, "Faixa_SEI_Dir", new Vector3( 1.32f, 0.92f, 0f), new Vector3(0.06f, 0.72f, 11.9f), accentMat);
+            CreateBox(busObj.transform, "Faixa_Superior_SEI", new Vector3(0f, 2.84f, 0f), new Vector3(2.64f, 0.24f, 12.02f), accentMat);
+            CreateBox(busObj.transform, "Saia_Inferior", new Vector3(0f, 0.42f, 0f), new Vector3(2.55f, 0.35f, 11.8f), isBacurau ? matBusYellowAlim : accentMat);
+            if (hasRoofAc)
+                CreateBox(busObj.transform, "Condensador_Ar_Teto", new Vector3(0f, 3.12f, -0.4f), new Vector3(1.45f, 0.34f, 3.2f), matBusWhite);
 
             // Janelas e Vidros
             CreateBox(busObj.transform, "Vidro_Lateral_Esq", new Vector3(-1.32f, 2.15f, 0.2f), new Vector3(0.05f, 1.05f, 10.5f), matBusGlass);
@@ -335,8 +450,10 @@ namespace RecifeVR
             CreateBox(busObj.transform, "ParaBrisa_Frontal", new Vector3(0f, 2.05f, 6.01f), new Vector3(2.45f, 1.35f, 0.08f), matBusGlass);
             CreateBox(busObj.transform, "Vidro_Traseiro", new Vector3(0f, 2.2f, -6.01f), new Vector3(2.35f, 0.95f, 0.08f), matBusGlass);
 
-            // Letreiro Digital Frontal ("743 PREFEITURA")
-            CreateBox(busObj.transform, "Letreiro_Itinerario_LED", new Vector3(0f, 2.85f, 6.02f), new Vector3(1.85f, 0.35f, 0.06f), matBusLedSign);
+            // Letreiro Digital LED Frontal com TEXTO REAL da linha!
+            CreateBox(busObj.transform, "Painel_Preto_Letreiro", new Vector3(0f, 2.86f, 6.01f), new Vector3(2.05f, 0.38f, 0.05f), matCarTire);
+            CreateBusTextMesh(busObj.transform, "Letreiro_Frontal_LED", lineName, new Vector3(0f, 2.86f, 6.05f), Quaternion.Euler(0f, 180f, 0f), new Color(1.0f, 0.80f, 0.14f), 0.022f);
+            CreateBusTextMesh(busObj.transform, "Letreiro_Lateral_LED", lineName, new Vector3(-1.34f, 2.66f, 3.2f), Quaternion.Euler(0f, 90f, 0f), new Color(1.0f, 0.80f, 0.14f), 0.018f);
 
             // Faróis e Lanternas de Freio
             GameObject hl1 = CreateBox(busObj.transform, "Farol_Dian_Esq", new Vector3(-0.95f, 0.85f, 6.02f), new Vector3(0.35f, 0.25f, 0.08f), matHeadlight);
@@ -375,6 +492,22 @@ namespace RecifeVR
             activeVehicles.Add(veh);
         }
 
+        private void CreateBusTextMesh(Transform parent, string name, string text, Vector3 localPos, Quaternion localRot, Color col, float charSize)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = localRot;
+            var tm = go.AddComponent<TextMesh>();
+            tm.text = text;
+            tm.characterSize = charSize;
+            tm.fontSize = 48;
+            tm.anchor = TextAnchor.MiddleCenter;
+            tm.alignment = TextAlignment.Center;
+            tm.color = col;
+            tm.fontStyle = FontStyle.Bold;
+        }
+
         private void SpawnCar(List<Vector3> route, int startIndex, Color bodyColor, bool isTaxi)
         {
             Vector3 pos = route[startIndex];
@@ -391,7 +524,7 @@ namespace RecifeVR
             veh.waypoints = route;
             veh.currentWaypointIndex = (startIndex + 1) % route.Count;
 
-            Material matBody = new Material(Shader.Find("Standard") ?? Shader.Find("Universal Render Pipeline/Lit")) { color = bodyColor };
+            Material matBody = RecifeShaderHelper.CreateLitMaterial(bodyColor, 0.68f, 0.18f);
 
             // Chassi e Cabine
             CreateBox(carObj.transform, "Chassi_Inferior", new Vector3(0f, 0.45f, 0f), new Vector3(1.85f, 0.55f, 4.5f), matBody);
@@ -459,8 +592,8 @@ namespace RecifeVR
             veh.waypoints = route;
             veh.currentWaypointIndex = (startIndex + 1) % route.Count;
 
-            Material matMoto = new Material(Shader.Find("Standard") ?? Shader.Find("Universal Render Pipeline/Lit")) { color = bikeColor };
-            Material matRider = new Material(Shader.Find("Standard") ?? Shader.Find("Universal Render Pipeline/Lit")) { color = new Color(0.18f, 0.22f, 0.35f) };
+            Material matMoto = RecifeShaderHelper.CreateLitMaterial(bikeColor, 0.65f, 0.22f);
+            Material matRider = RecifeShaderHelper.CreateLitMaterial(new Color(0.18f, 0.22f, 0.35f), 0.20f, 0f);
 
             // Chassi e Tanque
             CreateBox(motoObj.transform, "Tanque_Moto", new Vector3(0f, 0.72f, 0.2f), new Vector3(0.42f, 0.35f, 0.75f), matMoto);
