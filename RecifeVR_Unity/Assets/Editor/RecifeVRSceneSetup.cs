@@ -1072,8 +1072,9 @@ public class RecifeVRSceneSetup
         ctrl.capybaraEyeHeight = 0.72f;
         ctrl.cameraTransform = camObj.transform;
 
-        // Configurar a Skin Jogável da Capivara em Pé (0.82m, metade de um humano!) + AnimatorController (Idle, Walk, Run, Jump)
+        // Configurar Skins Jogáveis: Capivaras (0.82m) + Tralalero Tralala (1.15m com PBR + Tênis Azuis)!
         SetupPlayableCapybaraSkin(playerObj, ctrl, stdShader);
+        SetupPlayableTralaleroSkin(playerObj, ctrl, stdShader);
 
         // Adicionar Sistemas de Realismo, Pistolinha da Capivara, Modos de Cinema, Filtro Visual, Importador 3D e Transição GTA V
         camObj.AddComponent<RecifeCinematicFilter>();
@@ -1083,10 +1084,11 @@ public class RecifeVRSceneSetup
         playerObj.AddComponent<RecifeCreativeEditor>();
         playerObj.AddComponent<RecifeGTACameraTransition>();
 
-        // Camada 08: Sistema de Física e Lógica de Água do Rio Capibaribe + Frota de Barquinhos Básicos!
+        // Camada 08: Sistema de Física e Lógica de Água do Rio Capibaribe + Frota de Barquinhos + Tubarões + Peixinhos!
         GameObject waterSysObj = new GameObject("08_Sistema_Agua_E_Barquinhos_Capibaribe");
         waterSysObj.transform.SetParent(cityRoot.transform, false);
-        waterSysObj.AddComponent<RecifeWaterSystem>();
+        RecifeWaterSystem waterSys = waterSysObj.AddComponent<RecifeWaterSystem>();
+        SetupSharkAssetsForWaterSystem(waterSys, stdShader);
 
         // Gerenciador de Trânsito Urbano Autônomo 100% INDEPENDENTE do personagem protagonista
         GameObject trafficManager = new GameObject("05_Sistema_Trafego_Urbano_Recife");
@@ -6166,6 +6168,9 @@ public class RecifeVRSceneSetup
         CaptureCameraToPng(cam, new Vector3(12.0f, 12.0f, -25.0f), Quaternion.LookRotation(new Vector3(218.0f, 14.0f, -72.0f) - new Vector3(12.0f, 12.0f, -25.0f), Vector3.up),
             $"{artifactDir}/unity_render_51_torre_brennand_lugar_exato.png");
 
+        // Vistas 52..54: Verificação de Tubarão pulando + Peixinhos, Tralalero Tralala com Pistola e Tralalero andando de Moto!
+        RenderSharkAndTralaleroVerification(cam, sunCtrl, nightCtrl, artifactDir);
+
         if (cIdle != null) cIdle.SampleAnimation(modelInst, 0.0f);
         if (animComp != null) animComp.enabled = true;
         targetVis.SetActive(false);
@@ -6180,6 +6185,400 @@ public class RecifeVRSceneSetup
 
         if (sunCtrl != null) sunCtrl.SetTimeOfDay(17.75f);
         if (nightCtrl != null) nightCtrl.ApplyLightingForCurrentTime(true);
+    }
+
+    private static void SetupPlayableTralaleroSkin(GameObject playerObj, RecifeVRPlayerController ctrl, Shader stdShader)
+    {
+        string dir = "Assets/Recife3D/Tralalero";
+        string fbxPath = $"{dir}/Tralalero.fbx";
+        string albPath = $"{dir}/Textures/Tralalero_Albedo.png";
+        string nrmPath = $"{dir}/Textures/Tralalero_Normal.png";
+        string msPath  = $"{dir}/Textures/Tralalero_MetallicSmoothness.png";
+        string ctrlPath = $"{dir}/Tralalero_Animator.controller";
+
+        if (!File.Exists(fbxPath))
+        {
+            Debug.LogWarning("[RecifeVR] Tralalero.fbx não encontrado em " + fbxPath);
+            return;
+        }
+
+        Texture2D tAlbedo = null, tNormal = null, tMetSmooth = null;
+        if (File.Exists(albPath))
+        {
+            AssetDatabase.ImportAsset(albPath, ImportAssetOptions.ForceUpdate);
+            var ti = AssetImporter.GetAtPath(albPath) as TextureImporter;
+            if (ti != null) { ti.maxTextureSize = 1024; ti.sRGBTexture = true; ti.SaveAndReimport(); }
+            tAlbedo = AssetDatabase.LoadAssetAtPath<Texture2D>(albPath);
+        }
+        if (File.Exists(nrmPath))
+        {
+            AssetDatabase.ImportAsset(nrmPath, ImportAssetOptions.ForceUpdate);
+            var ti = AssetImporter.GetAtPath(nrmPath) as TextureImporter;
+            if (ti != null) { ti.textureType = TextureImporterType.NormalMap; ti.maxTextureSize = 1024; ti.SaveAndReimport(); }
+            tNormal = AssetDatabase.LoadAssetAtPath<Texture2D>(nrmPath);
+        }
+        if (File.Exists(msPath))
+        {
+            AssetDatabase.ImportAsset(msPath, ImportAssetOptions.ForceUpdate);
+            var ti = AssetImporter.GetAtPath(msPath) as TextureImporter;
+            if (ti != null) { ti.maxTextureSize = 1024; ti.sRGBTexture = false; ti.SaveAndReimport(); }
+            tMetSmooth = AssetDatabase.LoadAssetAtPath<Texture2D>(msPath);
+        }
+
+        Material matTrala = CreateSavedMaterial("Mat_Tralalero_PBR", stdShader, Color.white, tAlbedo, 0.65f, 0.35f);
+        RecifeShaderHelper.ApplyPbrProperties(matTrala, Color.white, tAlbedo, 0.65f, 0.35f, tNormal, 0.9f);
+        if (tMetSmooth != null && matTrala.HasProperty("_MetallicGlossMap"))
+        {
+            matTrala.SetTexture("_MetallicGlossMap", tMetSmooth);
+            matTrala.EnableKeyword("_METALLICSPECGLOSSMAP");
+        }
+        EditorUtility.SetDirty(matTrala);
+
+        AssetDatabase.ImportAsset(fbxPath, ImportAssetOptions.ForceUpdate);
+        var modelImp = AssetImporter.GetAtPath(fbxPath) as ModelImporter;
+        if (modelImp != null)
+        {
+            modelImp.animationType = ModelImporterAnimationType.Generic;
+            modelImp.importAnimation = true;
+            modelImp.materialImportMode = ModelImporterMaterialImportMode.None;
+            modelImp.clipAnimations = Array.Empty<ModelImporterClipAnimation>();
+            modelImp.SaveAndReimport();
+
+            var defClips = modelImp.defaultClipAnimations;
+            if (defClips != null && defClips.Length > 0)
+            {
+                for (int i = 0; i < defClips.Length; i++)
+                {
+                    defClips[i].loopTime = !defClips[i].name.Contains("dead");
+                    defClips[i].lockRootRotation = true;
+                    defClips[i].lockRootHeightY = false;
+                    defClips[i].lockRootPositionXZ = true;
+                }
+                modelImp.clipAnimations = defClips;
+                modelImp.SaveAndReimport();
+            }
+        }
+
+        AnimationClip clipIdle = null, clipWalk = null;
+        foreach (var sa in AssetDatabase.LoadAllAssetsAtPath(fbxPath))
+        {
+            if (sa is AnimationClip ac && !ac.name.StartsWith("__preview__"))
+            {
+                string ln = ac.name.ToLowerInvariant();
+                if (ln.Contains("idle")) clipIdle = ac;
+                else if (ln.Contains("walk")) clipWalk = ac;
+            }
+        }
+        if (clipIdle == null) clipIdle = clipWalk;
+        if (clipWalk == null) clipWalk = clipIdle;
+
+        if (File.Exists(ctrlPath)) AssetDatabase.DeleteAsset(ctrlPath);
+        AnimatorController animCtrl = AnimatorController.CreateAnimatorControllerAtPath(ctrlPath);
+        animCtrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
+        animCtrl.AddParameter("IsGrounded", AnimatorControllerParameterType.Bool);
+
+        AnimatorState locoState = animCtrl.CreateBlendTreeInController("Tralalero_Locomotion", out BlendTree bt, 0);
+        bt.blendType = BlendTreeType.Simple1D;
+        bt.blendParameter = "Speed";
+        bt.useAutomaticThresholds = false;
+        if (clipIdle != null) bt.AddChild(clipIdle, 0.0f);
+        if (clipWalk != null) bt.AddChild(clipWalk, 1.0f);
+        if (clipWalk != null) bt.AddChild(clipWalk, 2.0f);
+        var ch = bt.children;
+        for (int ci = 0; ci < ch.Length; ci++)
+        {
+            if (ci == 1) ch[ci].timeScale = 1.25f;
+            else if (ci == 2) ch[ci].timeScale = 1.65f;
+        }
+        bt.children = ch;
+        EditorUtility.SetDirty(animCtrl);
+
+        GameObject fbxPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
+        if (fbxPrefab == null) return;
+
+        GameObject tralaPivot = new GameObject("Avatar_Tralalero_3D");
+        tralaPivot.transform.SetParent(playerObj.transform, false);
+        tralaPivot.transform.localPosition = Vector3.zero;
+        tralaPivot.transform.localRotation = Quaternion.identity;
+
+        Quaternion savedRot = playerObj.transform.rotation;
+        playerObj.transform.rotation = Quaternion.identity;
+
+        GameObject inst = UnityEngine.Object.Instantiate(fbxPrefab, tralaPivot.transform);
+        inst.name = "Tralalero_Model_115m";
+        inst.transform.localPosition = Vector3.zero;
+        inst.transform.localRotation = Quaternion.identity;
+        inst.transform.localScale = Vector3.one;
+        if (clipIdle != null) clipIdle.SampleAnimation(inst, 0.0f);
+
+        foreach (var rend in inst.GetComponentsInChildren<Renderer>(true))
+        {
+            rend.sharedMaterial = matTrala;
+            if (rend is SkinnedMeshRenderer srm)
+            {
+                srm.updateWhenOffscreen = true;
+                Bounds wb = srm.bounds;
+                if (wb.size.y > 0.05f)
+                {
+                    float scaleFix = 1.15f / wb.size.y;
+                    inst.transform.localScale = Vector3.one * scaleFix;
+                }
+                wb = srm.bounds;
+                float groundDeltaY = tralaPivot.transform.position.y - wb.min.y;
+                inst.transform.position += new Vector3(0f, groundDeltaY, 0f);
+                Debug.Log($"[RecifeVR] Tralalero calibrado: altura={srm.bounds.size.y:F3}m!");
+            }
+        }
+
+        playerObj.transform.rotation = savedRot;
+
+        Animator anim = inst.GetComponent<Animator>();
+        if (anim == null) anim = inst.AddComponent<Animator>();
+        anim.runtimeAnimatorController = animCtrl;
+        anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        anim.applyRootMotion = false;
+
+        ctrl.tralaleroAvatarVisual = tralaPivot;
+        ctrl.tralaleroAnimator = anim;
+        tralaPivot.SetActive(false);
+    }
+
+    private static void SetupSharkAssetsForWaterSystem(RecifeWaterSystem waterSys, Shader stdShader)
+    {
+        string dir = "Assets/Recife3D/Sharks";
+        string fbxPath = $"{dir}/Shark.fbx";
+        string albPath = $"{dir}/Textures/Shark_Albedo.png";
+        string ctrlPath = $"{dir}/Shark_Animator.controller";
+        string prefabPath = $"{dir}/Shark_Prefab.prefab";
+
+        if (!File.Exists(fbxPath))
+        {
+            Debug.LogWarning("[RecifeVR] Shark.fbx não encontrado em " + fbxPath);
+            return;
+        }
+
+        Texture2D sharkTex = null;
+        if (File.Exists(albPath))
+        {
+            AssetDatabase.ImportAsset(albPath, ImportAssetOptions.ForceUpdate);
+            var ti = AssetImporter.GetAtPath(albPath) as TextureImporter;
+            if (ti != null) { ti.maxTextureSize = 2048; ti.sRGBTexture = true; ti.SaveAndReimport(); }
+            sharkTex = AssetDatabase.LoadAssetAtPath<Texture2D>(albPath);
+        }
+
+        Material matShark = CreateSavedMaterial("Mat_Shark_Body", stdShader, Color.white, sharkTex, 0.58f, 0.05f);
+        Material matEyes  = CreateSavedMaterial("Mat_Shark_Eyes",  stdShader, new Color(0.03f, 0.04f, 0.06f), null, 0.88f, 0.10f);
+        Material matTeeth = CreateSavedMaterial("Mat_Shark_Teeth", stdShader, new Color(0.95f, 0.93f, 0.86f), null, 0.45f, 0f);
+
+        AssetDatabase.ImportAsset(fbxPath, ImportAssetOptions.ForceUpdate);
+        var modelImp = AssetImporter.GetAtPath(fbxPath) as ModelImporter;
+        if (modelImp != null)
+        {
+            modelImp.animationType = ModelImporterAnimationType.Generic;
+            modelImp.importAnimation = true;
+            modelImp.materialImportMode = ModelImporterMaterialImportMode.None;
+            modelImp.clipAnimations = Array.Empty<ModelImporterClipAnimation>();
+            modelImp.SaveAndReimport();
+
+            var defClips = modelImp.defaultClipAnimations;
+            if (defClips != null && defClips.Length > 0)
+            {
+                for (int i = 0; i < defClips.Length; i++)
+                {
+                    defClips[i].loopTime = defClips[i].name.Contains("Swim");
+                }
+                modelImp.clipAnimations = defClips;
+                modelImp.SaveAndReimport();
+            }
+        }
+
+        AnimationClip clipSwim = null, clipBite = null, clipJump = null;
+        foreach (var sa in AssetDatabase.LoadAllAssetsAtPath(fbxPath))
+        {
+            if (sa is AnimationClip ac && !ac.name.StartsWith("__preview__"))
+            {
+                if (ac.name.Contains("Bite")) clipBite = ac;
+                else if (ac.name.Contains("Jump")) clipJump = ac;
+                else if (ac.name.Contains("Swim")) clipSwim = ac;
+            }
+        }
+
+        if (File.Exists(ctrlPath)) AssetDatabase.DeleteAsset(ctrlPath);
+        AnimatorController animCtrl = AnimatorController.CreateAnimatorControllerAtPath(ctrlPath);
+        animCtrl.AddParameter("Bite", AnimatorControllerParameterType.Trigger);
+        animCtrl.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
+
+        var sm = animCtrl.layers[0].stateMachine;
+        AnimatorState sSwim = sm.AddState("Swim");
+        if (clipSwim != null) sSwim.motion = clipSwim;
+        sm.defaultState = sSwim;
+
+        if (clipBite != null)
+        {
+            AnimatorState sBite = sm.AddState("Bite");
+            sBite.motion = clipBite;
+            var t1 = sm.AddAnyStateTransition(sBite);
+            t1.hasExitTime = false; t1.duration = 0.08f;
+            t1.AddCondition(AnimatorConditionMode.If, 0f, "Bite");
+            var back = sBite.AddTransition(sSwim);
+            back.hasExitTime = true; back.exitTime = 0.92f; back.duration = 0.14f;
+        }
+        if (clipJump != null)
+        {
+            AnimatorState sJump = sm.AddState("Jump");
+            sJump.motion = clipJump;
+            var t2 = sm.AddAnyStateTransition(sJump);
+            t2.hasExitTime = false; t2.duration = 0.08f;
+            t2.AddCondition(AnimatorConditionMode.If, 0f, "Jump");
+            var back2 = sJump.AddTransition(sSwim);
+            back2.hasExitTime = true; back2.exitTime = 0.94f; back2.duration = 0.16f;
+        }
+        EditorUtility.SetDirty(animCtrl);
+
+        GameObject fbxPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
+        if (fbxPrefab == null) return;
+
+        GameObject tmpShark = UnityEngine.Object.Instantiate(fbxPrefab);
+        tmpShark.name = "Shark_Prefab";
+        foreach (var rend in tmpShark.GetComponentsInChildren<Renderer>(true))
+        {
+            string n = rend.gameObject.name.ToLowerInvariant();
+            if (n.Contains("teeth")) rend.sharedMaterial = matTeeth;
+            else if (n.Contains("eye")) rend.sharedMaterial = matEyes;
+            else rend.sharedMaterial = matShark;
+
+            if (rend is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = true;
+        }
+        Animator a = tmpShark.GetComponent<Animator>();
+        if (a == null) a = tmpShark.AddComponent<Animator>();
+        a.runtimeAnimatorController = animCtrl;
+        a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+
+        GameObject savedPrefab = PrefabUtility.SaveAsPrefabAsset(tmpShark, prefabPath);
+        UnityEngine.Object.DestroyImmediate(tmpShark);
+
+        waterSys.sharkPrefabTemplate = savedPrefab;
+        waterSys.sharkAnimatorController = animCtrl;
+        Debug.Log("[RecifeVR] Tubarão 3D + Animator (Swim/Bite/Jump) configurado para o Rio Capibaribe!");
+    }
+
+    private static void RenderSharkAndTralaleroVerification(Camera cam, RecifeSunSkyController sunCtrl, RecifeNightLightingController nightCtrl, string artifactDir)
+    {
+        if (sunCtrl != null) sunCtrl.SetTimeOfDay(15.25f);
+        if (nightCtrl != null) nightCtrl.ApplyLightingForCurrentTime(true);
+
+        Shader std = RecifeShaderHelper.GetLitShader();
+
+        // Vista 52: Tubarão pulando fora d'água no estuário do Marco Zero + Peixinhos coloridos soltos!
+        var waterSys = UnityEngine.Object.FindFirstObjectByType<RecifeWaterSystem>();
+        if (waterSys != null && waterSys.sharkPrefabTemplate != null)
+        {
+            GameObject tmpGroup = new GameObject("Tmp_Shark_Verify");
+            GameObject sharkJump = UnityEngine.Object.Instantiate(waterSys.sharkPrefabTemplate, tmpGroup.transform);
+            sharkJump.transform.position = new Vector3(52f, 2.25f, -14f);
+            sharkJump.transform.rotation = Quaternion.Euler(-34f, -72f, 8f);
+            sharkJump.transform.localScale = Vector3.one * 1.25f;
+
+            // Amostra clip Jump com boca aberta!
+            foreach (var sa in AssetDatabase.LoadAllAssetsAtPath("Assets/Recife3D/Sharks/Shark.fbx"))
+            {
+                if (sa is AnimationClip ac && ac.name.Contains("Jump"))
+                {
+                    ac.SampleAnimation(sharkJump, ac.length * 0.48f);
+                    break;
+                }
+            }
+
+            // Alguns peixinhos saltando em frente ao Marco Zero na preview
+            Color[] cols = { new Color(0.95f, 0.65f, 0.14f), new Color(0.18f, 0.72f, 0.78f), new Color(0.92f, 0.34f, 0.16f), new Color(0.80f, 0.88f, 0.96f) };
+            for (int f = 0; f < 10; f++)
+            {
+                GameObject fish = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                fish.transform.SetParent(tmpGroup.transform, false);
+                fish.transform.position = new Vector3(44f + (f % 4) * 2.2f, (f < 3 ? 0.35f : -0.18f), -18f + f * 1.4f);
+                fish.transform.rotation = Quaternion.Euler(f < 3 ? -25f : 0f, 35f * f, 0f);
+                fish.transform.localScale = new Vector3(0.22f, 0.28f, 0.62f);
+                fish.GetComponent<Renderer>().sharedMaterial = RecifeShaderHelper.CreateLitMaterial(cols[f % cols.Length], 0.65f, 0.15f);
+            }
+
+            CaptureCameraToPng(cam, new Vector3(36f, 3.2f, -20f),
+                Quaternion.LookRotation(new Vector3(52f, 1.55f, -14f) - new Vector3(36f, 3.2f, -20f), Vector3.up),
+                $"{artifactDir}/unity_render_52_tubarao_pulando_e_peixes.png");
+
+            UnityEngine.Object.DestroyImmediate(tmpGroup);
+        }
+
+        // Vista 53 & 54: Tralalero Tralala com Pistola no Marco Zero + Tralalero andando de Moto!
+        var ctrl = UnityEngine.Object.FindFirstObjectByType<RecifeVRPlayerController>();
+        if (ctrl != null && ctrl.tralaleroAvatarVisual != null)
+        {
+            GameObject trala = ctrl.tralaleroAvatarVisual;
+            bool wasActive = trala.activeSelf;
+            Vector3 oldPos = ctrl.transform.position;
+            Quaternion oldRot = ctrl.transform.rotation;
+
+            ctrl.transform.position = new Vector3(14f, 0.15f, -6f);
+            ctrl.transform.rotation = Quaternion.Euler(0f, -35f, 0f);
+            trala.SetActive(true);
+            trala.transform.localPosition = Vector3.zero;
+            trala.transform.localRotation = Quaternion.identity;
+
+            AnimationClip tWalk = null;
+            foreach (var sa in AssetDatabase.LoadAllAssetsAtPath("Assets/Recife3D/Tralalero/Tralalero.fbx"))
+            {
+                if (sa is AnimationClip ac && ac.name.ToLowerInvariant().Contains("walk")) { tWalk = ac; break; }
+            }
+            if (tWalk != null) tWalk.SampleAnimation(trala.transform.GetChild(0).gameObject, 0.22f);
+
+            // Vista 53: Tralalero em pé caminhando no Marco Zero
+            CaptureCameraToPng(cam, ctrl.transform.position + ctrl.transform.forward * 2.4f + Vector3.up * 1.15f + ctrl.transform.right * 0.7f,
+                Quaternion.LookRotation((ctrl.transform.position + Vector3.up * 0.55f) - (ctrl.transform.position + ctrl.transform.forward * 2.4f + Vector3.up * 1.15f + ctrl.transform.right * 0.7f), Vector3.up),
+                $"{artifactDir}/unity_render_53_tralalero_marco_zero.png");
+
+            // Vista 54: Tralalero Tralala montado na Moto 160cc!
+            GameObject tmpMoto = new GameObject("Tmp_Moto_Verify");
+            tmpMoto.transform.SetParent(ctrl.transform, false);
+            Material mRed = RecifeShaderHelper.CreateLitMaterial(new Color(0.84f, 0.14f, 0.16f), 0.7f, 0.25f);
+            Material mBlk = RecifeShaderHelper.CreateLitMaterial(new Color(0.08f, 0.08f, 0.10f), 0.25f, 0f);
+            Material mChr = RecifeShaderHelper.CreateLitMaterial(new Color(0.76f, 0.79f, 0.83f), 0.8f, 0.85f);
+            CreateVerifyBox(tmpMoto.transform, new Vector3(0f, 0.74f, 0.22f), new Vector3(0.36f, 0.30f, 0.66f), mRed);
+            CreateVerifyBox(tmpMoto.transform, new Vector3(0f, 0.44f, 0.06f), new Vector3(0.28f, 0.40f, 0.88f), mChr);
+            CreateVerifyBox(tmpMoto.transform, new Vector3(0f, 0.72f, -0.34f), new Vector3(0.32f, 0.12f, 0.62f), mBlk);
+            CreateVerifyBox(tmpMoto.transform, new Vector3(0f, 0.88f, 0.56f), new Vector3(0.65f, 0.06f, 0.06f), mChr);
+            for (int w = 0; w < 2; w++)
+            {
+                var wh = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                wh.transform.SetParent(tmpMoto.transform, false);
+                wh.transform.localPosition = new Vector3(0f, 0.31f, w == 0 ? 0.74f : -0.68f);
+                wh.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                wh.transform.localScale = new Vector3(0.62f, 0.08f, 0.62f);
+                wh.GetComponent<Renderer>().sharedMaterial = mBlk;
+            }
+
+            trala.transform.localPosition = new Vector3(0f, 0.76f, -0.25f);
+            trala.transform.localRotation = Quaternion.Euler(10f, 0f, 0f);
+
+            CaptureCameraToPng(cam, ctrl.transform.position + ctrl.transform.forward * 2.5f + ctrl.transform.right * 1.9f + Vector3.up * 1.35f,
+                Quaternion.LookRotation((ctrl.transform.position + Vector3.up * 0.85f) - (ctrl.transform.position + ctrl.transform.forward * 2.5f + ctrl.transform.right * 1.9f + Vector3.up * 1.35f), Vector3.up),
+                $"{artifactDir}/unity_render_54_tralalero_na_moto.png");
+
+            UnityEngine.Object.DestroyImmediate(tmpMoto);
+            trala.transform.localPosition = Vector3.zero;
+            trala.transform.localRotation = Quaternion.identity;
+            trala.SetActive(wasActive);
+            ctrl.transform.position = oldPos;
+            ctrl.transform.rotation = oldRot;
+        }
+    }
+
+    private static void CreateVerifyBox(Transform parent, Vector3 pos, Vector3 scale, Material mat)
+    {
+        var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        g.transform.SetParent(parent, false);
+        g.transform.localPosition = pos;
+        g.transform.localScale = scale;
+        UnityEngine.Object.DestroyImmediate(g.GetComponent<Collider>());
+        g.GetComponent<Renderer>().sharedMaterial = mat;
     }
 
     private static void CreateProceduralWaterTextures(out Texture2D albedoOut, out Texture2D normalOut)

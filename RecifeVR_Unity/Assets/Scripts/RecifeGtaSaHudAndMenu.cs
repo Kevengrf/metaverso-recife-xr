@@ -683,8 +683,19 @@ namespace RecifeVR
 
                     int mIdx = player.GetExplorationModeIndex();
                     bool isCapy = player.IsCapybaraSkinActive();
-                    string pedTag = player.isSwimming ? "NADO" : (isCapy ? (player.isQuadrupedMode ? "CAP4" : "CAP") : "PED");
-                    string mTag = mIdx == 0 ? $"{pedTag}\n1A" : (mIdx == 1 ? $"{pedTag}\n3A" : (mIdx == 2 ? "CAR\n1A" : (mIdx == 3 ? "CAR\n3A" : "DEUS\nVOO")));
+                    bool isTrala = player.IsTralaleroSkinActive();
+                    string pedTag = player.isSwimming ? "NADO" : (isTrala ? "TRAL" : (isCapy ? (player.isQuadrupedMode ? "CAP4" : "CAP") : "PED"));
+                    string mTag = mIdx switch
+                    {
+                        0 => $"{pedTag}\n1A",
+                        1 => $"{pedTag}\n3A",
+                        2 => "CAR\n1A",
+                        3 => "CAR\n3A",
+                        4 => "MOTO\n3A",
+                        5 => "BIKE\n3A",
+                        6 => "PAT\n3A",
+                        _ => "DEUS\nVOO"
+                    };
                     vrHudModeText.text = mTag;
 
                     // Nome do Bairro / Veículo com fade
@@ -750,6 +761,7 @@ namespace RecifeVR
                 {
                     RecifeVRPlayerController.PlayerSkin.Capivara_Carpincho_LowPoly => "Skin: Capivara Low-Poly (Pistola + Triangulo)",
                     RecifeVRPlayerController.PlayerSkin.Capivara_Em_Pe_0_82m => "Skin: Capivara 2 (Pistola + Triangulo)",
+                    RecifeVRPlayerController.PlayerSkin.Tralalero_Tralala => "Skin: Tralalero Tralala (Tenis Azul + Moto + Pistola)",
                     _ => "Skin: Humano (1.75m)"
                 };
                 vehicleFadeTimer = 3.8f;
@@ -942,13 +954,17 @@ namespace RecifeVR
 
             int modeIdx = player.GetExplorationModeIndex();
             bool isCapySkin = player.IsCapybaraSkinActive();
-            string pedLabel = player.isSwimming ? "NADO" : (isCapySkin ? (player.isQuadrupedMode ? "CAP4" : "CAP") : "PED");
+            bool isTralaSkin = player.IsTralaleroSkinActive();
+            string pedLabel = player.isSwimming ? "NADO" : (isTralaSkin ? "TRAL" : (isCapySkin ? (player.isQuadrupedMode ? "CAP4" : "CAP") : "PED"));
             string modeTag = modeIdx switch
             {
                 0 => pedLabel,
                 1 => pedLabel,
                 2 => "CAR",
                 3 => "CAR",
+                4 => "MOTO",
+                5 => "BIKE",
+                6 => "PAT",
                 _ => "DEUS"
             };
             string subTag = modeIdx switch
@@ -957,6 +973,9 @@ namespace RecifeVR
                 1 => "3A",
                 2 => "1A",
                 3 => "3A",
+                4 => "3A",
+                5 => "3A",
+                6 => "3A",
                 _ => "VOO"
             };
 
@@ -988,6 +1007,17 @@ namespace RecifeVR
             if (radarMode != RadarMode.Desligado)
             {
                 DrawGtaVMinimap(new Rect(24f, sh - 178f, 246f, 146f));
+            }
+
+            // B2. PROMPT ESTILO GTA NO CANTO SUPERIOR ESQUERDO (Pegar Bike / Patinete / Moto / Carro com Tecla F)
+            string hijackPrompt = player.GetHijackPromptText();
+            if (!string.IsNullOrEmpty(hijackPrompt) && player.currentMode == RecifeVRPlayerController.LocomotionMode.Pedestre_1aPessoa_1_70m)
+            {
+                Rect pBox = new Rect(24f, 22f, 285f, 44f);
+                DrawSolidRect(pBox, new Color(0.05f, 0.07f, 0.10f, 0.88f));
+                DrawSolidRect(new Rect(pBox.x, pBox.y, 4f, pBox.height), COL_ZONE_GOLD);
+                GUIStyle pStyle = MakeStyle(18, FontStyle.Bold, TextAnchor.MiddleLeft);
+                DrawOutlinedText(new Rect(pBox.x + 14f, pBox.y, pBox.width - 20f, pBox.height), hijackPrompt, pStyle, COL_HUD_WHITE, 1);
             }
 
             // C. CANTO INFERIOR DIREITO: Nome do Bairro/Rua e Veículo com fade automático
@@ -1804,6 +1834,9 @@ namespace RecifeVR
             1 => "ANDAR - 3A PESSOA",
             2 => "CARRO - 1A PESSOA",
             3 => "CARRO - 3A PESSOA",
+            4 => "MOTO 160CC - 3A PESSOA",
+            5 => "BICICLETA BIKE PE - 3A PESSOA",
+            6 => "PATINETE ELETRICO - 3A PESSOA",
             _ => "VOANDO (MODO DEUS)"
         };
 

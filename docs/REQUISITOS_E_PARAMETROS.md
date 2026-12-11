@@ -17,12 +17,12 @@ Entregar um ambiente navegável fiel à geografia, arquitetura e dinâmica urban
 | :--- | :--- | :--- | :--- |
 | **RF-01** | **Cidade Procedural 1:1** | Geração completa de `463` edifícios (IPTU/OSM/LiDAR), `225` ruas/pontes e `739` postes/`31` semáforos/`50` paraciclos/`10` estações Bike PE. | `RecifeVRSceneSetup.cs` |
 | **RF-02** | **Marcos e Bairros Históricos** | Modelagem 1:1 de Marco Zero + Letreiro `RECIFE`, Brennand, Av. Rio Branco + BB, Av. Marquês de Olinda, Rua do Bom Jesus, Rua da Guia, Rua da Moeda, Paço Alfândega, Cais do Apolo (TRF5, TRT-6, Prefeitura 925, BRTs), Av. Alfredo Lisboa (Cais do Sertão, Mirante do Paço, Armazéns, Moinho & Moendo na Laje), Praça Tiradentes, EMPREL, CESAR, Gramado/Quadra e Torre Malakoff com muro. | `RecifeVRSceneSetup.cs`, `RecifeBuildingMetadata.cs` |
-| **RF-03** | **Locomoção Híbrida (VR + Desktop)** | Suporte a **1ª Pessoa**, **3ª Pessoa**, **Carro Dirigível** (`F`/`Enter`), **Modo Deus/Drone** (`V`) e teleporte rápido entre `17` pontos da ilha via Menu GTA SA (`ESC`). | `RecifeVRPlayerController.cs`, `RecifeGtaSaHudAndMenu.cs` |
-| **RF-04** | **Avatares Multi-Escala** | Humano (`1,75 m`) e 2 Capivaras animadas (`Carpincho_LowPoly` e `Capivara_Playable_082m`, `0,82 m` em pé / `0,54 m` quadrúpede) com 8 animações e alternância em tempo real (`△`/`Y`/`G`/`Tab`). | `RecifeVRPlayerController.cs`, `Recife3D/Capivara/*` |
-| **RF-05** | **Pistola 3D Opcional** | Spawn **desarmado por padrão** (`isPistolEquipped = false`); toggle no Menu de Pausa; compatível com Humano e Capivaras (1ª e 3ª pessoa). | `RecifeCapybaraPistol.cs` |
+| **RF-03** | **Locomoção, Veículos & Roubo GTA** | Suporte a **1ª Pessoa**, **3ª Pessoa**, **Carro**, **Moto 160cc**, **Bike PE**, **Patinete Elétrico** (`V`), **Modo Deus/Voo**, roubo de veículos de NPCs/estacionados com **`F` / `Y` / `△`** (`7,5 m` XZ), Minimapa/GPS GTA V (`M`) e teleporte entre `17` pontos. | `RecifeVRPlayerController.cs`, `RecifeGtaSaHudAndMenu.cs` |
+| **RF-04** | **Avatares Multi-Escala & Tralalero** | Humano (`1,75 m`), 2 Capivaras animadas (`0,82 m` pé / `0,54 m` 4 patas, 8 clipes) e **Tralalero Tralala (`1,15 m` PBR)** com caminhada, pilotagem visível de moto/bike/patinete e **mordida (`R1`/`RT`/`R`)**. | `RecifeVRPlayerController.cs`, `Recife3D/Capivara/*`, `Recife3D/Tralalero/*` |
+| **RF-05** | **Pistola 3D Opcional** | Spawn **desarmado por padrão** (`isPistolEquipped = false`); toggle no Menu de Pausa; compatível com Humano, Capivaras e Tralalero (a pé e *drive-by* em moto/bike/patinete). | `RecifeCapybaraPistol.cs` |
 | **RF-06** | **Trânsito Real CTTU & Física** | Fluxo fiel de mão única/dupla nas 4 pontes e vias, faixas de ônibus, bloqueio em calçadões, colisões com derrapagem/tombamento de bikes/motos e pedestres reativos. | `RecifeTrafficSystem.cs`, `RecifeVehicle.cs`, `RecifeCityLifeSystem.cs` |
 | **RF-07** | **Câmeras CTTU / Serttel Ao Vivo** | 5 câmeras georreferenciadas com marcadores 3D ciano na rua, blips `CAM` no radar, hack por mira+tiro (*ctOS*) e painel (`C`). | `RecifeCttuLiveCameras.cs`, `RecifeGtaSaHudAndMenu.cs` |
-| **RF-08** | **Água, Natação e Embarcações** | Malha do Rio Capibaribe com textura e normal map animados, escadaria no Marco Zero, flutuação/nado com colisor sólido em barcos e catamarã. | `RecifeWaterSystem.cs`, `RecifeWaterAnimation.cs`, `RecifeBoatFloating.cs` |
+| **RF-08** | **Água, Tubarões, Peixes e Barcos** | Malha URP PBR do Rio Capibaribe, escadaria no Marco Zero, **3 Tubarões 3D** (`Swim`/`Bite`/`Jump` para fora d'água), **28 peixinhos coloridos soltos**, natação física e 10 barquinhos + catamarã. | `RecifeWaterSystem.cs`, `RecifeWaterAnimation.cs`, `RecifeBoatFloating.cs`, `Recife3D/Sharks/*` |
 | **RF-09** | **Ciclo 24h & Agendas Urbanas** | Presets solares/noturnos, céu noturno estrelado `#030612` mantendo arquitetura visível, janelas e postes temporizados, Feirinha do Bom Jesus (domingo) e Bares Noturnos da Moeda (`17h–03h`). | `RecifeSunSkyController.cs`, `RecifeNightLightingController.cs`, `RecifeRuaDaMoedaSchedule.cs`, `RecifeBomJesusFeiraSchedule.cs` |
 | **RF-10** | **Ferramentas In-Game de Edição/Importação** | Modo criativo, gizmo de rotação e importador runtime de `.obj`. | `RecifeCreativeEditor.cs`, `RecifeRotationGizmo.cs`, `RecifeRuntimeObjImporter.cs` |
 
@@ -56,6 +56,9 @@ Entregar um ambiente navegável fiel à geografia, arquitetura e dinâmica urban
 | :--- | :--- | :--- |
 | Altura Humano | `1.75 m` | `RecifeVRPlayerController.cs` |
 | Altura Capivara (Bípede / Quadrúpede) | `0.82 m` (pé) / `0.54 m` (4 patas) | `Carpincho_LowPoly_Playable.fbx`, `Capivara_Playable_082m.fbx` |
+| Altura Tralalero Tralala | `1.15 m` (URP PBR, mordida `R1`/`RT`) | `Recife3D/Tralalero/Tralalero.fbx`, `RecifeVRPlayerController.cs` |
+| Raio de Roubo de Veículo (`[F]`/`Y`) | `7.5 m` (distância horizontal XZ) | `RecifeVRPlayerController.cs` |
+| Fauna Marinha | `3` Tubarões (`Swim`/`Bite`/`Jump`) + `28` Peixinhos | `RecifeWaterSystem.cs`, `Recife3D/Sharks/Shark.fbx` |
 | Ossos / Animações Capivara | `21 ossos`, `8 clipes` (`Idle`, `Walk`, `Run`, `Jump`, `Quad_*`, `Swim`) | `Modelos_3D/*`, `Recife3D/Capivara/*.controller` |
 | Velocidade Máx. Quadrúpede | `9.4 m/s` | `RecifeVRPlayerController.cs` |
 | Estado Inicial da Pistola | Desarmado (`isPistolEquipped = false`) | `RecifeCapybaraPistol.cs` |

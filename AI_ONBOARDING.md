@@ -46,10 +46,14 @@ A cena `RecifeVR_Unity/Assets/Scenes/RecifeMarcoZeroVR.unity` é **gerada de for
 2. **Nunca combinar objetos dinâmicos/interativos (`IsProtectedFromMeshBake`):** preserve intactos nós com `Collider`, `Light`, `Animator`, `RecifeRuaDaMoedaSchedule`, `RecifeBomJesusFeiraSchedule`, `Estatua_Chico_Science`, água, veículos e NPCs.
 3. **Sem varredura pesada em `Awake()`:** `RecifeNightLightingController.Awake()` já recebe `rioBrancoLitMaterials` preenchido pelo Setup e **não** varre todos os `MeshRenderer` da cena quando a lista já foi populada.
 
-### B. Escala Real dos Personagens & Combate/Interação
+### B. Escala Real dos Personagens & Combate/Veículos/Fauna
 1. **Humano = `1,75 m`.**
 2. **Capivaras (`Carpincho_LowPoly_Playable.fbx` e `Capivara_Playable_082m.fbx`) = `0,82 m` em pé e `0,54 m` em 4 patas (`△`/`Y`/`G`).** NUNCA esticar a capivara para tamanho humano.
-3. **Pistola 3D (`RecifeCapybaraPistol`):** O jogador sempre inicia **desarmado (`isPistolEquipped = false`)** e ativa/guarda a pistola pelo Menu de Pausa (`ESC` -> `PISTOLA 3D`). Quando equipada, atirar nos ícones ciano das **5 câmeras CTTU/Serttel** abre o feed ao vivo estilo *Watch Dogs*.
+3. **Tralalero Tralala (`Assets/Recife3D/Tralalero/Tralalero.fbx`, URP PBR) = `1,15 m`:** selecionado via tecla `K` ou Menu (`PlayerSkin.Tralalero_Tralala`); caminha, nada, atira com pistola (a pé e *drive-by*), pilota visivelmente sobre Moto 160cc / Bike PE / Patinete em `ApplyTwoWheelerRiderPoseLate()`, e realiza **Ataque de Mordida** (`TriggerTralaleroBite()`) via `R1`/`RT` (`RB`/`R2`), `R` ou clique do mouse.
+4. **Roubo de Veículos estilo GTA (`[F]` ou `△`/`Y`):** `UpdateNearbyHijackPrompt()` / `TryHijackOrToggleVehicle()` usa distância **XZ horizontal `<= 7,5 m`** sobre `RecifeCityLifeSystem` (Bikes PE / Patinetes — incluídos estacionados em Marco Zero) e `RecifeTrafficSystem` (Motos / Carros / Ônibus — preservando motos e veículos estacionados ativos em todos os horários). O atalho de Letterbox foi movido para **`L`**.
+5. **Pistola 3D (`RecifeCapybaraPistol`):** O jogador sempre inicia **desarmado (`isPistolEquipped = false`)** e ativa/guarda a pistola pelo Menu de Pausa (`ESC` -> `PISTOLA 3D`). Funciona com Humano, Capivaras e Tralalero (a pé e em veículos de duas rodas).
+6. **Tubarões & Peixes no Rio (`RecifeWaterSystem.cs`):** `Assets/Recife3D/Sharks/Shark_Prefab.prefab` (otimizado de `Shark.blend` via Blender para ~15k verts + rig `Swim`/`Bite`/`Jump`) instancia 3 tubarões autônomos com mordida + salto para fora d'água e 28 peixinhos coloridos soltos no estuário e Capibaribe.
+7. **Renderização URP PBR:** Materiais gerados via `RecifeShaderHelper` (`Universal Render Pipeline/Lit` com *Smoothness*, *Metallic* e *Normal Map*). Ao rodar Unity Editor no macOS com SSD restrito, mantenha `>= 6 GiB` livres para evitar erro `CS2012` em `Library/Bee/`.
 
 ### C. Iluminação Noturna & Estética
 1. **À noite, apenas o céu escurece (`#030612` estrelado):** não escureça os prédios históricos com fog escuro ou luz ambiente zerada; mantenha a visibilidade colorida dos casarões com as janelas acesas (`17h40–03h00`) e os postes ligados (`17h40–05h00`).

@@ -25,11 +25,21 @@ namespace RecifeVR
     [RequireComponent(typeof(CharacterController))]
     public class RecifeVRPlayerController : MonoBehaviour
     {
+        public static RecifeVRPlayerController Instance { get; private set; }
+
         public enum LocomotionMode
         {
             Pedestre_1aPessoa_1_70m = 0,
             Veiculo_Urbano_Recife = 1,
             Modo_Voo_Drone_360 = 2
+        }
+
+        public enum ActiveVehicleType
+        {
+            Car = 0,
+            Moto = 1,
+            Bicycle = 2,
+            ElectricScooter = 3
         }
 
         public enum MenuState
@@ -51,7 +61,8 @@ namespace RecifeVR
         {
             Humano_1_75m = 0,
             Capivara_Carpincho_LowPoly = 1,
-            Capivara_Em_Pe_0_82m = 2
+            Capivara_Em_Pe_0_82m = 2,
+            Tralalero_Tralala = 3
         }
 
         [Header("Estado do Jogo e Menus")]
@@ -64,6 +75,7 @@ namespace RecifeVR
 
         [Header("Modos, Câmeras e Skins")]
         public LocomotionMode currentMode = LocomotionMode.Pedestre_1aPessoa_1_70m;
+        public ActiveVehicleType activeVehicleType = ActiveVehicleType.Car;
         public bool isThirdPerson = false;
         public PlayerSkin currentSkin = PlayerSkin.Humano_1_75m;
         public bool isQuadrupedMode = false;
@@ -114,10 +126,33 @@ namespace RecifeVR
         public Animator capybaraLowPolyAnimator;
         public GameObject capybaraAvatarVisual;
         public Animator capybaraAnimator;
+        public GameObject tralaleroAvatarVisual;
+        public Animator tralaleroAnimator;
         public GameObject vehicleVisualRoot;
         public GameObject vehicleInteriorRoot;
+        public GameObject motoVisualRoot;
+        public GameObject bicycleVisualRoot;
+        public GameObject scooterVisualRoot;
         private Transform steeringWheelTransform;
         private float currentSteerAngle = 0f;
+        private float currentTwoWheelerRoll = 0f;
+        private float wheelSpinAngle = 0f;
+
+        private Transform motoChassisPivot, motoFrontWheel, motoRearWheel, motoHandlebarPivot;
+        private Transform bikeFrontWheel, bikeRearWheel, bikePedalCrank, bikeHandlebarPivot;
+        private Transform scootFrontWheel, scootRearWheel, scootHandlebarPivot;
+        private Material motoTankMat, bikeFrameMat, carBodyMat;
+        private string currentHijackPrompt = "";
+
+        // Ossos do Tralalero Tralala para mira da pistola, nado, mordida e pilotagem visível na moto/bike
+        public Transform tralaArmRPublic => tralaArmR;
+        public Transform tralaHeadPublic => tralaHead;
+        private Transform tralaBody, tralaHead, tralaBlade, tralaArmL, tralaArmR, tralaLegL, tralaLegR, tralaTail1, tralaTail2, tralaTail3;
+        private float tralaBiteTimer = 0f;
+        private float tralaBiteCooldown = 0f;
+        private bool tralaRtLatched = false;
+        private bool tralaVrGripLatched = false;
+        private AudioClip tralaBiteClip;
 
         // Estado de animação em tempo real (Idle / Walk / Run / Jump + rotação 3ª pessoa)
         private float currentAnimSpeedParam = 0f;
@@ -184,6 +219,7 @@ namespace RecifeVR
 
         void Awake()
         {
+            if (Instance == null) Instance = this;
             cc = GetComponent<CharacterController>();
             if (cc != null)
             {
@@ -205,6 +241,7 @@ namespace RecifeVR
             SetupCameraRig();
             SetupHumanAvatarVisual();
             SetupCapybaraAvatarLookup();
+            SetupTralaleroAvatarLookup();
             SetupVehicleVisual();
             SetupHeadLockedMenu();
             UpdateVisualsAndCamera();
@@ -444,10 +481,50 @@ namespace RecifeVR
             }
         }
 
+        private void SetupTralaleroAvatarLookup()
+        {
+            if (tralaleroAvatarVisual == null)
+            {
+                Transform existing = transform.Find("Avatar_Tralalero_3D");
+                if (existing != null) tralaleroAvatarVisual = existing.gameObject;
+            }
+            if (tralaleroAvatarVisual != null)
+            {
+                if (tralaleroAnimator == null)
+                    tralaleroAnimator = tralaleroAvatarVisual.GetComponentInChildren<Animator>(true);
+                if (tralaleroAnimator != null)
+                {
+                    tralaleroAnimator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    tralaleroAnimator.applyRootMotion = false;
+                }
+                foreach (var tr in tralaleroAvatarVisual.GetComponentsInChildren<Transform>(true))
+                {
+                    switch (tr.name)
+                    {
+                        case "body": tralaBody = tr; break;
+                        case "head": tralaHead = tr; break;
+                        case "blade": tralaBlade = tr; break;
+                        case "arm1.L": tralaArmL = tr; break;
+                        case "arm1.R": tralaArmR = tr; break;
+                        case "leg1.L": tralaLegL = tr; break;
+                        case "leg1.R": tralaLegR = tr; break;
+                        case "tail1": tralaTail1 = tr; break;
+                        case "tail2": tralaTail2 = tr; break;
+                        case "tail3": tralaTail3 = tr; break;
+                    }
+                }
+            }
+        }
+
         public bool IsCapybaraSkinActive()
         {
             return currentSkin == PlayerSkin.Capivara_Carpincho_LowPoly
                 || currentSkin == PlayerSkin.Capivara_Em_Pe_0_82m;
+        }
+
+        public bool IsTralaleroSkinActive()
+        {
+            return currentSkin == PlayerSkin.Tralalero_Tralala && tralaleroAvatarVisual != null;
         }
 
         public GameObject GetActiveCapybaraVisual()
@@ -459,12 +536,20 @@ namespace RecifeVR
             return capybaraLowPolyVisual != null ? capybaraLowPolyVisual : capybaraAvatarVisual;
         }
 
+        public GameObject GetActiveCharacterVisual()
+        {
+            if (IsTralaleroSkinActive()) return tralaleroAvatarVisual;
+            if (IsCapybaraSkinActive()) return GetActiveCapybaraVisual();
+            return humanAvatarVisual;
+        }
+
         public string GetCurrentSkinLabel()
         {
             return currentSkin switch
             {
                 PlayerSkin.Capivara_Carpincho_LowPoly => "CAPIVARA LOW-POLY (0.82M)",
                 PlayerSkin.Capivara_Em_Pe_0_82m => "CAPIVARA 2 (0.82M)",
+                PlayerSkin.Tralalero_Tralala => "TRALALERO TRALALA (1.15M)",
                 _ => "HUMANO (1.75M)"
             };
         }
@@ -473,10 +558,11 @@ namespace RecifeVR
         {
             currentSkin = newSkin;
             SetupCapybaraAvatarLookup();
+            SetupTralaleroAvatarLookup();
 
-            if (switchToThirdPersonOnFoot && IsCapybaraSkinActive())
+            if (switchToThirdPersonOnFoot && (IsCapybaraSkinActive() || IsTralaleroSkinActive()))
             {
-                if (currentMode != LocomotionMode.Pedestre_1aPessoa_1_70m)
+                if (currentMode != LocomotionMode.Pedestre_1aPessoa_1_70m && currentMode != LocomotionMode.Veiculo_Urbano_Recife)
                     currentMode = LocomotionMode.Pedestre_1aPessoa_1_70m;
                 isThirdPerson = true;
                 pitch = 12f;
@@ -488,9 +574,10 @@ namespace RecifeVR
 
         public void CyclePlayerSkin()
         {
-            int nextIdx = ((int)currentSkin + 1) % 3;
+            int nextIdx = ((int)currentSkin + 1) % 4;
             PlayerSkin next = (PlayerSkin)nextIdx;
-            if (next == PlayerSkin.Humano_1_75m) isQuadrupedMode = false;
+            if (next == PlayerSkin.Humano_1_75m || next == PlayerSkin.Tralalero_Tralala)
+                isQuadrupedMode = false;
             SetPlayerSkin(next, true);
         }
 
@@ -525,7 +612,8 @@ namespace RecifeVR
                     vehicleVisualRoot.transform.SetParent(transform, false);
                     vehicleVisualRoot.transform.localPosition = Vector3.zero;
 
-                    Material matRed = new Material(s) { color = new Color(0.84f, 0.14f, 0.16f) };
+                    Material matRed = RecifeShaderHelper.CreateLitMaterial(new Color(0.84f, 0.14f, 0.16f), 0.72f, 0.25f);
+                    carBodyMat = matRed;
                     Material matDarkCabin = new Material(s) { color = new Color(0.12f, 0.15f, 0.20f) };
                     Material matTire = new Material(s) { color = new Color(0.09f, 0.09f, 0.10f) };
                     Material matRim = new Material(s) { color = new Color(0.80f, 0.82f, 0.85f) };
@@ -609,6 +697,120 @@ namespace RecifeVR
                         new Vector3(0.035f, 0.095f, 0.035f), matWheel);
                     sGo.transform.localRotation = Quaternion.Euler(0f, 0f, a * Mathf.Rad2Deg);
                 }
+            }
+
+            SetupTwoWheelerVisuals();
+        }
+
+        private void SetupTwoWheelerVisuals()
+        {
+            Shader std = RecifeShaderHelper.GetLitShader();
+            Material matTire = RecifeShaderHelper.CreateLitMaterial(new Color(0.08f, 0.08f, 0.09f), 0.28f, 0f);
+            Material matChrome = RecifeShaderHelper.CreateLitMaterial(new Color(0.76f, 0.79f, 0.83f), 0.82f, 0.88f);
+            Material matBlackSeat = RecifeShaderHelper.CreateLitMaterial(new Color(0.11f, 0.11f, 0.13f), 0.25f, 0f);
+            Material matHead = new Material(RecifeShaderHelper.GetUnlitShader()) { color = new Color(1.0f, 0.96f, 0.82f) };
+            Material matTail = new Material(RecifeShaderHelper.GetUnlitShader()) { color = new Color(0.95f, 0.12f, 0.10f) };
+
+            // 1. MOTOCICLETA 160CC (Visível em 3ª pessoa com Tralalero / Humano / Capivara montado no banco!)
+            if (motoVisualRoot == null)
+            {
+                motoVisualRoot = new GameObject("Moto_Piloto_1to1");
+                motoVisualRoot.transform.SetParent(transform, false);
+                motoVisualRoot.transform.localPosition = Vector3.zero;
+
+                GameObject chPivot = new GameObject("Moto_Chassi_Lean_Pivot");
+                chPivot.transform.SetParent(motoVisualRoot.transform, false);
+                motoChassisPivot = chPivot.transform;
+
+                motoTankMat = RecifeShaderHelper.CreateLitMaterial(new Color(0.82f, 0.14f, 0.14f), 0.72f, 0.25f);
+                MakeCarPart(motoChassisPivot, "Tanque_Moto", PrimitiveType.Cube, new Vector3(0f, 0.74f, 0.22f), new Vector3(0.36f, 0.30f, 0.66f), motoTankMat);
+                MakeCarPart(motoChassisPivot, "Quadro_Motor", PrimitiveType.Cube, new Vector3(0f, 0.44f, 0.06f), new Vector3(0.28f, 0.40f, 0.88f), matChrome);
+                MakeCarPart(motoChassisPivot, "Banco_Couro", PrimitiveType.Cube, new Vector3(0f, 0.72f, -0.34f), new Vector3(0.32f, 0.12f, 0.62f), matBlackSeat);
+                MakeCarPart(motoChassisPivot, "Escape_Cromado", PrimitiveType.Cylinder, new Vector3(0.20f, 0.28f, -0.45f), new Vector3(0.09f, 0.55f, 0.09f), matChrome).transform.localRotation = Quaternion.Euler(84f, 0f, 0f);
+                MakeCarPart(motoChassisPivot, "Lanterna_Freio", PrimitiveType.Cube, new Vector3(0f, 0.72f, -0.96f), new Vector3(0.16f, 0.10f, 0.06f), matTail);
+
+                GameObject hbPivot = new GameObject("Guidao_Moto_Pivot");
+                hbPivot.transform.SetParent(motoChassisPivot, false);
+                hbPivot.transform.localPosition = new Vector3(0f, 0.78f, 0.52f);
+                motoHandlebarPivot = hbPivot.transform;
+                MakeCarPart(hbPivot.transform, "Garfo_Esq", PrimitiveType.Cylinder, new Vector3(-0.11f, -0.22f, 0.10f), new Vector3(0.045f, 0.28f, 0.045f), matChrome).transform.localRotation = Quaternion.Euler(22f, 0f, 0f);
+                MakeCarPart(hbPivot.transform, "Garfo_Dir", PrimitiveType.Cylinder, new Vector3( 0.11f, -0.22f, 0.10f), new Vector3(0.045f, 0.28f, 0.045f), matChrome).transform.localRotation = Quaternion.Euler(22f, 0f, 0f);
+                MakeCarPart(hbPivot.transform, "Guidao_Barra", PrimitiveType.Cylinder, new Vector3(0f, 0.16f, -0.02f), new Vector3(0.035f, 0.36f, 0.035f), matChrome).transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                MakeCarPart(hbPivot.transform, "Farol_Dianteiro", PrimitiveType.Cube, new Vector3(0f, 0.06f, 0.18f), new Vector3(0.20f, 0.18f, 0.10f), matHead);
+
+                GameObject wf = MakeCarPart(hbPivot.transform, "Roda_Dianteira_Moto", PrimitiveType.Cylinder, new Vector3(0f, -0.46f, 0.22f), new Vector3(0.62f, 0.08f, 0.62f), matTire);
+                wf.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                MakeCarPart(wf.transform, "Aro_F", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.62f, 1.06f, 0.62f), matChrome);
+                motoFrontWheel = wf.transform;
+
+                GameObject wr = MakeCarPart(motoChassisPivot, "Roda_Traseira_Moto", PrimitiveType.Cylinder, new Vector3(0f, 0.31f, -0.68f), new Vector3(0.62f, 0.09f, 0.62f), matTire);
+                wr.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                MakeCarPart(wr.transform, "Aro_T", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.62f, 1.06f, 0.62f), matChrome);
+                motoRearWheel = wr.transform;
+                motoVisualRoot.SetActive(false);
+            }
+
+            // 2. BICICLETA BIKE PE
+            if (bicycleVisualRoot == null)
+            {
+                bicycleVisualRoot = new GameObject("Bicicleta_Player_1to1");
+                bicycleVisualRoot.transform.SetParent(transform, false);
+                bicycleVisualRoot.transform.localPosition = Vector3.zero;
+                bikeFrameMat = RecifeShaderHelper.CreateLitMaterial(new Color(0.94f, 0.42f, 0.06f), 0.55f, 0.15f);
+
+                MakeCarPart(bicycleVisualRoot.transform, "Quadro_Tubo_Sup", PrimitiveType.Cube, new Vector3(0f, 0.68f, 0f), new Vector3(0.06f, 0.06f, 0.85f), bikeFrameMat);
+                MakeCarPart(bicycleVisualRoot.transform, "Quadro_Tubo_Inf", PrimitiveType.Cube, new Vector3(0f, 0.46f, 0.04f), new Vector3(0.06f, 0.06f, 0.78f), bikeFrameMat).transform.localRotation = Quaternion.Euler(-28f, 0f, 0f);
+                MakeCarPart(bicycleVisualRoot.transform, "Selim_Bike", PrimitiveType.Cube, new Vector3(0f, 0.82f, -0.22f), new Vector3(0.18f, 0.07f, 0.28f), matBlackSeat);
+
+                GameObject hb = new GameObject("Guidao_Bike_Pivot");
+                hb.transform.SetParent(bicycleVisualRoot.transform, false);
+                hb.transform.localPosition = new Vector3(0f, 0.84f, 0.38f);
+                bikeHandlebarPivot = hb.transform;
+                MakeCarPart(hb.transform, "Haste_Guidao", PrimitiveType.Cylinder, new Vector3(0f, -0.18f, 0.04f), new Vector3(0.04f, 0.25f, 0.04f), matChrome);
+                MakeCarPart(hb.transform, "Guidao_Bike", PrimitiveType.Cylinder, new Vector3(0f, 0.06f, 0f), new Vector3(0.03f, 0.28f, 0.03f), matChrome).transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                MakeCarPart(hb.transform, "Cesta_BikePE", PrimitiveType.Cube, new Vector3(0f, -0.04f, 0.16f), new Vector3(0.28f, 0.18f, 0.20f), bikeFrameMat);
+
+                GameObject wf = MakeCarPart(hb.transform, "Roda_F_Bike", PrimitiveType.Cylinder, new Vector3(0f, -0.52f, 0.14f), new Vector3(0.64f, 0.04f, 0.64f), matTire);
+                wf.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                bikeFrontWheel = wf.transform;
+
+                GameObject wr = MakeCarPart(bicycleVisualRoot.transform, "Roda_T_Bike", PrimitiveType.Cylinder, new Vector3(0f, 0.32f, -0.48f), new Vector3(0.64f, 0.04f, 0.64f), matTire);
+                wr.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                bikeRearWheel = wr.transform;
+
+                GameObject crank = new GameObject("Pedivela_Bike");
+                crank.transform.SetParent(bicycleVisualRoot.transform, false);
+                crank.transform.localPosition = new Vector3(0f, 0.32f, -0.05f);
+                bikePedalCrank = crank.transform;
+                MakeCarPart(crank.transform, "Braco_Pedal", PrimitiveType.Cube, Vector3.zero, new Vector3(0.18f, 0.03f, 0.28f), matChrome);
+                bicycleVisualRoot.SetActive(false);
+            }
+
+            // 3. PATINETE ELÉTRICO RECIFE
+            if (scooterVisualRoot == null)
+            {
+                scooterVisualRoot = new GameObject("Patinete_Player_1to1");
+                scooterVisualRoot.transform.SetParent(transform, false);
+                scooterVisualRoot.transform.localPosition = Vector3.zero;
+                Material matDeck = RecifeShaderHelper.CreateLitMaterial(new Color(0.14f, 0.15f, 0.18f), 0.55f, 0.55f);
+
+                MakeCarPart(scooterVisualRoot.transform, "Base_Patinete", PrimitiveType.Cube, new Vector3(0f, 0.13f, -0.05f), new Vector3(0.22f, 0.05f, 0.92f), matDeck);
+                GameObject hb = new GameObject("Haste_Patinete_Pivot");
+                hb.transform.SetParent(scooterVisualRoot.transform, false);
+                hb.transform.localPosition = new Vector3(0f, 0.16f, 0.36f);
+                scootHandlebarPivot = hb.transform;
+                MakeCarPart(hb.transform, "Haste_Vertical", PrimitiveType.Cylinder, new Vector3(0f, 0.44f, 0f), new Vector3(0.04f, 0.44f, 0.04f), matDeck);
+                MakeCarPart(hb.transform, "Guidao_Patinete", PrimitiveType.Cylinder, new Vector3(0f, 0.88f, 0f), new Vector3(0.03f, 0.24f, 0.03f), matTire).transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                MakeCarPart(hb.transform, "Led_Frontal", PrimitiveType.Cube, new Vector3(0f, 0.78f, 0.04f), new Vector3(0.06f, 0.05f, 0.04f), matHead);
+
+                GameObject wf = MakeCarPart(hb.transform, "Roda_F_Pat", PrimitiveType.Cylinder, new Vector3(0f, -0.06f, 0.05f), new Vector3(0.20f, 0.05f, 0.20f), matTire);
+                wf.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                scootFrontWheel = wf.transform;
+
+                GameObject wr = MakeCarPart(scooterVisualRoot.transform, "Roda_T_Pat", PrimitiveType.Cylinder, new Vector3(0f, 0.10f, -0.45f), new Vector3(0.20f, 0.05f, 0.20f), matTire);
+                wr.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                scootRearWheel = wr.transform;
+                scooterVisualRoot.SetActive(false);
             }
         }
 
@@ -992,26 +1194,163 @@ namespace RecifeVR
         public int GetExplorationModeIndex()
         {
             if (currentMode == LocomotionMode.Pedestre_1aPessoa_1_70m) return isThirdPerson ? 1 : 0;
-            if (currentMode == LocomotionMode.Veiculo_Urbano_Recife) return isThirdPerson ? 3 : 2;
-            return 4; // Voando (Modo Deus)
+            if (currentMode == LocomotionMode.Veiculo_Urbano_Recife)
+            {
+                if (activeVehicleType == ActiveVehicleType.Moto) return 4;
+                if (activeVehicleType == ActiveVehicleType.Bicycle) return 5;
+                if (activeVehicleType == ActiveVehicleType.ElectricScooter) return 6;
+                return isThirdPerson ? 3 : 2;
+            }
+            return 7; // Voando (Modo Deus)
         }
 
         public void SetExplorationModeIndex(int idx)
         {
-            idx = ((idx % 5) + 5) % 5;
+            idx = ((idx % 8) + 8) % 8;
             switch (idx)
             {
                 case 0: currentMode = LocomotionMode.Pedestre_1aPessoa_1_70m; isThirdPerson = false; break;
                 case 1: currentMode = LocomotionMode.Pedestre_1aPessoa_1_70m; isThirdPerson = true;  break;
-                case 2: currentMode = LocomotionMode.Veiculo_Urbano_Recife;   isThirdPerson = false; break;
-                case 3: currentMode = LocomotionMode.Veiculo_Urbano_Recife;   isThirdPerson = true;  break;
+                case 2: currentMode = LocomotionMode.Veiculo_Urbano_Recife;   activeVehicleType = ActiveVehicleType.Car;             isThirdPerson = false; break;
+                case 3: currentMode = LocomotionMode.Veiculo_Urbano_Recife;   activeVehicleType = ActiveVehicleType.Car;             isThirdPerson = true;  break;
+                case 4: currentMode = LocomotionMode.Veiculo_Urbano_Recife;   activeVehicleType = ActiveVehicleType.Moto;            isThirdPerson = true;  break;
+                case 5: currentMode = LocomotionMode.Veiculo_Urbano_Recife;   activeVehicleType = ActiveVehicleType.Bicycle;         isThirdPerson = true;  break;
+                case 6: currentMode = LocomotionMode.Veiculo_Urbano_Recife;   activeVehicleType = ActiveVehicleType.ElectricScooter; isThirdPerson = true;  break;
                 default: currentMode = LocomotionMode.Modo_Voo_Drone_360;     isThirdPerson = false; break;
             }
             currentVehicleSpeed = 0f;
             currentFlightSpeed = 0f;
             verticalVelocity = 0f;
-            pitch = (idx == 1) ? 8f : (idx == 3 ? 10f : 0f);
+            pitch = (idx == 1) ? 8f : ((idx >= 3 && idx <= 6) ? 11f : 0f);
             UpdateVisualsAndCamera();
+        }
+
+        public string GetHijackPromptText()
+        {
+            if (currentMode == LocomotionMode.Veiculo_Urbano_Recife)
+                return "[F] Sair do Veículo";
+            return currentHijackPrompt;
+        }
+
+        private void UpdateNearbyHijackPrompt()
+        {
+            if (currentMode != LocomotionMode.Pedestre_1aPessoa_1_70m)
+            {
+                currentHijackPrompt = "";
+                return;
+            }
+
+            float bestDist = 7.2f;
+            string prompt = "";
+            Vector3 p = transform.position;
+
+            if (RecifeCityLifeSystem.Instance != null &&
+                RecifeCityLifeSystem.Instance.GetNearestStealableVehicleInfo(p, bestDist, out var cKind, out Vector3 cPos))
+            {
+                float d = Vector2.Distance(new Vector2(p.x, p.z), new Vector2(cPos.x, cPos.z));
+                if (d < bestDist)
+                {
+                    bestDist = d;
+                    prompt = (cKind == RecifeCityLifeSystem.CitizenKind.ElectricScooter) ? "[F] Pegar Patinete" : "[F] Pegar Bike PE";
+                }
+            }
+
+            if (RecifeTrafficSystem.Instance != null &&
+                RecifeTrafficSystem.Instance.GetNearestStealableVehicleInfo(p, bestDist, out var vType, out Vector3 vPos))
+            {
+                float d = Vector2.Distance(new Vector2(p.x, p.z), new Vector2(vPos.x, vPos.z));
+                if (d < bestDist)
+                {
+                    bestDist = d;
+                    prompt = vType switch
+                    {
+                        RecifeVehicleType.Moto160cc => "[F] Pegar Moto",
+                        RecifeVehicleType.OnibusGrandeRecife => "[F] Dirigir Ônibus",
+                        _ => "[F] Pegar Carro"
+                    };
+                }
+            }
+
+            currentHijackPrompt = prompt;
+        }
+
+        public void TryHijackOrToggleVehicle()
+        {
+            if (currentMode == LocomotionMode.Veiculo_Urbano_Recife)
+            {
+                // Desce do veículo ao lado esquerdo!
+                Vector3 exitPos = transform.position - transform.right * 1.35f + Vector3.up * 0.15f;
+                cc.enabled = false;
+                transform.position = exitPos;
+                cc.enabled = true;
+                currentMode = LocomotionMode.Pedestre_1aPessoa_1_70m;
+                currentVehicleSpeed = 0f;
+                currentTwoWheelerRoll = 0f;
+                isThirdPerson = IsCapybaraSkinActive() || IsTralaleroSkinActive() || isThirdPerson;
+                pitch = isThirdPerson ? 10f : 0f;
+                UpdateVisualsAndCamera();
+                UpdateMenuDisplay();
+                return;
+            }
+
+            // Verifica qual veículo de NPC está mais perto (XZ dentro de 7.5m para nunca falhar por altura!)
+            Vector3 p = transform.position;
+            float maxStealRadius = 7.5f;
+            float bestCityDist = float.MaxValue;
+            Vector3 cPos = Vector3.zero;
+            bool hasCity = RecifeCityLifeSystem.Instance != null &&
+                           RecifeCityLifeSystem.Instance.GetNearestStealableVehicleInfo(p, maxStealRadius, out _, out cPos);
+            if (hasCity) bestCityDist = Vector2.Distance(new Vector2(p.x, p.z), new Vector2(cPos.x, cPos.z));
+
+            float bestTrafDist = float.MaxValue;
+            Vector3 tPos = Vector3.zero;
+            bool hasTraf = RecifeTrafficSystem.Instance != null &&
+                           RecifeTrafficSystem.Instance.GetNearestStealableVehicleInfo(p, maxStealRadius, out _, out tPos);
+            if (hasTraf) bestTrafDist = Vector2.Distance(new Vector2(p.x, p.z), new Vector2(tPos.x, tPos.z));
+
+            if (hasCity && bestCityDist <= bestTrafDist)
+            {
+                if (RecifeCityLifeSystem.Instance.TryHijackNearestTwoWheeler(p, maxStealRadius, out var kind, out Vector3 sPos, out Quaternion sRot, out Color col))
+                {
+                    MountStolenVehicle(
+                        kind == RecifeCityLifeSystem.CitizenKind.ElectricScooter ? ActiveVehicleType.ElectricScooter : ActiveVehicleType.Bicycle,
+                        sPos, sRot, col);
+                    return;
+                }
+            }
+            else if (hasTraf)
+            {
+                if (RecifeTrafficSystem.Instance.TryHijackNearestTrafficVehicle(p, maxStealRadius, out var vType, out Vector3 sPos, out Quaternion sRot, out Color col))
+                {
+                    ActiveVehicleType avt = (vType == RecifeVehicleType.Moto160cc) ? ActiveVehicleType.Moto : ActiveVehicleType.Car;
+                    MountStolenVehicle(avt, sPos, sRot, col);
+                    return;
+                }
+            }
+        }
+
+        public void MountStolenVehicle(ActiveVehicleType vType, Vector3 pos, Quaternion rot, Color vehColor)
+        {
+            if (cc != null) cc.enabled = false;
+            Vector3 safePos = pos;
+            safePos.y = Mathf.Max(0.15f, pos.y);
+            transform.position = safePos;
+            transform.rotation = Quaternion.Euler(0f, rot.eulerAngles.y, 0f);
+            if (cc != null) cc.enabled = true;
+
+            currentMode = LocomotionMode.Veiculo_Urbano_Recife;
+            activeVehicleType = vType;
+            currentVehicleSpeed = 0f;
+            isSwimming = false;
+            isThirdPerson = true; // Mostra sempre em 3ª pessoa para ver Tralalero/Personagem na Moto/Bike/Patinete!
+            pitch = 11f;
+
+            if (vType == ActiveVehicleType.Moto && motoTankMat != null) motoTankMat.color = vehColor;
+            else if (vType == ActiveVehicleType.Bicycle && bikeFrameMat != null) bikeFrameMat.color = vehColor;
+            else if (vType == ActiveVehicleType.Car && carBodyMat != null) carBodyMat.color = vehColor;
+
+            UpdateVisualsAndCamera();
+            UpdateMenuDisplay();
         }
 
         public void CycleNextLocomotionMode()
@@ -1021,70 +1360,73 @@ namespace RecifeVR
 
         private void UpdateVisualsAndCamera()
         {
-            bool isCar = (currentMode == LocomotionMode.Veiculo_Urbano_Recife);
+            bool isVeh = (currentMode == LocomotionMode.Veiculo_Urbano_Recife);
+            bool isCar = isVeh && (activeVehicleType == ActiveVehicleType.Car);
+            bool isMoto = isVeh && (activeVehicleType == ActiveVehicleType.Moto);
+            bool isBike = isVeh && (activeVehicleType == ActiveVehicleType.Bicycle);
+            bool isScooter = isVeh && (activeVehicleType == ActiveVehicleType.ElectricScooter);
+            bool isOpenTwoWheeler = isMoto || isBike || isScooter;
             bool isPedestrian = (currentMode == LocomotionMode.Pedestre_1aPessoa_1_70m);
             bool isFlight = (currentMode == LocomotionMode.Modo_Voo_Drone_360);
+
             bool isCarpinchoLP = (currentSkin == PlayerSkin.Capivara_Carpincho_LowPoly && capybaraLowPolyVisual != null);
             bool isCapyClassic = (currentSkin == PlayerSkin.Capivara_Em_Pe_0_82m && capybaraAvatarVisual != null);
             bool isCapybara = isCarpinchoLP || isCapyClassic;
+            bool isTralalero = IsTralaleroSkinActive();
 
-            // Ajusta o CharacterController para o tamanho real da Capivara em pé (0.82m), Quadrúpede (0.52m) ou Humano (1.75m)!
             if (cc != null)
             {
                 if (isPedestrian && isCapybara)
                 {
                     if (isQuadrupedMode || isSwimming)
                     {
-                        cc.height = 0.56f;
-                        cc.center = new Vector3(0f, 0.28f, 0f);
-                        cc.radius = 0.25f;
-                        cc.stepOffset = 0.25f;
+                        cc.height = 0.56f; cc.center = new Vector3(0f, 0.28f, 0f); cc.radius = 0.25f; cc.stepOffset = 0.25f;
                     }
                     else
                     {
-                        cc.height = 0.84f;
-                        cc.center = new Vector3(0f, 0.42f, 0f);
-                        cc.radius = 0.26f;
-                        cc.stepOffset = 0.28f;
+                        cc.height = 0.84f; cc.center = new Vector3(0f, 0.42f, 0f); cc.radius = 0.26f; cc.stepOffset = 0.28f;
                     }
+                }
+                else if (isPedestrian && isTralalero)
+                {
+                    cc.height = 1.15f; cc.center = new Vector3(0f, 0.57f, 0f); cc.radius = 0.30f; cc.stepOffset = 0.30f;
                 }
                 else
                 {
-                    cc.height = 1.80f;
-                    cc.center = new Vector3(0f, 0.90f, 0f);
-                    cc.radius = 0.38f;
-                    cc.stepOffset = 0.35f;
+                    cc.height = 1.80f; cc.center = new Vector3(0f, 0.90f, 0f); cc.radius = 0.38f; cc.stepOffset = 0.35f;
                 }
             }
 
-            // Carro 3ª Pessoa mostra carroceria inteira com 4 rodas; Carro 1ª Pessoa mostra painel + volante!
             if (vehicleVisualRoot != null) vehicleVisualRoot.SetActive(isCar && isThirdPerson);
             if (vehicleInteriorRoot != null) vehicleInteriorRoot.SetActive(isCar && !isThirdPerson);
+            if (motoVisualRoot != null) motoVisualRoot.SetActive(isMoto);
+            if (bicycleVisualRoot != null) bicycleVisualRoot.SetActive(isBike);
+            if (scooterVisualRoot != null) scooterVisualRoot.SetActive(isScooter);
 
-            // Em Pedestre 3ª Pessoa: mostra a Skin ativa (Humano 1.75m, Capivara Low-Poly Carpincho 0.82m OU Capivara 2 0.82m)!
-            if (humanAvatarVisual != null) humanAvatarVisual.SetActive(isPedestrian && isThirdPerson && !isCapybara);
-            if (capybaraLowPolyVisual != null) capybaraLowPolyVisual.SetActive(isPedestrian && isThirdPerson && isCarpinchoLP);
-            if (capybaraAvatarVisual != null) capybaraAvatarVisual.SetActive(isPedestrian && isThirdPerson && isCapyClassic);
+            bool showChar3P = (isPedestrian && isThirdPerson) || (isOpenTwoWheeler && isThirdPerson);
+            if (humanAvatarVisual != null) humanAvatarVisual.SetActive(showChar3P && !isCapybara && !isTralalero);
+            if (capybaraLowPolyVisual != null) capybaraLowPolyVisual.SetActive(showChar3P && isCarpinchoLP);
+            if (capybaraAvatarVisual != null) capybaraAvatarVisual.SetActive(showChar3P && isCapyClassic);
+            if (tralaleroAvatarVisual != null) tralaleroAvatarVisual.SetActive(showChar3P && isTralalero);
 
             if (cameraRigOffset != null)
             {
                 if (!isThirdPerson || isFlight)
                 {
-                    if (isCar)
-                        cameraRigOffset.localPosition = new Vector3(0f, 1.24f, 0.08f);
-                    else if (isFlight)
-                        cameraRigOffset.localPosition = new Vector3(0f, 1.30f, 0f);
+                    if (isCar) cameraRigOffset.localPosition = new Vector3(0f, 1.24f, 0.08f);
+                    else if (isOpenTwoWheeler) cameraRigOffset.localPosition = new Vector3(0f, isMoto ? 1.48f : 1.52f, 0.12f);
+                    else if (isFlight) cameraRigOffset.localPosition = new Vector3(0f, 1.30f, 0f);
                     else
                     {
-                        float eyeY = isCapybara ? (isQuadrupedMode ? capybaraQuadEyeHeight : capybaraEyeHeight) : humanEyeHeight;
+                        float eyeY = isCapybara ? (isQuadrupedMode ? capybaraQuadEyeHeight : capybaraEyeHeight) : (isTralalero ? 1.02f : humanEyeHeight);
                         if (isSwimming) eyeY = isCapybara ? 0.38f : 0.45f;
                         cameraRigOffset.localPosition = new Vector3(0f, eyeY, 0f);
                     }
                 }
                 else
                 {
-                    float dist = isCar ? 6.2f : (isCapybara ? Mathf.Min(thirdPersonDistance, 2.55f) : thirdPersonDistance);
-                    float height = isCar ? 2.65f : (isCapybara ? (isQuadrupedMode ? 1.05f : 1.22f) : (isSwimming ? 1.45f : 2.25f));
+                    float dist = isCar ? 6.2f : (isOpenTwoWheeler ? 3.9f : ((isCapybara || isTralalero) ? Mathf.Min(thirdPersonDistance, 2.75f) : thirdPersonDistance));
+                    float height = isCar ? 2.65f : (isOpenTwoWheeler ? 1.88f : (isCapybara ? (isQuadrupedMode ? 1.05f : 1.22f) : (isTralalero ? 1.38f : (isSwimming ? 1.45f : 2.25f))));
                     cameraRigOffset.localPosition = new Vector3(0f, height, -dist);
                 }
             }
@@ -1128,6 +1470,7 @@ namespace RecifeVR
             }
 
             UpdateCharacterSkinAnimations();
+            UpdateNearbyHijackPrompt();
             HandleBuildingInspection();
         }
 
@@ -1181,6 +1524,211 @@ namespace RecifeVR
                     headDevice.TryGetFeatureValue(CommonUsages.devicePosition, out hmdPos))
                 {
                     cameraTransform.localPosition = hmdPos;
+                }
+            }
+
+            ApplyTwoWheelerRiderPoseLate();
+            ApplyTralaleroBitePoseLate();
+        }
+
+        private void EnsureTralaleroBiteClip()
+        {
+            if (tralaBiteClip != null) return;
+            int sr = 22050;
+            int n = Mathf.CeilToInt(sr * 0.24f);
+            float[] data = new float[n];
+            System.Random rng = new System.Random(777);
+            float ph = 0f, lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float env = Mathf.Exp(-t * 15f);
+                float snap = (t < 0.08f) ? Mathf.Sin((t / 0.08f) * Mathf.PI) * 0.9f : 0f;
+                float f = Mathf.Lerp(210f, 52f, t);
+                ph += 2f * Mathf.PI * f / sr;
+                float noise = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (noise - lp) * 0.45f;
+                data[i] = Mathf.Clamp((Mathf.Sin(ph) * 0.7f + lp * 0.85f) * env + snap * 0.35f, -1f, 1f);
+            }
+            tralaBiteClip = AudioClip.Create("Tralalero_Bite_SFX", n, 1, sr, false);
+            tralaBiteClip.SetData(data, 0);
+        }
+
+        public void TriggerTralaleroBite()
+        {
+            if (!IsTralaleroSkinActive() || !isGameActive || tralaBiteCooldown > 0f)
+                return;
+
+            tralaBiteTimer = 0.44f;
+            tralaBiteCooldown = 0.48f;
+
+            EnsureTralaleroBiteClip();
+            if (tralaBiteClip != null)
+                AudioSource.PlayClipAtPoint(tralaBiteClip, transform.position + Vector3.up * 0.6f, 0.92f);
+
+            // Impulso / Bote para frente na mordida!
+            if (currentMode == LocomotionMode.Pedestre_1aPessoa_1_70m)
+            {
+                pedestrianKnockbackVel += transform.forward * (isSwimming ? 7.5f : 5.6f);
+                if (isSwimming && RecifeWaterSystem.Instance != null)
+                    RecifeWaterSystem.Instance.TriggerSplash(transform.position + transform.forward * 0.8f, 1.35f, true);
+            }
+
+            // Aplica dano da mordida em NPCs, bikes e carros imediatamente à frente!
+            Vector3 biteCenter = transform.position + transform.forward * 1.45f + Vector3.up * 0.65f;
+            if (RecifeCityLifeSystem.Instance != null)
+                RecifeCityLifeSystem.Instance.CheckVehicleRunOver(biteCenter, transform.forward * 10.5f, 1.95f);
+
+            if (RecifeTrafficSystem.Instance != null)
+            {
+                var fleet = RecifeTrafficSystem.Instance.activeVehicles;
+                for (int i = 0; i < fleet.Count; i++)
+                {
+                    var ov = fleet[i];
+                    if (ov == null || !ov.gameObject.activeSelf) continue;
+                    Vector3 diff = ov.transform.position - biteCenter;
+                    diff.y = 0f;
+                    float hitR = (ov.vehicleType == RecifeVehicleType.Moto160cc) ? 2.1f : 3.0f;
+                    if (diff.magnitude <= hitR)
+                    {
+                        ov.ApplyCollisionOrBulletImpact(biteCenter, transform.forward * 11f, false);
+                        if (RecifeCapybaraPistol.Instance != null)
+                            RecifeCapybaraPistol.Instance.SpawnSparkBurst(biteCenter, -transform.forward, 8, 1.1f);
+                        break;
+                    }
+                }
+            }
+            cameraShakeTimer = Mathf.Max(cameraShakeTimer, 0.14f);
+        }
+
+        private void ApplyTralaleroBitePoseLate()
+        {
+            if (tralaBiteCooldown > 0f) tralaBiteCooldown -= Time.deltaTime;
+            if (tralaBiteTimer <= 0f) return;
+
+            tralaBiteTimer -= Time.deltaTime;
+            if (!IsTralaleroSkinActive() || tralaleroAvatarVisual == null || !tralaleroAvatarVisual.activeSelf)
+                return;
+
+            // u vai de 0 -> 1 durante a mordida: abre boca/cabeça para cima (0..0.42), fecha com força (0.42..0.72), relaxa (0.72..1.0)
+            float u = 1f - Mathf.Clamp01(tralaBiteTimer / 0.44f);
+            float headPitch;
+            float bodyPitch;
+            if (u < 0.42f)
+            {
+                float k = u / 0.42f;
+                headPitch = Mathf.Lerp(0f, -38f, k);
+                bodyPitch = Mathf.Lerp(0f, -10f, k);
+            }
+            else if (u < 0.72f)
+            {
+                float k = (u - 0.42f) / 0.30f;
+                headPitch = Mathf.Lerp(-38f, 22f, k);
+                bodyPitch = Mathf.Lerp(-10f, 18f, k);
+            }
+            else
+            {
+                float k = (u - 0.72f) / 0.28f;
+                headPitch = Mathf.Lerp(22f, 0f, k);
+                bodyPitch = Mathf.Lerp(18f, 0f, k);
+            }
+
+            if (tralaHead != null) tralaHead.localRotation = Quaternion.Euler(headPitch, 0f, 0f);
+            if (tralaBody != null) tralaBody.localRotation = Quaternion.Euler(bodyPitch, 0f, 0f);
+            float snapSpread = Mathf.Sin(u * Mathf.PI);
+            if (tralaArmL != null) tralaArmL.localRotation = Quaternion.Euler(-35f * snapSpread, 0f, -24f * snapSpread);
+            if (tralaArmR != null) tralaArmR.localRotation = Quaternion.Euler(-35f * snapSpread, 0f,  24f * snapSpread);
+            if (tralaTail1 != null) tralaTail1.localRotation = Quaternion.Euler(0f, Mathf.Sin(u * Mathf.PI * 3f) * 24f, 0f);
+            if (tralaTail2 != null) tralaTail2.localRotation = Quaternion.Euler(0f, -Mathf.Sin(u * Mathf.PI * 3f) * 28f, 0f);
+        }
+
+        private void ApplyTwoWheelerRiderPoseLate()
+        {
+            if (currentMode != LocomotionMode.Veiculo_Urbano_Recife || activeVehicleType == ActiveVehicleType.Car || !isThirdPerson)
+                return;
+
+            float lean = currentTwoWheelerRoll;
+            float t = Time.time;
+
+            if (IsTralaleroSkinActive() && tralaleroAvatarVisual != null && tralaleroAvatarVisual.activeSelf)
+            {
+                // Posa o Tralalero Tralala montado com firmeza sobre a Moto / Bike / Patinete!
+                float pedalOsc = (activeVehicleType == ActiveVehicleType.Bicycle) ? Mathf.Sin(wheelSpinAngle * 0.08f) * 28f : 0f;
+                if (activeVehicleType == ActiveVehicleType.Moto)
+                {
+                    tralaleroAvatarVisual.transform.localPosition = new Vector3(0f, 0.76f, -0.25f);
+                    tralaleroAvatarVisual.transform.localRotation = Quaternion.Euler(10f, 0f, lean);
+                }
+                else if (activeVehicleType == ActiveVehicleType.Bicycle)
+                {
+                    tralaleroAvatarVisual.transform.localPosition = new Vector3(0f, 0.62f, -0.18f);
+                    tralaleroAvatarVisual.transform.localRotation = Quaternion.Euler(11f, 0f, lean);
+                }
+                else
+                {
+                    tralaleroAvatarVisual.transform.localPosition = new Vector3(0f, 0.16f, -0.06f);
+                    tralaleroAvatarVisual.transform.localRotation = Quaternion.Euler(4f, 0f, lean);
+                }
+
+                if (tralaLegL != null) tralaLegL.localRotation = Quaternion.Euler(activeVehicleType == ActiveVehicleType.ElectricScooter ? 0f : -28f + pedalOsc, 0f, -14f);
+                if (tralaLegR != null) tralaLegR.localRotation = Quaternion.Euler(activeVehicleType == ActiveVehicleType.ElectricScooter ? 0f : -28f - pedalOsc, 0f,  14f);
+                if (tralaArmL != null) tralaArmL.localRotation = Quaternion.Euler(-38f, 0f, -10f);
+                if (tralaArmR != null) tralaArmR.localRotation = Quaternion.Euler(-38f, 0f,  10f);
+                if (tralaTail1 != null) tralaTail1.localRotation = Quaternion.Euler(12f, Mathf.Sin(t * 4.5f) * 14f, 0f);
+                if (tralaTail2 != null) tralaTail2.localRotation = Quaternion.Euler(8f, Mathf.Sin(t * 4.5f - 0.8f) * 18f, 0f);
+                return;
+            }
+
+            if (humanAvatarVisual != null && humanAvatarVisual.activeSelf)
+            {
+                float pedalOsc = (activeVehicleType == ActiveVehicleType.Bicycle) ? Mathf.Sin(wheelSpinAngle * 0.08f) * 32f : 0f;
+                if (activeVehicleType == ActiveVehicleType.Moto)
+                {
+                    humanAvatarVisual.transform.localPosition = new Vector3(0f, 0.24f, -0.28f);
+                    humanAvatarVisual.transform.localRotation = Quaternion.Euler(18f, 0f, lean);
+                    if (humanLegL != null) humanLegL.localRotation = Quaternion.Euler(-38f, 0f, -14f);
+                    if (humanLegR != null) humanLegR.localRotation = Quaternion.Euler(-38f, 0f,  14f);
+                    if (humanArmL != null) humanArmL.localRotation = Quaternion.Euler(-68f, 0f, 0f);
+                    if (humanArmR != null) humanArmR.localRotation = Quaternion.Euler(-68f, 0f, 0f);
+                }
+                else if (activeVehicleType == ActiveVehicleType.Bicycle)
+                {
+                    humanAvatarVisual.transform.localPosition = new Vector3(0f, 0.28f, -0.22f);
+                    humanAvatarVisual.transform.localRotation = Quaternion.Euler(14f, 0f, lean);
+                    if (humanLegL != null) humanLegL.localRotation = Quaternion.Euler(-30f + pedalOsc, 0f, 0f);
+                    if (humanLegR != null) humanLegR.localRotation = Quaternion.Euler(-30f - pedalOsc, 0f, 0f);
+                    if (humanArmL != null) humanArmL.localRotation = Quaternion.Euler(-62f, 0f, 0f);
+                    if (humanArmR != null) humanArmR.localRotation = Quaternion.Euler(-62f, 0f, 0f);
+                }
+                else
+                {
+                    humanAvatarVisual.transform.localPosition = new Vector3(0f, 0.16f, -0.08f);
+                    humanAvatarVisual.transform.localRotation = Quaternion.Euler(6f, 0f, lean);
+                    if (humanLegL != null) humanLegL.localRotation = Quaternion.identity;
+                    if (humanLegR != null) humanLegR.localRotation = Quaternion.identity;
+                    if (humanArmL != null) humanArmL.localRotation = Quaternion.Euler(-52f, 0f, 0f);
+                    if (humanArmR != null) humanArmR.localRotation = Quaternion.Euler(-52f, 0f, 0f);
+                }
+                return;
+            }
+
+            GameObject capyVis = GetActiveCapybaraVisual();
+            if (capyVis != null && capyVis.activeSelf)
+            {
+                if (activeVehicleType == ActiveVehicleType.Moto)
+                {
+                    capyVis.transform.localPosition = new Vector3(0f, 0.72f, -0.24f);
+                    capyVis.transform.localRotation = Quaternion.Euler(14f, 0f, lean);
+                }
+                else if (activeVehicleType == ActiveVehicleType.Bicycle)
+                {
+                    capyVis.transform.localPosition = new Vector3(0f, 0.78f, -0.20f);
+                    capyVis.transform.localRotation = Quaternion.Euler(12f, 0f, lean);
+                }
+                else
+                {
+                    capyVis.transform.localPosition = new Vector3(0f, 0.16f, -0.08f);
+                    capyVis.transform.localRotation = Quaternion.Euler(4f, 0f, lean);
                 }
             }
         }
@@ -1285,13 +1833,38 @@ namespace RecifeVR
                 }
 
                 // Botão TRIÂNGULO (PlayStation) / Y (Xbox) [buttonNorth]:
-                // Quando jogando com a Capivara a pé, alterna entre Andar em Pé (Bípede) <-> Quadrúpede (4 Patas)!
+                // Perto de veículo ou dentro de veículo -> Roubar / Entrar / Sair estilo GTA!
+                // Caso contrário, alterna Bípede <-> Quadrúpede na Capivara ou Câmera 1ª/3ª!
                 if (gamepad.yButton.wasPressedThisFrame)
                 {
-                    if (IsCapybaraSkinActive() && currentMode == LocomotionMode.Pedestre_1aPessoa_1_70m)
+                    if (currentMode == LocomotionMode.Veiculo_Urbano_Recife || !string.IsNullOrEmpty(currentHijackPrompt))
+                        TryHijackOrToggleVehicle();
+                    else if (IsCapybaraSkinActive() && currentMode == LocomotionMode.Pedestre_1aPessoa_1_70m)
                         ToggleCapybaraQuadrupedStance();
                     else
                         ToggleCameraPerspective();
+                }
+
+                // MORDIDA DO TRALALERO TRALALA ao apertar R1 (RB) ou RT (R2)!!
+                if (IsTralaleroSkinActive())
+                {
+                    if (gamepad.rightShoulder.wasPressedThisFrame)
+                        TriggerTralaleroBite();
+
+                    bool rtDown = gamepad.rightTrigger.ReadValue() > 0.45f;
+                    if (rtDown && !tralaRtLatched)
+                    {
+                        tralaRtLatched = true;
+                        TriggerTralaleroBite();
+                    }
+                    else if (!rtDown)
+                    {
+                        tralaRtLatched = false;
+                    }
+                }
+                else
+                {
+                    tralaRtLatched = false;
                 }
 
                 // Pressionar o analógico direito (R3) sempre alterna 1ª <-> 3ª Pessoa mesmo jogando de Capivara!
@@ -1383,6 +1956,26 @@ namespace RecifeVR
                     }
                     else if (!btnB) vrBtnBLatched = false;
                 }
+
+                // Grip / Trigger direito no Quest 3S -> Mordida do Tralalero Tralala!
+                if (isGameActive && IsTralaleroSkinActive())
+                {
+                    bool vrGrip = false;
+                    rightHand.TryGetFeatureValue(CommonUsages.gripButton, out vrGrip);
+                    bool vrTrig = false;
+                    bool unarmed = (RecifeCapybaraPistol.Instance == null || !RecifeCapybaraPistol.Instance.isPistolEquipped);
+                    if (unarmed) rightHand.TryGetFeatureValue(CommonUsages.triggerButton, out vrTrig);
+                    bool biteDown = vrGrip || vrTrig;
+                    if (biteDown && !tralaVrGripLatched)
+                    {
+                        tralaVrGripLatched = true;
+                        TriggerTralaleroBite();
+                    }
+                    else if (!biteDown)
+                    {
+                        tralaVrGripLatched = false;
+                    }
+                }
             }
 
             if (leftHand.isValid)
@@ -1456,7 +2049,9 @@ namespace RecifeVR
                 if (kb.gKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame) ToggleCapybaraQuadrupedStance();
                 if (kb.tKey.wasPressedThisFrame) { if (RecifeSunSkyController.Instance != null) RecifeSunSkyController.Instance.CycleNextPreset(); UpdateMenuDisplay(); }
                 if (kb.cKey.wasPressedThisFrame) { if (RecifeCinematicModes.Instance != null) RecifeCinematicModes.Instance.CycleNextCinematicMode(); UpdateMenuDisplay(); }
-                if (kb.fKey.wasPressedThisFrame) { if (RecifeCinematicFilter.Instance != null) RecifeCinematicFilter.Instance.ToggleLetterboxBars(); UpdateMenuDisplay(); }
+                if (kb.fKey.wasPressedThisFrame) { TryHijackOrToggleVehicle(); }
+                if (kb.rKey.wasPressedThisFrame && IsTralaleroSkinActive()) { TriggerTralaleroBite(); }
+                if (kb.lKey.wasPressedThisFrame) { if (RecifeCinematicFilter.Instance != null) RecifeCinematicFilter.Instance.ToggleLetterboxBars(); UpdateMenuDisplay(); }
                 if (kb.bKey.wasPressedThisFrame && isGameActive) { if (RecifeTrafficSystem.Instance != null) RecifeTrafficSystem.Instance.SetTrafficActive(!RecifeTrafficSystem.Instance.trafficEnabled); UpdateMenuDisplay(); }
 
                 // Teleportes 1 a 7
@@ -1472,6 +2067,12 @@ namespace RecifeVR
             // Mouse & Trackpad Look 360° no PC/Mac (movimento livre com cursor travado, clique/arraste no trackpad ou teclas Q/E e Setas!)
             if (isGameActive && !UnityEngine.XR.XRSettings.isDeviceActive)
             {
+                if (IsTralaleroSkinActive() && mouse != null)
+                {
+                    bool unarmed = (RecifeCapybaraPistol.Instance == null || !RecifeCapybaraPistol.Instance.isPistolEquipped);
+                    if (mouse.rightButton.wasPressedThisFrame || (unarmed && mouseLookLocked && mouse.leftButton.wasPressedThisFrame))
+                        TriggerTralaleroBite();
+                }
                 // Garante que TrackedPoseDriver não sobrescreva a câmera no PC/Mac
                 var tpdDesktop = cameraTransform != null ? cameraTransform.GetComponent<TrackedPoseDriver>() : null;
                 if (tpdDesktop != null && tpdDesktop.enabled) tpdDesktop.enabled = false;
@@ -1706,17 +2307,50 @@ namespace RecifeVR
             GameObject activeCapyVis = GetActiveCapybaraVisual();
             if (activeCapyVis != null && activeCapyVis.activeSelf)
             {
-                activeCapyVis.transform.localRotation = Quaternion.Euler(0f, avatarLocalYaw, 0f);
+                if (currentMode == LocomotionMode.Pedestre_1aPessoa_1_70m)
+                {
+                    activeCapyVis.transform.localPosition = Vector3.zero;
+                    activeCapyVis.transform.localRotation = Quaternion.Euler(0f, avatarLocalYaw, 0f);
+                }
                 Animator activeAnim = (activeCapyVis == capybaraLowPolyVisual) ? capybaraLowPolyAnimator : capybaraAnimator;
                 if (activeAnim == null)
                     activeAnim = activeCapyVis.GetComponentInChildren<Animator>(true);
 
                 if (activeAnim != null && activeAnim.runtimeAnimatorController != null)
                 {
-                    activeAnim.SetFloat("Speed", currentAnimSpeedParam);
-                    activeAnim.SetBool("IsGrounded", grounded);
-                    activeAnim.SetBool("IsQuadruped", isQuadrupedMode);
-                    activeAnim.SetBool("IsSwimming", isSwimming);
+                    bool riding = (currentMode == LocomotionMode.Veiculo_Urbano_Recife);
+                    activeAnim.SetFloat("Speed", riding ? 0f : currentAnimSpeedParam);
+                    activeAnim.SetBool("IsGrounded", grounded || riding);
+                    activeAnim.SetBool("IsQuadruped", !riding && isQuadrupedMode);
+                    activeAnim.SetBool("IsSwimming", !riding && isSwimming);
+                }
+            }
+
+            // 1B. Animação da Skin Tralalero Tralala (idle / walk / sprint / swim)!
+            if (tralaleroAvatarVisual != null && tralaleroAvatarVisual.activeSelf)
+            {
+                if (currentMode == LocomotionMode.Pedestre_1aPessoa_1_70m)
+                {
+                    if (isSwimming)
+                    {
+                        tralaleroAvatarVisual.transform.localPosition = new Vector3(0f, 0.14f, 0f);
+                        tralaleroAvatarVisual.transform.localRotation = Quaternion.Euler(22f, avatarLocalYaw, 0f);
+                    }
+                    else
+                    {
+                        tralaleroAvatarVisual.transform.localPosition = Vector3.zero;
+                        tralaleroAvatarVisual.transform.localRotation = Quaternion.Euler(0f, avatarLocalYaw, 0f);
+                    }
+                }
+                if (tralaleroAnimator != null && tralaleroAnimator.runtimeAnimatorController != null)
+                {
+                    bool riding = (currentMode == LocomotionMode.Veiculo_Urbano_Recife);
+                    tralaleroAnimator.enabled = !riding;
+                    if (!riding)
+                    {
+                        tralaleroAnimator.SetFloat("Speed", isSwimming ? Mathf.Max(0.8f, currentAnimSpeedParam) : currentAnimSpeedParam);
+                        tralaleroAnimator.SetBool("IsGrounded", grounded);
+                    }
                 }
             }
 
@@ -1786,9 +2420,31 @@ namespace RecifeVR
 #endif
 
             float preSpeed = currentVehicleSpeed;
+            float topSpeed = activeVehicleType switch
+            {
+                ActiveVehicleType.Moto => 22.5f,
+                ActiveVehicleType.Bicycle => 10.8f,
+                ActiveVehicleType.ElectricScooter => 9.2f,
+                _ => vehicleMaxSpeed
+            };
+            float accel = activeVehicleType switch
+            {
+                ActiveVehicleType.Moto => 13.8f,
+                ActiveVehicleType.Bicycle => 8.8f,
+                ActiveVehicleType.ElectricScooter => 10.2f,
+                _ => vehicleAcceleration
+            };
+            float turnSpd = activeVehicleType switch
+            {
+                ActiveVehicleType.Moto => 104f,
+                ActiveVehicleType.Bicycle => 118f,
+                ActiveVehicleType.ElectricScooter => 132f,
+                _ => vehicleTurnSpeed
+            };
+
             if (Mathf.Abs(throttle) > 0.05f)
             {
-                currentVehicleSpeed = Mathf.MoveTowards(currentVehicleSpeed, throttle * vehicleMaxSpeed, vehicleAcceleration * dt);
+                currentVehicleSpeed = Mathf.MoveTowards(currentVehicleSpeed, throttle * topSpeed, accel * dt);
             }
             else
             {
@@ -1798,12 +2454,42 @@ namespace RecifeVR
             if (Mathf.Abs(currentVehicleSpeed) > 0.2f && Mathf.Abs(steer) > 0.05f)
             {
                 float turnFactor = Mathf.Sign(currentVehicleSpeed) * steer;
-                transform.Rotate(0f, turnFactor * vehicleTurnSpeed * dt, 0f);
+                transform.Rotate(0f, turnFactor * turnSpd * dt, 0f);
             }
 
             currentSteerAngle = Mathf.Lerp(currentSteerAngle, -steer * 95f, dt * 8f);
             if (steeringWheelTransform != null)
                 steeringWheelTransform.localRotation = Quaternion.Euler(22f, 0f, currentSteerAngle);
+
+            // Animação dinâmica de inclinação (lean), guidão e giro de rodas para Moto, Bike e Patinete!
+            float targetRoll = (activeVehicleType != ActiveVehicleType.Car && Mathf.Abs(currentVehicleSpeed) > 0.8f)
+                ? -steer * Mathf.Clamp(Mathf.Abs(currentVehicleSpeed) / 14f, 0.35f, 1.0f) * (activeVehicleType == ActiveVehicleType.Moto ? 18f : 11f)
+                : 0f;
+            currentTwoWheelerRoll = Mathf.Lerp(currentTwoWheelerRoll, targetRoll, dt * 8f);
+            wheelSpinAngle += currentVehicleSpeed * 185f * dt;
+
+            if (activeVehicleType == ActiveVehicleType.Moto && motoVisualRoot != null)
+            {
+                if (motoChassisPivot != null) motoChassisPivot.localRotation = Quaternion.Euler(0f, 0f, currentTwoWheelerRoll);
+                if (motoHandlebarPivot != null) motoHandlebarPivot.localRotation = Quaternion.Euler(0f, steer * 24f, 0f);
+                if (motoFrontWheel != null) motoFrontWheel.Rotate(Vector3.up, currentVehicleSpeed * 185f * dt, Space.Self);
+                if (motoRearWheel != null) motoRearWheel.Rotate(Vector3.up, currentVehicleSpeed * 185f * dt, Space.Self);
+            }
+            else if (activeVehicleType == ActiveVehicleType.Bicycle && bicycleVisualRoot != null)
+            {
+                bicycleVisualRoot.transform.localRotation = Quaternion.Euler(0f, 0f, currentTwoWheelerRoll);
+                if (bikeHandlebarPivot != null) bikeHandlebarPivot.localRotation = Quaternion.Euler(0f, steer * 28f, 0f);
+                if (bikeFrontWheel != null) bikeFrontWheel.Rotate(Vector3.up, currentVehicleSpeed * 185f * dt, Space.Self);
+                if (bikeRearWheel != null) bikeRearWheel.Rotate(Vector3.up, currentVehicleSpeed * 185f * dt, Space.Self);
+                if (bikePedalCrank != null) bikePedalCrank.localRotation = Quaternion.Euler(wheelSpinAngle * 0.65f, 0f, 0f);
+            }
+            else if (activeVehicleType == ActiveVehicleType.ElectricScooter && scooterVisualRoot != null)
+            {
+                scooterVisualRoot.transform.localRotation = Quaternion.Euler(0f, 0f, currentTwoWheelerRoll);
+                if (scootHandlebarPivot != null) scootHandlebarPivot.localRotation = Quaternion.Euler(0f, steer * 30f, 0f);
+                if (scootFrontWheel != null) scootFrontWheel.Rotate(Vector3.up, currentVehicleSpeed * 420f * dt, Space.Self);
+                if (scootRearWheel != null) scootRearWheel.Rotate(Vector3.up, currentVehicleSpeed * 420f * dt, Space.Self);
+            }
 
             if (isThirdPerson && !UnityEngine.XR.XRSettings.isDeviceActive && cameraTransform != null && cameraShakeTimer <= 0f)
             {

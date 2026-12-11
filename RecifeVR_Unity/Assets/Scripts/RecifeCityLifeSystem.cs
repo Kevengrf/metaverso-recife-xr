@@ -34,6 +34,8 @@ namespace RecifeVR
             public float animPhase;
             public float pauseTimer;
             public bool nightOnlyMoeda;
+            public bool isParkedEmpty;
+            public Color vehicleColor;
 
             // Estado físico de Atropelamento / Queda de Bicicleta (Ragdoll Tumble)
             public bool isKnockedDown;
@@ -233,6 +235,48 @@ namespace RecifeVR
                 var r = (i % 3 == 0) ? routeMarcoZero : ((i % 3 == 1) ? routeRioBrancoNorth : routeCaisApoloSidewalk);
                 SpawnCitizen(CitizenKind.ElectricScooter, r, (i * 2 + 1) % r.Count, 200 + i);
             }
+
+            // 1 Bike PE e 1 Patinete estacionados no Marco Zero (prontos para roubar/pegar com [F] a qualquer hora!)
+            SpawnParkedTwoWheeler(CitizenKind.Cyclist, new Vector3(10.5f, 0.0f, -2.5f), -42f, 901);
+            SpawnParkedTwoWheeler(CitizenKind.ElectricScooter, new Vector3(8.5f, 0.0f, -10.5f), -20f, 902);
+        }
+
+        private void SpawnParkedTwoWheeler(CitizenKind kind, Vector3 pos, float yawDeg, int seed)
+        {
+            GameObject go = new GameObject($"Parked_{kind}_{seed}");
+            go.transform.SetParent(lifeRoot, false);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
+
+            GameObject humanSub = new GameObject("Corpo_Humano");
+            humanSub.transform.SetParent(go.transform, false);
+            humanSub.SetActive(false);
+
+            CitizenAgent ag = new CitizenAgent
+            {
+                root = go.transform,
+                humanSubRoot = humanSub.transform,
+                kind = kind,
+                isParkedEmpty = true
+            };
+
+            if (kind == CitizenKind.ElectricScooter)
+            {
+                GameObject scootSub = new GameObject("Patinete_3D");
+                scootSub.transform.SetParent(go.transform, false);
+                ag.bikeSubRoot = scootSub.transform;
+                BuildScooterVisual(scootSub.transform, ag);
+                ag.vehicleColor = new Color(0.14f, 0.16f, 0.20f);
+            }
+            else
+            {
+                GameObject bikeSub = new GameObject("Bicicleta_3D");
+                bikeSub.transform.SetParent(go.transform, false);
+                ag.bikeSubRoot = bikeSub.transform;
+                BuildBicycleVisual(bikeSub.transform, ag, matBikeOrange);
+                ag.vehicleColor = matBikeOrange.color;
+            }
+            agents.Add(ag);
         }
 
         private void SpawnCitizen(CitizenKind kind, List<Vector3> route, int startIdx, int seed, bool nightOnlyMoeda = false)
@@ -278,6 +322,7 @@ namespace RecifeVR
                 scootSub.transform.SetParent(go.transform, false);
                 ag.bikeSubRoot = scootSub.transform;
                 BuildScooterVisual(scootSub.transform, ag);
+                ag.vehicleColor = new Color(0.14f, 0.16f, 0.20f);
             }
             else if (kind == CitizenKind.Cyclist)
             {
@@ -286,7 +331,9 @@ namespace RecifeVR
                 GameObject bikeSub = new GameObject("Bicicleta_3D");
                 bikeSub.transform.SetParent(go.transform, false);
                 ag.bikeSubRoot = bikeSub.transform;
-                BuildBicycleVisual(bikeSub.transform, ag, seed % 2 == 0 ? matBikeOrange : matBikeBlue);
+                Material bMat = seed % 2 == 0 ? matBikeOrange : matBikeBlue;
+                BuildBicycleVisual(bikeSub.transform, ag, bMat);
+                ag.vehicleColor = bMat.color;
             }
             else
             {
@@ -594,6 +641,9 @@ namespace RecifeVR
                     continue;
                 }
 
+                if (ag.isParkedEmpty || ag.route == null || ag.route.Count == 0)
+                    continue;
+
                 if (ag.pauseTimer > 0f)
                 {
                     ag.pauseTimer -= dt;
@@ -642,5 +692,89 @@ namespace RecifeVR
                 }
             }
         }
+
+        public bool GetNearestStealableVehicleInfo(Vector3 playerPos, float maxDist, out CitizenKind kind, out Vector3 vehPos)
+            {
+                kind = CitizenKind.Cyclist;
+                vehPos = Vector3.zero;
+                float bestSq = maxDist * maxDist;
+                bool found = false;
+                for (int i = 0; i < agents.Count; i++)
+                {
+                    var ag = agents[i];
+                    if (ag.root == null || !ag.root.gameObject.activeSelf) continue;
+                    if (ag.kind != CitizenKind.Cyclist && ag.kind != CitizenKind.ElectricScooter) continue;
+                    if (ag.bikeSubRoot == null || !ag.bikeSubRoot.gameObject.activeSelf) continue;
+                    Vector3 p = ag.isKnockedDown ? ag.bikeWorldPos : ag.root.position;
+                    float dx = p.x - playerPos.x;
+                    float dz = p.z - playerPos.z;
+                    float sq = dx * dx + dz * dz;
+                    if (sq <= bestSq)
+                    {
+                        bestSq = sq;
+                        kind = ag.kind;
+                        vehPos = p;
+                        found = true;
+                    }
+                }
+                return found;
+            }
+
+            public bool TryHijackNearestTwoWheeler(Vector3 playerPos, float maxDist, out CitizenKind stolenKind, out Vector3 stolenPos, out Quaternion stolenRot, out Color stolenColor)
+            {
+                stolenKind = CitizenKind.Cyclist;
+                stolenPos = playerPos;
+                stolenRot = Quaternion.identity;
+                stolenColor = new Color(0.92f, 0.42f, 0.08f);
+
+                CitizenAgent best = null;
+                float bestSq = maxDist * maxDist;
+                for (int i = 0; i < agents.Count; i++)
+                {
+                    var ag = agents[i];
+                    if (ag.root == null || !ag.root.gameObject.activeSelf) continue;
+                    if (ag.kind != CitizenKind.Cyclist && ag.kind != CitizenKind.ElectricScooter) continue;
+                    if (ag.bikeSubRoot == null || !ag.bikeSubRoot.gameObject.activeSelf) continue;
+                    Vector3 p = ag.isKnockedDown ? ag.bikeWorldPos : ag.root.position;
+                    float dx = p.x - playerPos.x;
+                    float dz = p.z - playerPos.z;
+                    float sq = dx * dx + dz * dz;
+                    if (sq <= bestSq)
+                    {
+                        bestSq = sq;
+                        best = ag;
+                    }
+                }
+
+                if (best == null) return false;
+
+                stolenKind = best.kind;
+                stolenPos = best.isKnockedDown ? best.bikeWorldPos : best.root.position;
+                stolenRot = best.root.rotation;
+                stolenColor = best.vehicleColor.a > 0.1f ? best.vehicleColor : (stolenKind == CitizenKind.Cyclist ? new Color(0.92f, 0.42f, 0.08f) : new Color(0.14f, 0.16f, 0.20f));
+
+                if (best.isParkedEmpty)
+                {
+                    best.bikeSubRoot.gameObject.SetActive(false);
+                    best.root.gameObject.SetActive(false);
+                    if (bikeClatterClip != null) AudioSource.PlayClipAtPoint(bikeClatterClip, stolenPos, 0.45f);
+                    return true;
+                }
+
+                // Derruba/expulsa o dono da bike ou patinete no estilo GTA!
+                Vector3 ejectDir = (-best.root.right + Vector3.up * 0.45f).normalized;
+                best.isKnockedDown = true;
+                best.knockdownTimer = 3.8f;
+                best.bodyWorldPos = best.root.position + Vector3.up * 0.35f;
+                best.bodyVelocity = ejectDir * 4.5f;
+                best.bodySpinVel = new Vector3(140f, 180f, 110f);
+                best.bodyEuler = best.root.eulerAngles;
+                best.bikeSubRoot.gameObject.SetActive(false);
+                best.kind = CitizenKind.Pedestrian; // Passa a andar a pé depois que levantar!
+
+                if (thudYelpClip != null) AudioSource.PlayClipAtPoint(thudYelpClip, stolenPos, 0.70f);
+                if (bikeClatterClip != null) AudioSource.PlayClipAtPoint(bikeClatterClip, stolenPos, 0.55f);
+                return true;
+            }
+        }
     }
-}

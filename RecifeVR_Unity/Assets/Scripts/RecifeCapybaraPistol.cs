@@ -289,8 +289,11 @@ namespace RecifeVR
         private bool IsPistolArmedActive()
         {
             if (!isPistolEquipped || player == null || !player.isGameActive) return false;
-            return player.currentMode == RecifeVRPlayerController.LocomotionMode.Pedestre_1aPessoa_1_70m
-                && !player.isSwimming;
+            if (player.isSwimming) return false;
+            if (player.currentMode == RecifeVRPlayerController.LocomotionMode.Pedestre_1aPessoa_1_70m) return true;
+            // Drive-by com a pistola enquanto pilota Moto, Bike ou Patinete!
+            return player.currentMode == RecifeVRPlayerController.LocomotionMode.Veiculo_Urbano_Recife
+                && player.activeVehicleType != RecifeVRPlayerController.ActiveVehicleType.Car;
         }
 
         void Update()
@@ -403,6 +406,25 @@ namespace RecifeVR
                 return;
 
             Vector3 camFwd = player.cameraTransform != null ? player.cameraTransform.forward : player.transform.forward;
+
+            // 0. MODO TRALALERO TRALALA 3ª PESSOA (a pé OU pilotando Moto/Bike/Patinete!):
+            if (player.IsTralaleroSkinActive() && player.tralaleroAvatarVisual != null)
+            {
+                tpPistolRoot.transform.localScale = Vector3.one * 1.15f;
+                Transform trArmR = player.tralaArmRPublic;
+                Vector3 fwd = (aimPoseTimer > 0f) ? camFwd : player.tralaleroAvatarVisual.transform.forward;
+                if (aimPoseTimer > 0f && trArmR != null)
+                {
+                    Quaternion aimRot = Quaternion.LookRotation(camFwd, Vector3.up) * Quaternion.Euler(-85f - recoilOffset * 340f, 0f, 0f);
+                    trArmR.rotation = Quaternion.Slerp(trArmR.rotation, aimRot, Mathf.Clamp01(aimPoseTimer * 6f));
+                }
+                Vector3 anchor = (trArmR != null)
+                    ? trArmR.position + player.tralaleroAvatarVisual.transform.right * 0.14f + fwd * 0.18f + Vector3.up * 0.04f
+                    : player.tralaleroAvatarVisual.transform.position + Vector3.up * 0.56f + player.tralaleroAvatarVisual.transform.right * 0.24f + fwd * 0.28f;
+                tpPistolRoot.transform.position = anchor;
+                tpPistolRoot.transform.rotation = Quaternion.LookRotation(fwd, Vector3.up) * Quaternion.Euler(-recoilOffset * 350f, 0f, 0f);
+                return;
+            }
 
             // A. MODO HUMANO 3ª PESSOA: ergue o braço direito do boneco humano ao mirar/atirar e segura a pistola 18cm na mão!
             if (!player.IsCapybaraSkinActive())

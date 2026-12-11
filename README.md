@@ -18,37 +18,45 @@ Gêmeo Digital Interativo em **Escala Humana Real (`1:1`, `1 unidade = 1 metro`)
 - **225 Logradouros, Calçadões e Pontes 1:1:** Av. Rio Branco em pedra portuguesa contínua, Rua do Bom Jesus, Rua da Guia, Rua da Moeda (com mesas, guarda-sóis e cadeiras plásticas nos bares), Cais do Apolo, Alfredo Lisboa, Marquês de Olinda e as pontes **Maurício de Nassau**, **Buarque de Macedo**, **12 de Setembro (Giratória)** e **Limoeiro**.
 - **Dados Abertos Oficiais PCR:** `739` postes de iluminação pública (LED e vapor de sódio), `31` semáforos CTTU sincronizados, `50` paraciclos, `10` estações Bike PE e árvores tombadas.
 
-### 2. Personagens Jogáveis: Humano (`1,75 m`) & Capivaras Animadas (`0,82 m`)
-Troque de skin em tempo real pelo **Menu Estilo GTA (`ESC` / `Start`)**:
+### 2. Personagens Jogáveis: Humano (`1,75 m`), Capivaras (`0,82 m`) & Tralalero Tralala (`1,15 m`)
+Troque de skin em tempo real pelo **Menu Estilo GTA (`ESC` / `Start`)** ou tecla **`K`**:
 - **`HUMANO 1.75M`:** avatar articulado em escala humana real (`1,75 m`), jogável em **1ª Pessoa** e **3ª Pessoa**.
 - **`CAPIVARA LOW-POLY` (`Carpincho_LowPoly_Playable.fbx`) & `CAPIVARA 2` (`Capivara_Playable_082m.fbx`):**
   - Escala fiel de **capivara em pé (`0,82 m` bípede / `0,54 m` quadrúpede)** — nunca esticada para tamanho humano.
   - Esqueleto de **21 ossos** gerado via Blender 5.3 com **8 clipes de animação nativos**: `Capy_Idle`, `Capy_Walk`, `Capy_Run`, `Capy_Jump` (em pé), `Capy_Quad_Idle`, `Capy_Quad_Walk`, `Capy_Quad_Run` (4 patas) e `Capy_Swim` (nado).
-  - **Alternância Bípede ↔ Quadrúpede em tempo real:** pressione **Triângulo (`△` / `Y`)** no controle ou **`G` / `Tab`** no teclado para alternar entre andar em pé e correr nas 4 patas (até `9,4 m/s`).
+  - **Alternância Bípede ↔ Quadrúpede em tempo real:** pressione **`G` / `Tab`** no teclado (ou **`△` / `Y`** no controle quando estiver com a Capivara fora de veículos) para alternar entre andar em pé e correr nas 4 patas (até `11,2 m/s`).
+- **`TRALALERO TRALALA` (`Tralalero.fbx` — PBR + Tênis Azuis, `1,15 m`):**
+  - Tubarão bípede texturizado em **URP PBR** (*Albedo*, *Normal* e *MetallicSmoothness*), jogável a pé (`Idle`/`Walk`/`Swim`), atirando com a **Pistola 3D** (a pé ou em *drive-by*), pilotando visivelmente **Moto 160cc**, **Bike PE**, **Patinete Elétrico** e **Carro**.
+  - **Ataque de Mordida:** pressione **`R1` (`RB`)** ou **`RT` (`R2`)** no controle (ou **`R`** / clique no mouse) para dar um bote frontal com estalo de mandíbula que derruba NPCs e impacta veículos.
 
-![Capivara Jogável em Escala Real 0,82m](Renders_Preview/unity_render_25_capivara_skin_3a_pessoa.png)
+![Tralalero Tralala na Moto 160cc no Marco Zero](Renders_Preview/unity_render_54_tralalero_na_moto.png)
 
-### 3. Pistola 3D Funcional (Humano & Capivara — 1ª e 3ª Pessoa)
-- Habilitada tanto para o **Humano (`1,75 m`)** quanto para as **Capivaras (`0,82 m`)**, em **1ª Pessoa** (*viewmodel* 3D com recuo do ferrolho prateado, *muzzle flash* e mira central) e em **3ª Pessoa** (erguendo o braço direito na direção da mira ao apontar/atirar, ou em suporte lateral tático no modo quadrúpede).
+### 3. Pistola 3D Funcional (1ª e 3ª Pessoa + Drive-By)
+- O personagem sempre inicia **desarmado**; equipe ou guarde a pistola pelo **Menu de Pausa (`ESC`)**.
+- Habilitada para **Humano (`1,75 m`)**, **Capivaras (`0,82 m`)** e **Tralalero Tralala (`1,15 m`)**, em **1ª Pessoa** (*viewmodel* 3D com recuo do ferrolho prateado e *muzzle flash*), **3ª Pessoa** e *drive-by* sobre Moto, Bike e Patinete.
 - Balística interativa com faíscas, ricochete sonoro e reação física em veículos, pedestres, ciclistas, água e câmeras da CTTU.
 
-### 4. Trânsito Oficial CTTU, Colisões, Batidas e Queda de Bicicleta
-- **Fluxo Viário Fiel à CTTU:** sentidos reais de mão única e mão dupla nas pontes e avenidas, faixas prioritárias de ônibus e bloqueio veicular nos calçadões pedonais (Av. Rio Branco, Bom Jesus e Rua da Moeda).
-- **Física de Batida e Atropelamento (`RecifeVehicle` & `RecifeCityLifeSystem`):**
-  - Colisões entre veículos (ou disparos/impactos) geram derrapagem física, giro de chassi, tombamento lateral de motos, som de batida/freio/buzina, fumaça no capô e pisca-alerta.
-  - **Ciclistas e patinetes elétricos** atingidos se separam da bicicleta/patinete: a bike tomba de lado deslizando no asfalto com som metálico enquanto o condutor cai e se levanta após alguns segundos.
-  - Jogador pode entrar e dirigir qualquer carro do trânsito (`F` / `Enter`).
+### 4. Trânsito Oficial CTTU, Roubo Estilo GTA (`[F]`), Motos, Bikes e Patinetes
+- **Fluxo Viário Fiel à CTTU & Horário Dinâmico:** sentidos reais de mão única e mão dupla nas pontes e avenidas, densidade/velocidade variável por horário (pico, comercial, noturno, madrugada **Linha 515 Bacurau**), ônibus do Grande Recife integrados ao **RUMO** (tecla `O`) e bloqueio veicular nos calçadões pedonais.
+- **Roubo / Montaria Estilo GTA (`[F]` ou `△` / `Y`):**
+  - Aproxime-se (`<= 7,5 m`) de qualquer **Bike PE**, **Patinete Elétrico**, **Moto 160cc**, **Carro** ou **Ônibus** (em movimento ou estacionados no Marco Zero) e pressione **`F`** (ou **`△` / `Y`** no controle) para derrubar o piloto e assumir o veículo em 3ª pessoa; pressione novamente para sair.
+  - Também é possível alternar direto entre **Andar (1A/3A)**, **Carro (1A/3A)**, **Moto 160cc**, **Bike PE**, **Patinete** e **Modo Deus/Voo** pela tecla **`V`** ou pelo Menu.
+- **Física de Batida e Queda (`RecifeVehicle` & `RecifeCityLifeSystem`):** colisões geram derrapagem, giro, tombamento lateral de motos, som de batida, fumaça, pisca-alerta e ejeção separada de ciclistas e bicicletas.
 
 ### 5. Câmeras de Trânsito CTTU / Serttel Estilo *Watch Dogs (ctOS)*
 - Ícones 3D ciano flutuantes nas coordenadas reais das câmeras da Prefeitura do Recife (`CAMFT009` Marco Zero, `CAM-LB14` Av. Rio Branco, `CTTU-AP01` Cais do Apolo × Buarque de Macedo, `CAMFT008` Prefeitura e `CAM-LB13` Cais de Santa Rita) + indicadores `CAM` no radar circular.
 - **Hack por Mira e Tiro:** aponte a mira para o ícone da câmera na rua (linha de conexão *ctOS* trava no alvo) e **atire/clique** para abrir na tela a caixa com as imagens em tempo real da Serttel/CTTU (ou pressione `C` a qualquer momento).
 
-### 6. Água Texturizada do Rio Capibaribe, Natação e Barquinhos
+### 6. Água Texturizada do Rio Capibaribe, Tubarões, Peixinhos e Barquinhos
 - **Textura Estuarina + Normal Map Animado (`RecifeWaterSystem` & `RecifeWaterAnimation`):** ondulação contínua, reflexo especular, som de marola e escadaria de granito no píer do Marco Zero para descer na água e subir de volta.
-- **Natação Completa:** tanto a **Capivara** (`Capy_Swim` com cabecinha fora d'água) quanto o **Humano** (nado *crawl* horizontal) flutuam com empuxo físico, anéis de espuma 3D e áudio de braçadas/*splash*.
+- **Fauna Marinha (`Shark.fbx` + 28 Peixinhos Soltos):**
+  - **3 Tubarões 3D** rigados com animações `Swim`, `Bite` e `Jump` patrulhando o estuário do Marco Zero e o Rio Capibaribe, realizando **mordidas com splash** e **saltos parabólicos altos para fora da água**.
+  - **28 peixinhos coloridos soltos** nadando e saltando próximos às margens, fugindo quando o tubarão avança.
+- **Natação Completa:** **Humano**, **Capivaras** e **Tralalero** flutuam com empuxo físico, anéis de espuma 3D e áudio de braçadas/*splash*.
 - **Frota de Barquinhos:** catamarã da travessia Marco Zero ↔ Brennand + **10 barquinhos coloridos** navegando pelo estuário e pelo Rio Capibaribe (com convés sólido onde o jogador pode subir).
 
-### 7. Ciclo Solar 24h & Iluminação Noturna Viva
+### 7. Ciclo Solar 24h, Minimapa GTA V, GPS & Iluminação Noturna Viva
+- **Minimapa & Mapa Interativo GTA V (`[M]`):** zoom, marcação de waypoint e rota roxa via **Dijkstra** sobre o grafo real das ruas (`RecifeRoadGraph.json`).
 - À noite, **apenas o céu escurece (`#030612` estrelado)** enquanto os prédios históricos permanecem nítidos e coloridos, com janelas acesas (`17h40–03h00`), postes públicos iluminados (`17h40–05h00`) e bares da Rua da Moeda movimentados (`17h00–03h00`).
 
 ---
@@ -57,16 +65,18 @@ Troque de skin em tempo real pelo **Menu Estilo GTA (`ESC` / `Start`)**:
 
 | Ação | Teclado & Mouse | Controle (PS / Xbox) | Meta Quest 3S (OpenXR) |
 | :--- | :--- | :--- | :--- |
-| **Mover / Nadar** | `W A S D` / Setas | Analógico Esquerdo | Thumbstick Esquerdo |
+| **Mover / Nadar / Pilotar** | `W A S D` / Setas | Analógico Esquerdo (`RT`/`LT` no veículo) | Thumbstick Esquerdo |
 | **Olhar / Mirar** | Mouse (`Botão Direito` mira) | Analógico Direito (`LT` mira) | Visão 6DoF + Controle Direito |
-| **Atirar / Hackear Câmera CTTU** | `Clique Esquerdo` | `RT` (`R2`) | Gatilho Direito (`Trigger`) |
+| **Atirar (quando equipado)** | `Clique Esquerdo` | `RT` (`R2`) | Gatilho Direito (`Trigger`) |
+| **Mordida do Tralalero Tralala** | `R` / `Clique Direito` (ou Esq. desarmado) | **`R1` (`RB`) ou `RT` (`R2`)** | Grip Direito (ou Trigger desarmado) |
+| **Trocar Skin (Humano/Capivaras/Tralalero)** | `K` (ou Menu `ESC`) | Menu `Start` | Menu HUD |
 | **Correr / Nadar Rápido** | `Shift Esquerdo` | `L3` / `LB` | Grip Esquerdo |
 | **Pular / Impulso n'Água** | `Espaço` | `✕` / `A` (`Button South`) | Botão `A` |
-| **Alternar Bípede ↔ Quadrúpede (Capivara)** | `G` ou `Tab` | **`△` / `Y`** (`Button North`) | Botão `Y` |
-| **Alternar 1ª ↔ 3ª Pessoa** | `V` | `Select` / `View` | Botão `B` |
-| **Entrar / Sair de Veículo** | `F` ou `Enter` | `□` / `X` (`Button West`) | Grip Direito |
-| **Monitor de Câmeras CTTU Ao Vivo** | `C` (`[ ]` troca câmera) | `D-Pad Cima` | Menu HUD |
-| **Menu Principal (Skins, Hora, Teleporte)** | `ESC` ou `M` | `Start` / `Options` | Botão Menu |
+| **Roubar / Entrar / Sair de Veículo (Bike/Moto/Carro)** | **`F`** | **`△` / `Y`** (perto ou dentro do veículo) | Menu / Grip |
+| **Alternar Bípede ↔ Quadrúpede (Capivara)** | `G` ou `Tab` | `△` / `Y` (longe de veículos) | Botão `Y` |
+| **Ciclar Modo (Pedestre/Carro/Moto/Bike/Voo)** | `V` (`P` troca 1ª/3ª pessoa) | `○` / `B` | Botão `B` |
+| **Câmeras CTTU / Painel Ônibus RUMO** | `C` (CTTU) · `O` (Ônibus) · `L` (Letterbox) | `D-Pad Cima` | Menu HUD |
+| **Menu Principal / Mapa GTA V (GPS)** | `ESC` (Menu) · `M` (Mapa) | `Start` / `Options` | Botão Menu |
 
 ---
 
@@ -81,6 +91,8 @@ metaverso/
 │   │   │   └── RecifeVRBuildScript.cs  # Script de build Android ARM64 (Meta Quest 3S)
 │   │   ├── Recife3D/
 │   │   │   ├── Capivara/               # FBXs jogáveis (0,82m), Texturas e AnimatorControllers (8 clips)
+│   │   │   ├── Sharks/                 # Tubarão 3D rigado (Shark.fbx + Swim/Bite/Jump) e prefab
+│   │   │   ├── Tralalero/              # Skin jogável Tralalero Tralala (Tralalero.fbx + texturas URP PBR)
 │   │   │   ├── Props/                  # Torre de Cristal, Chico Science e Cadeira de Bar (.obj)
 │   │   │   ├── Generated/              # Materiais e texturas procedurais geradas pelo setup
 │   │   │   ├── city_database_unity.json

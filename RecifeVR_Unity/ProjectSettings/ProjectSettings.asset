@@ -101,7 +101,7 @@ PlayerSettings:
   bakeCollisionMeshes: 0
   forceSingleInstance: 0
   useFlipModelSwapchain: 1
-  resizableWindow: 0
+  resizableWindow: 1
   useMacAppStoreValidation: 0
   macAppStoreCategory: public.app-category.games
   gpuSkinning: 0
@@ -623,29 +623,30 @@ PlayerSettings:
   webEnableSubmoduleStrippingCompatibility: 0
   webProgressiveAssetLoading: 0
   scriptingDefineSymbols:
-    Android: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    EmbeddedLinux: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    GameCoreScarlett: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    GameCoreXboxOne: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    Kepler: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    LinuxHeadlessSimulation: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    Nintendo Switch: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    Nintendo Switch 2: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    PS4: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    PS5: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    QNX: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    Server: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    Standalone: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    VisionOS: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    WebGL: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    Windows Store Apps: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    XboxOne: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    iPhone: UNITY_MCP_READY;UNITY_MCP_DEPS_52
-    tvOS: UNITY_MCP_READY;UNITY_MCP_DEPS_52
+    Android: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    EmbeddedLinux: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    GameCoreScarlett: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    GameCoreXboxOne: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    Kepler: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    LinuxHeadlessSimulation: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    Nintendo Switch: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    Nintendo Switch 2: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    PS4: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    PS5: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    QNX: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    Server: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    Standalone: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    VisionOS: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    WebGL: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    Windows Store Apps: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    XboxOne: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    iPhone: UNITY_MCP_READY;UNITY_MCP_DEPS_61
+    tvOS: UNITY_MCP_READY;UNITY_MCP_DEPS_61
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:
     Android: 1
+    Standalone: 0
   il2cppCompilerConfiguration: {}
   il2cppCodeGeneration: {}
   il2cppLTOMode: {}

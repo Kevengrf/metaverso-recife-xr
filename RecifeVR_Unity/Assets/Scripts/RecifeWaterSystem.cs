@@ -18,8 +18,13 @@ namespace RecifeVR
         public float waveAmplitude = 0.055f;
         public float waveFrequency = 1.35f;
 
+        [Header("Fauna Marinha (Tubarões & Peixinhos Soltos)")]
+        public GameObject sharkPrefabTemplate;
+        public RuntimeAnimatorController sharkAnimatorController;
+
         private Transform boatsRoot;
         private Transform fxRoot;
+        private Transform marineLifeRoot;
 
         private class RiverBoatAgent
         {
@@ -42,12 +47,51 @@ namespace RecifeVR
             public float endScale;
         }
 
+        private class SharkAgent
+        {
+            public Transform root;
+            public Transform visualRoot;
+            public Animator anim;
+            public Transform jawBone;
+            public Transform spineMidBone;
+            public Transform tail1Bone;
+            public Transform tail2Bone;
+            public List<Vector3> waypoints;
+            public int wpIndex;
+            public float speed;
+            public float phaseOffset;
+            public string state = "Swim"; // "Swim", "Bite", "JumpDive", "JumpAir"
+            public float stateTimer;
+            public float biteCooldown;
+            public float jumpCooldown;
+            public float jumpVelY;
+            public float verticalOffsetY;
+            public bool airExitedWater;
+        }
+
+        private class LooseFishAgent
+        {
+            public Transform root;
+            public Transform tailPivot;
+            public Vector3 homeCenter;
+            public Vector3 targetPos;
+            public float wanderRadius;
+            public float speed;
+            public float baseDepth;
+            public float phaseOffset;
+            public float jumpTimer;
+            public float jumpCooldown;
+        }
+
         private readonly List<RiverBoatAgent> boats = new List<RiverBoatAgent>();
         private readonly List<FoamRing> foamRings = new List<FoamRing>();
+        private readonly List<SharkAgent> sharks = new List<SharkAgent>();
+        private readonly List<LooseFishAgent> looseFish = new List<LooseFishAgent>();
 
         private AudioSource waterAudio;
         private AudioClip splashClip;
         private AudioClip paddleClip;
+        private AudioClip sharkBiteClip;
         private float lastPaddleSoundTime = -10f;
 
         private Texture2D ringTex;
@@ -65,9 +109,15 @@ namespace RecifeVR
             fRoot.transform.SetParent(null, false);
             fxRoot = fRoot.transform;
 
+            GameObject mRoot = new GameObject("08_Fauna_Marinha_Tubaroes_E_Peixes");
+            mRoot.transform.SetParent(null, false);
+            marineLifeRoot = mRoot.transform;
+
             CreateWaterAudioAndTextures();
-            CreateFoamPool(24);
+            CreateFoamPool(32);
             SpawnRiverBoatsFleet();
+            SpawnSharksFleet();
+            SpawnLooseFishSchool();
         }
 
         public float GetWaterSurfaceY(float worldX, float worldZ)
@@ -174,6 +224,7 @@ namespace RecifeVR
 
             splashClip = SynthesizeWaterClip(0.48f, 520f, 140f, 0.85f);
             paddleClip = SynthesizeWaterClip(0.24f, 340f, 180f, 0.45f);
+            sharkBiteClip = SynthesizeWaterClip(0.28f, 195f, 70f, 0.95f);
         }
 
         private AudioClip SynthesizeWaterClip(float dur, float f0, float f1, float amp)
@@ -439,6 +490,372 @@ namespace RecifeVR
                 float sc = Mathf.Lerp(r.startScale, r.endScale, 1f - Mathf.Pow(1f - u, 2f));
                 r.tr.localScale = new Vector3(sc, sc, 1f);
                 r.mat.color = new Color(0.92f, 0.98f, 1f, (1f - u) * 0.78f);
+            }
+
+            // 3. Atualiza Tubarões (Nadar, Mordida e Pulo para fora da Água!)
+            UpdateSharks(Mathf.Min(dt, 0.05f), t);
+
+            // 4. Atualiza Peixinhos Soltos no Estuário e Rio Capibaribe
+            UpdateLooseFish(Mathf.Min(dt, 0.05f), t);
+        }
+
+        private void SpawnSharksFleet()
+        {
+            var sharkRouteMarcoZero = new List<Vector3>
+            {
+                new Vector3( 48f, baseWaterLevelY, -28f),
+                new Vector3(110f, baseWaterLevelY, -54f),
+                new Vector3(165f, baseWaterLevelY, -10f),
+                new Vector3(122f, baseWaterLevelY,  32f),
+                new Vector3( 52f, baseWaterLevelY,  14f)
+            };
+            var sharkRouteSulBrennand = new List<Vector3>
+            {
+                new Vector3( 62f, baseWaterLevelY,  50f),
+                new Vector3(140f, baseWaterLevelY,  65f),
+                new Vector3(172f, baseWaterLevelY, 118f),
+                new Vector3( 95f, baseWaterLevelY, 112f)
+            };
+            var sharkRouteCapibaribe = new List<Vector3>
+            {
+                new Vector3(-396f, baseWaterLevelY,  45f),
+                new Vector3(-438f, baseWaterLevelY,  12f),
+                new Vector3(-428f, baseWaterLevelY, -38f),
+                new Vector3(-390f, baseWaterLevelY, -22f)
+            };
+
+            SpawnSharkAgent(sharkRouteMarcoZero, 0, 5.2f, 0, 4.5f, 3.0f);
+            SpawnSharkAgent(sharkRouteSulBrennand, 1, 4.8f, 1, 9.0f, 7.5f);
+            SpawnSharkAgent(sharkRouteCapibaribe, 0, 4.6f, 2, 13.0f, 10.5f);
+        }
+
+        private void SpawnSharkAgent(List<Vector3> route, int startIdx, float speed, int id, float initialJumpDelay, float initialBiteDelay)
+        {
+            Vector3 p0 = route[startIdx % route.Count];
+            Vector3 p1 = route[(startIdx + 1) % route.Count];
+            GameObject sharkGo = new GameObject($"Tubarao_Recife_{id + 1}");
+            sharkGo.transform.SetParent(marineLifeRoot, false);
+            sharkGo.transform.position = p0 + new Vector3(0f, -0.16f, 0f);
+            Vector3 dir = (p1 - p0); dir.y = 0f;
+            if (dir.sqrMagnitude > 0.01f) sharkGo.transform.rotation = Quaternion.LookRotation(dir.normalized, Vector3.up);
+
+            GameObject visual;
+            if (sharkPrefabTemplate != null)
+            {
+                visual = Instantiate(sharkPrefabTemplate, sharkGo.transform, false);
+                visual.name = "Shark_3D_Model";
+                visual.transform.localPosition = Vector3.zero;
+                visual.transform.localRotation = Quaternion.identity;
+                visual.transform.localScale = Vector3.one * 1.15f;
+                foreach (var c in visual.GetComponentsInChildren<Collider>(true)) Destroy(c);
+            }
+            else
+            {
+                visual = BuildFallbackSharkModel(sharkGo.transform);
+            }
+
+            Animator anim = visual.GetComponentInChildren<Animator>(true);
+            if (anim != null)
+            {
+                if (sharkAnimatorController != null) anim.runtimeAnimatorController = sharkAnimatorController;
+                anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                anim.applyRootMotion = false;
+            }
+
+            Transform jawB = null, midB = null, t1B = null, t2B = null;
+            foreach (var tr in visual.GetComponentsInChildren<Transform>(true))
+            {
+                if (tr.name == "Jaw") jawB = tr;
+                else if (tr.name == "SpineMid") midB = tr;
+                else if (tr.name == "Tail1") t1B = tr;
+                else if (tr.name == "Tail2") t2B = tr;
+            }
+
+            sharks.Add(new SharkAgent
+            {
+                root = sharkGo.transform,
+                visualRoot = visual.transform,
+                anim = anim,
+                jawBone = jawB,
+                spineMidBone = midB,
+                tail1Bone = t1B,
+                tail2Bone = t2B,
+                waypoints = route,
+                wpIndex = (startIdx + 1) % route.Count,
+                speed = speed,
+                phaseOffset = id * 2.1f,
+                state = "Swim",
+                jumpCooldown = initialJumpDelay,
+                biteCooldown = initialBiteDelay,
+                verticalOffsetY = -0.16f
+            });
+        }
+
+        private GameObject BuildFallbackSharkModel(Transform parent)
+        {
+            GameObject go = new GameObject("Shark_Fallback_3D");
+            go.transform.SetParent(parent, false);
+            Material mGrey = RecifeShaderHelper.CreateLitMaterial(new Color(0.28f, 0.34f, 0.40f), 0.55f, 0.05f);
+            Material mBelly = RecifeShaderHelper.CreateLitMaterial(new Color(0.86f, 0.89f, 0.92f), 0.35f, 0f);
+            MakeBoatPart(go.transform, "Corpo", PrimitiveType.Sphere, Vector3.zero, new Vector3(0.75f, 0.72f, 2.8f), mGrey);
+            MakeBoatPart(go.transform, "Barriga", PrimitiveType.Sphere, new Vector3(0f, -0.12f, 0.1f), new Vector3(0.62f, 0.55f, 2.3f), mBelly);
+            MakeBoatPart(go.transform, "Barbatana_Dorsal", PrimitiveType.Cube, new Vector3(0f, 0.52f, -0.1f), new Vector3(0.08f, 0.65f, 0.45f), mGrey);
+            return go;
+        }
+
+        private void UpdateSharks(float dt, float t)
+        {
+            Vector3 playerPos = RecifeVRPlayerController.Instance != null ? RecifeVRPlayerController.Instance.transform.position : new Vector3(0f, 100f, 0f);
+            bool playerInWater = RecifeVRPlayerController.Instance != null && RecifeVRPlayerController.Instance.isSwimming;
+
+            for (int i = 0; i < sharks.Count; i++)
+            {
+                var sh = sharks[i];
+                if (sh.root == null) continue;
+
+                sh.stateTimer -= dt;
+                sh.biteCooldown -= dt;
+                sh.jumpCooldown -= dt;
+
+                // Se jogador está nadando perto, tubarão persegue brevemente ou morde perto dele!
+                float distPlayer = Vector3.Distance(sh.root.position, playerPos);
+                Vector3 target = sh.waypoints[sh.wpIndex];
+                if (playerInWater && distPlayer < 26f)
+                {
+                    target = playerPos;
+                }
+                else
+                {
+                    Vector3 toWp = target - sh.root.position;
+                    toWp.y = 0f;
+                    if (toWp.magnitude < 4.5f)
+                    {
+                        sh.wpIndex = (sh.wpIndex + 1) % sh.waypoints.Count;
+                        target = sh.waypoints[sh.wpIndex];
+                    }
+                }
+
+                Vector3 moveDir = target - sh.root.position;
+                moveDir.y = 0f;
+                Vector3 dir = moveDir.sqrMagnitude > 0.01f ? moveDir.normalized : sh.root.forward;
+
+                // Transições de comportamento: Pulo para fora da água (Breach) e Mordida (Bite)
+                if (sh.state == "Swim")
+                {
+                    if ((playerInWater && distPlayer < 5.5f && sh.biteCooldown <= 0f) || sh.biteCooldown <= 0f)
+                    {
+                        sh.state = "Bite";
+                        sh.stateTimer = 0.85f;
+                        sh.biteCooldown = UnityEngine.Random.Range(8.5f, 14.0f);
+                        if (sh.anim != null) sh.anim.SetTrigger("Bite");
+                        TriggerSplash(sh.root.position + dir * 1.4f, 1.35f, true);
+                        if (sharkBiteClip != null) AudioSource.PlayClipAtPoint(sharkBiteClip, sh.root.position, 0.72f);
+                        ScatterFishNear(sh.root.position, 9.0f);
+                    }
+                    else if (sh.jumpCooldown <= 0f)
+                    {
+                        sh.state = "JumpDive";
+                        sh.stateTimer = 0.75f;
+                        sh.jumpCooldown = UnityEngine.Random.Range(11.0f, 17.5f);
+                        sh.airExitedWater = false;
+                    }
+                }
+                else if (sh.state == "Bite")
+                {
+                    if (sh.stateTimer <= 0f) sh.state = "Swim";
+                }
+                else if (sh.state == "JumpDive")
+                {
+                    sh.verticalOffsetY = Mathf.Lerp(sh.verticalOffsetY, -0.85f, dt * 3.5f);
+                    if (sh.stateTimer <= 0f)
+                    {
+                        sh.state = "JumpAir";
+                        sh.jumpVelY = 10.6f; // Sobe ~4.4m acima d'água!
+                        sh.airExitedWater = false;
+                        if (sh.anim != null) sh.anim.SetTrigger("Jump");
+                        TriggerSplash(sh.root.position, 1.85f, true);
+                    }
+                }
+                else if (sh.state == "JumpAir")
+                {
+                    sh.jumpVelY -= 12.8f * dt;
+                    sh.verticalOffsetY += sh.jumpVelY * dt;
+                    if (sh.verticalOffsetY > 0.15f) sh.airExitedWater = true;
+
+                    if (sh.verticalOffsetY <= -0.20f && sh.jumpVelY < 0f && sh.airExitedWater)
+                    {
+                        sh.verticalOffsetY = -0.18f;
+                        sh.state = "Swim";
+                        TriggerSplash(sh.root.position, 2.25f, true);
+                        ScatterFishNear(sh.root.position, 12.0f);
+                    }
+                }
+
+                float curSpeed = sh.speed;
+                if (sh.state == "Bite") curSpeed *= 2.05f;
+                else if (sh.state == "JumpDive" || sh.state == "JumpAir") curSpeed *= 1.55f;
+                else if (sh.state == "Swim") sh.verticalOffsetY = Mathf.Lerp(sh.verticalOffsetY, -0.14f + Mathf.Sin(t * 1.4f + sh.phaseOffset) * 0.06f, dt * 3f);
+
+                Vector3 nextPos = sh.root.position + dir * (curSpeed * dt);
+                float surfY = GetWaterSurfaceY(nextPos.x, nextPos.z);
+                nextPos.y = surfY + sh.verticalOffsetY;
+                sh.root.position = nextPos;
+
+                Quaternion yawRot = Quaternion.LookRotation(dir, Vector3.up);
+                float pitchDeg = 0f;
+                float rollDeg = Mathf.Sin(t * 2.2f + sh.phaseOffset) * 4.0f;
+                if (sh.state == "JumpDive") pitchDeg = 18f;
+                else if (sh.state == "JumpAir") pitchDeg = Mathf.Clamp(-sh.jumpVelY * 4.5f, -44f, 48f);
+                else if (sh.state == "Bite") pitchDeg = -8f;
+
+                sh.root.rotation = Quaternion.Slerp(sh.root.rotation, yawRot * Quaternion.Euler(pitchDeg, 0f, rollDeg), dt * 6.5f);
+
+                // Marola contínua da barbatana cortando a superfície
+                if (sh.state == "Swim" && UnityEngine.Random.value < dt * 2.6f)
+                {
+                    SpawnFoamRing(new Vector3(nextPos.x, surfY + 0.025f, nextPos.z), 0.25f, 1.45f, 0.75f);
+                }
+
+                // Fallback/Reforço Procedural nos ossos caso não tenha Animator Controller ativo
+                if ((sh.anim == null || sh.anim.runtimeAnimatorController == null) && sh.spineMidBone != null)
+                {
+                    float w = Mathf.Sin(t * (sh.state == "Bite" ? 11f : 5.2f) + sh.phaseOffset);
+                    sh.spineMidBone.localRotation = Quaternion.Euler(0f, 0f, w * 10f);
+                    if (sh.tail1Bone != null) sh.tail1Bone.localRotation = Quaternion.Euler(0f, 0f, -w * 16f);
+                    if (sh.tail2Bone != null) sh.tail2Bone.localRotation = Quaternion.Euler(0f, 0f, w * 22f);
+                    if (sh.jawBone != null)
+                    {
+                        float jawAng = (sh.state == "Bite") ? Mathf.Sin(Mathf.Clamp01(1f - sh.stateTimer / 0.85f) * Mathf.PI) * 38f
+                                     : (sh.state == "JumpAir" ? 20f : 4f);
+                        sh.jawBone.localRotation = Quaternion.Euler(jawAng, 0f, 0f);
+                    }
+                }
+            }
+        }
+
+        private void SpawnLooseFishSchool()
+        {
+            Vector3[] anchorZones = new Vector3[]
+            {
+                new Vector3( 36f, baseWaterLevelY,  -4f),  // Beira do Marco Zero Norte
+                new Vector3( 44f, baseWaterLevelY, -28f),  // Beira do Marco Zero Sul
+                new Vector3( 66f, baseWaterLevelY,  24f),  // Estuário Brennand
+                new Vector3( 85f, baseWaterLevelY, 210f),  // Píer Cais do Sertão
+                new Vector3(-398f, baseWaterLevelY, 18f),  // Capibaribe Ponte Buarque
+                new Vector3(-420f, baseWaterLevelY, -22f)  // Capibaribe Maurício de Nassau
+            };
+
+            Color[] fishColors = new Color[]
+            {
+                new Color(0.75f, 0.84f, 0.92f), // Prata (Tainha do Recife)
+                new Color(0.95f, 0.65f, 0.14f), // Dourado / Amarelo
+                new Color(0.92f, 0.34f, 0.16f), // Laranja Pargo
+                new Color(0.18f, 0.72f, 0.78f), // Azul-Turquesa Tropical
+                new Color(0.86f, 0.82f, 0.32f)  // Sargentinho
+            };
+
+            Material[] fishMats = new Material[fishColors.Length];
+            for (int m = 0; m < fishColors.Length; m++)
+                fishMats[m] = RecifeShaderHelper.CreateLitMaterial(fishColors[m], 0.68f, 0.18f);
+            Material finMat = RecifeShaderHelper.CreateLitMaterial(new Color(0.94f, 0.94f, 0.96f), 0.4f, 0f);
+
+            for (int i = 0; i < 28; i++)
+            {
+                Vector3 center = anchorZones[i % anchorZones.Length];
+                float rad = UnityEngine.Random.Range(6f, 18f);
+                float ang = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+                Vector3 pos = center + new Vector3(Mathf.Cos(ang) * rad, 0f, Mathf.Sin(ang) * rad);
+
+                GameObject f = new GameObject($"Peixinho_Recife_{i + 1}");
+                f.transform.SetParent(marineLifeRoot, false);
+                f.transform.position = pos;
+
+                float scale = UnityEngine.Random.Range(0.28f, 0.48f);
+                Material fMat = fishMats[i % fishMats.Length];
+                MakeBoatPart(f.transform, "Corpo_Peixe", PrimitiveType.Sphere, Vector3.zero, new Vector3(scale * 0.42f, scale * 0.56f, scale * 1.25f), fMat);
+
+                GameObject tailPivot = new GameObject("Cauda_Pivot");
+                tailPivot.transform.SetParent(f.transform, false);
+                tailPivot.transform.localPosition = new Vector3(0f, 0f, -scale * 0.56f);
+                MakeBoatPart(tailPivot.transform, "Barbatana_Cauda", PrimitiveType.Cube, new Vector3(0f, 0f, -scale * 0.18f), new Vector3(scale * 0.07f, scale * 0.46f, scale * 0.38f), finMat);
+
+                looseFish.Add(new LooseFishAgent
+                {
+                    root = f.transform,
+                    tailPivot = tailPivot.transform,
+                    homeCenter = center,
+                    targetPos = center + new Vector3(UnityEngine.Random.Range(-14f, 14f), 0f, UnityEngine.Random.Range(-14f, 14f)),
+                    wanderRadius = 16f,
+                    speed = UnityEngine.Random.Range(1.4f, 2.7f),
+                    baseDepth = UnityEngine.Random.Range(-0.22f, -0.07f),
+                    phaseOffset = i * 0.85f,
+                    jumpCooldown = UnityEngine.Random.Range(2f, 12f)
+                });
+            }
+        }
+
+        private void ScatterFishNear(Vector3 threatPos, float radius)
+        {
+            for (int i = 0; i < looseFish.Count; i++)
+            {
+                var f = looseFish[i];
+                if (f.root == null) continue;
+                Vector3 away = f.root.position - threatPos;
+                away.y = 0f;
+                if (away.magnitude < radius)
+                {
+                    if (away.sqrMagnitude < 0.01f) away = Vector3.right;
+                    f.targetPos = f.root.position + away.normalized * 12f;
+                    f.jumpTimer = 0.42f;
+                }
+            }
+        }
+
+        private void UpdateLooseFish(float dt, float t)
+        {
+            for (int i = 0; i < looseFish.Count; i++)
+            {
+                var f = looseFish[i];
+                if (f.root == null) continue;
+
+                Vector3 toTgt = f.targetPos - f.root.position;
+                toTgt.y = 0f;
+                if (toTgt.magnitude < 1.2f)
+                {
+                    float a = UnityEngine.Random.Range(0f, Mathf.PI * 2f);
+                    float r = UnityEngine.Random.Range(3f, f.wanderRadius);
+                    f.targetPos = f.homeCenter + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+                    toTgt = f.targetPos - f.root.position;
+                    toTgt.y = 0f;
+                }
+
+                f.jumpCooldown -= dt;
+                if (f.jumpCooldown <= 0f)
+                {
+                    f.jumpTimer = 0.45f;
+                    f.jumpCooldown = UnityEngine.Random.Range(6f, 16f);
+                    SpawnFoamRing(new Vector3(f.root.position.x, GetWaterSurfaceY(f.root.position.x, f.root.position.z) + 0.02f, f.root.position.z), 0.10f, 0.55f, 0.5f);
+                }
+
+                float jumpY = 0f;
+                if (f.jumpTimer > 0f)
+                {
+                    f.jumpTimer -= dt;
+                    float u = 1f - Mathf.Clamp01(f.jumpTimer / 0.45f);
+                    jumpY = Mathf.Sin(u * Mathf.PI) * 0.48f;
+                }
+
+                Vector3 dir = toTgt.sqrMagnitude > 0.001f ? toTgt.normalized : f.root.forward;
+                Vector3 nextPos = f.root.position + dir * (f.speed * dt);
+                nextPos.y = GetWaterSurfaceY(nextPos.x, nextPos.z) + f.baseDepth + jumpY;
+                f.root.position = nextPos;
+                f.root.rotation = Quaternion.Slerp(f.root.rotation, Quaternion.LookRotation(dir, Vector3.up), dt * 6f);
+
+                if (f.tailPivot != null)
+                {
+                    float wag = Mathf.Sin(t * 14f + f.phaseOffset) * 28f;
+                    f.tailPivot.localRotation = Quaternion.Euler(0f, wag, 0f);
+                }
             }
         }
     }

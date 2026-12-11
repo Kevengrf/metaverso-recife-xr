@@ -126,10 +126,15 @@ namespace RecifeVR
             {
                 var v = activeVehicles[i];
                 if (v == null) continue;
+                bool isParked = (v.waypoints == null || v.waypoints.Count == 0);
                 bool isBacurauBus = (v.vehicleType == RecifeVehicleType.OnibusGrandeRecife && v.lineDisplay.Contains("515"));
                 bool shouldBeActive;
-                if (isMadrugada)
+                if (isParked)
+                    shouldBeActive = true;
+                else if (isMadrugada)
                     shouldBeActive = isBacurauBus || (v.vehicleType == RecifeVehicleType.CarroTaxiRecife && (i % 2 == 0)) || (i % 6 == 0);
+                else if (v.vehicleType == RecifeVehicleType.Moto160cc)
+                    shouldBeActive = (i % 2 == 0) || (activeRatio >= 0.55f);
                 else
                     shouldBeActive = (i < maxActive) && !(isBacurauBus && activeRatio > 0.6f); // 515 roda à noite/madrugada; diurnos no resto!
 
@@ -236,6 +241,43 @@ namespace RecifeVR
             // 4. Trânsito esporádico no Anel Interno (Rua Mariz e Barros MÃO ÚNICA SUL->NORTE + Rua da Guia MÃO ÚNICA NORTE->SUL)
             SpawnCar(routeAnelInternoMaoUnica, 0, new Color(0.86f, 0.86f, 0.88f), false);
             SpawnMotorcycle(routeAnelInternoMaoUnica, 6, new Color(0.82f, 0.14f, 0.14f));
+
+            // 5. Moto estacionada sem piloto no Marco Zero (pronta para subir com [F] a qualquer momento!)
+            SpawnParkedMotorcycle(new Vector3(19.0f, 0.18f, -15.5f), -42f, new Color(0.88f, 0.15f, 0.14f));
+        }
+
+        private void SpawnParkedMotorcycle(Vector3 pos, float yawDeg, Color bikeColor)
+        {
+            GameObject motoObj = new GameObject("Moto_Estacionada_MarcoZero");
+            motoObj.transform.SetParent(trafficRoot, false);
+            motoObj.transform.position = pos;
+            motoObj.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
+
+            var veh = motoObj.AddComponent<RecifeVehicle>();
+            veh.vehicleType = RecifeVehicleType.Moto160cc;
+            veh.waypoints = null;
+
+            Material matMoto = RecifeShaderHelper.CreateLitMaterial(bikeColor, 0.68f, 0.25f);
+            CreateBox(motoObj.transform, "Tanque_Moto", new Vector3(0f, 0.72f, 0.2f), new Vector3(0.42f, 0.35f, 0.75f), matMoto);
+            CreateBox(motoObj.transform, "Quadro_Motor", new Vector3(0f, 0.45f, 0.05f), new Vector3(0.32f, 0.42f, 0.95f), matCarChrome);
+            CreateBox(motoObj.transform, "Assento_Preto", new Vector3(0f, 0.75f, -0.32f), new Vector3(0.35f, 0.12f, 0.65f), matCarTire);
+            CreateBox(motoObj.transform, "Guidao_Moto", new Vector3(0f, 0.88f, 0.54f), new Vector3(0.62f, 0.05f, 0.05f), matCarChrome);
+            CreateBox(motoObj.transform, "Farol_Moto", new Vector3(0f, 0.85f, 0.72f), new Vector3(0.20f, 0.18f, 0.08f), matHeadlight);
+            for (int w = 0; w < 2; w++)
+            {
+                GameObject wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                wheel.name = $"Roda_Moto_Est_{w + 1}";
+                wheel.transform.SetParent(motoObj.transform, false);
+                wheel.transform.localPosition = new Vector3(0f, 0.32f, w == 0 ? 0.76f : -0.68f);
+                wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                wheel.transform.localScale = new Vector3(0.64f, 0.08f, 0.64f);
+                DestroyImmediate(wheel.GetComponent<Collider>());
+                wheel.GetComponent<Renderer>().sharedMaterial = matCarTire;
+            }
+            var col = motoObj.AddComponent<BoxCollider>();
+            col.center = new Vector3(0f, 0.75f, 0f);
+            col.size = new Vector3(0.85f, 1.4f, 2.2f);
+            activeVehicles.Add(veh);
         }
 
         // =========================================================================
@@ -664,6 +706,71 @@ namespace RecifeVR
                     activeVehicles[i].enabled = active;
                 }
             }
+        }
+
+        public bool GetNearestStealableVehicleInfo(Vector3 playerPos, float maxDist, out RecifeVehicleType vehType, out Vector3 vehPos)
+        {
+            vehType = RecifeVehicleType.CarroSedan;
+            vehPos = Vector3.zero;
+            float bestSq = maxDist * maxDist;
+            bool found = false;
+            for (int i = 0; i < activeVehicles.Count; i++)
+            {
+                var v = activeVehicles[i];
+                if (v == null || !v.gameObject.activeSelf) continue;
+                float dx = v.transform.position.x - playerPos.x;
+                float dz = v.transform.position.z - playerPos.z;
+                float sq = dx * dx + dz * dz;
+                if (sq <= bestSq)
+                {
+                    bestSq = sq;
+                    vehType = v.vehicleType;
+                    vehPos = v.transform.position;
+                    found = true;
+                }
+            }
+            return found;
+        }
+
+        public bool TryHijackNearestTrafficVehicle(Vector3 playerPos, float maxDist, out RecifeVehicleType stolenType, out Vector3 stolenPos, out Quaternion stolenRot, out Color stolenColor)
+        {
+            stolenType = RecifeVehicleType.CarroSedan;
+            stolenPos = playerPos;
+            stolenRot = Quaternion.identity;
+            stolenColor = new Color(0.85f, 0.22f, 0.18f);
+
+            int bestIdx = -1;
+            float bestSq = maxDist * maxDist;
+            for (int i = 0; i < activeVehicles.Count; i++)
+            {
+                var v = activeVehicles[i];
+                if (v == null || !v.gameObject.activeSelf) continue;
+                float dx = v.transform.position.x - playerPos.x;
+                float dz = v.transform.position.z - playerPos.z;
+                float sq = dx * dx + dz * dz;
+                if (sq <= bestSq)
+                {
+                    bestSq = sq;
+                    bestIdx = i;
+                }
+            }
+
+            if (bestIdx < 0) return false;
+
+            var target = activeVehicles[bestIdx];
+            stolenType = target.vehicleType;
+            stolenPos = target.transform.position;
+            stolenRot = target.transform.rotation;
+
+            // Tenta extrair a cor principal do chassi/tanque
+            var rend = target.GetComponentInChildren<Renderer>();
+            if (rend != null && rend.sharedMaterial != null)
+                stolenColor = rend.sharedMaterial.color;
+
+            RecifeVehicle.PlayCrashSoundAt(stolenPos, 0.55f, true);
+            target.gameObject.SetActive(false);
+            activeVehicles.RemoveAt(bestIdx);
+            return true;
         }
     }
 }
