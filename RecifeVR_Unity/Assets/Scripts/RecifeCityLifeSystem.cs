@@ -43,6 +43,7 @@ namespace RecifeVR
             public int litterSeed;
 
             // Estado físico de Atropelamento / Queda de Bicicleta (Ragdoll Tumble)
+            public Collider bodyCollider;
             public bool isKnockedDown;
             public float knockdownTimer;
             public Vector3 bodyWorldPos;
@@ -288,6 +289,10 @@ namespace RecifeVR
                 BuildBicycleVisual(bikeSub.transform, ag, matBikeOrange);
                 ag.vehicleColor = matBikeOrange.color;
             }
+            BoxCollider parkedCol = go.AddComponent<BoxCollider>();
+            parkedCol.center = new Vector3(0f, 0.52f, 0f);
+            parkedCol.size = new Vector3(0.44f, 1.04f, 1.38f);
+            ag.bodyCollider = parkedCol;
             agents.Add(ag);
         }
 
@@ -371,6 +376,13 @@ namespace RecifeVR
                 ag.rightArm.localRotation = Quaternion.Euler(-55f, 0f, 0f);
             }
 
+            CapsuleCollider bodyCol = go.AddComponent<CapsuleCollider>();
+            bodyCol.center = new Vector3(0f, 0.90f, 0f);
+            bodyCol.radius = (kind == CitizenKind.Pedestrian) ? 0.35f : 0.44f;
+            bodyCol.height = 1.78f;
+            bodyCol.isTrigger = false;
+            ag.bodyCollider = bodyCol;
+
             agents.Add(ag);
         }
 
@@ -441,6 +453,7 @@ namespace RecifeVR
         {
             ag.isKnockedDown = true;
             ag.knockdownTimer = 5.8f;
+            if (ag.bodyCollider != null) ag.bodyCollider.enabled = false;
 
             Vector3 flatDir = impactVelocity;
             flatDir.y = 0f;
@@ -562,6 +575,7 @@ namespace RecifeVR
             if (ag.knockdownTimer <= 0f)
             {
                 ag.isKnockedDown = false;
+                if (ag.bodyCollider != null) ag.bodyCollider.enabled = true;
                 ag.root.position = new Vector3(ag.bodyWorldPos.x, groundY, ag.bodyWorldPos.z);
 
                 float bodyOffsetY = ag.kind == CitizenKind.Cyclist ? 0.25f : (ag.kind == CitizenKind.ElectricScooter ? 0.16f : 0f);
@@ -681,6 +695,38 @@ namespace RecifeVR
                 }
 
                 Vector3 dir = toTarget / dist;
+
+                // Evita que pedestres/ciclistas atravessem o jogador como fantasmas quando o jogador estiver parado na calçada!
+                var playerCtrl = RecifeVRPlayerController.Instance;
+                if (playerCtrl != null && playerCtrl.isGameActive &&
+                    playerCtrl.currentMode == RecifeVRPlayerController.LocomotionMode.Pedestre_1aPessoa_1_70m &&
+                    Mathf.Abs(playerCtrl.transform.position.y - ag.root.position.y) < 1.8f)
+                {
+                    Vector3 toPlayer = playerCtrl.transform.position - ag.root.position;
+                    toPlayer.y = 0f;
+                    float pDistSq = toPlayer.sqrMagnitude;
+                    float minClearance = (ag.kind == CitizenKind.Pedestrian) ? 0.86f : 1.05f;
+                    if (pDistSq < (minClearance + 0.55f) * (minClearance + 0.55f) && pDistSq > 0.0001f)
+                    {
+                        float pDist = Mathf.Sqrt(pDistSq);
+                        Vector3 pDir = toPlayer / pDist;
+                        if (pDist < minClearance)
+                        {
+                            ag.root.position -= pDir * ((minClearance - pDist) + 0.02f);
+                        }
+                        if (Vector3.Dot(dir, pDir) > 0.25f)
+                        {
+                            if (ag.kind == CitizenKind.Pedestrian && pDist < minClearance + 0.20f)
+                            {
+                                ag.pauseTimer = 0.35f;
+                                continue;
+                            }
+                            Vector3 side = Vector3.Cross(Vector3.up, pDir) * ((i % 2 == 0) ? 1f : -1f);
+                            dir = (dir * 0.35f + side * 0.85f).normalized;
+                        }
+                    }
+                }
+
                 ag.root.position += dir * ag.speed * dt;
                 Quaternion targetRot = Quaternion.LookRotation(dir, Vector3.up);
                 ag.root.rotation = Quaternion.Slerp(ag.root.rotation, targetRot, dt * 5.0f);
@@ -798,6 +844,7 @@ namespace RecifeVR
                 // Derruba/expulsa o dono da bike ou patinete no estilo GTA!
                 Vector3 ejectDir = (-best.root.right + Vector3.up * 0.45f).normalized;
                 best.isKnockedDown = true;
+                if (best.bodyCollider != null) best.bodyCollider.enabled = false;
                 best.knockdownTimer = 3.8f;
                 best.bodyWorldPos = best.root.position + Vector3.up * 0.35f;
                 best.bodyVelocity = ejectDir * 4.5f;

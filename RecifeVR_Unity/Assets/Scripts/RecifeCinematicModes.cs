@@ -31,8 +31,9 @@ namespace RecifeVR
         public float cameraRotationSpeed = 8.0f;
 
         private Camera targetCamera;
-        private Vector3 savedPlayerPos;
-        private Quaternion savedPlayerRot;
+        private Vector3 savedCamLocalPos;
+        private Quaternion savedCamLocalRot;
+        private bool hasSavedCamLocal = false;
         private float savedFov;
         private float cinematicTimer = 0f;
 
@@ -67,9 +68,14 @@ namespace RecifeVR
             if (mode == CinematicCameraMode.Modo_Livre)
             {
                 isCinematicActive = false;
-                if (targetCamera != null && savedFov > 10f)
+                if (targetCamera != null)
                 {
-                    targetCamera.fieldOfView = savedFov;
+                    if (savedFov > 10f) targetCamera.fieldOfView = savedFov;
+                    if (hasSavedCamLocal)
+                    {
+                        targetCamera.transform.localPosition = savedCamLocalPos;
+                        targetCamera.transform.localRotation = savedCamLocalRot;
+                    }
                 }
             }
             else
@@ -77,6 +83,9 @@ namespace RecifeVR
                 if (!isCinematicActive && targetCamera != null)
                 {
                     savedFov = targetCamera.fieldOfView;
+                    savedCamLocalPos = targetCamera.transform.localPosition;
+                    savedCamLocalRot = targetCamera.transform.localRotation;
+                    hasSavedCamLocal = true;
                 }
                 isCinematicActive = true;
                 if (targetCamera != null)
@@ -105,6 +114,17 @@ namespace RecifeVR
         void LateUpdate()
         {
             if (!isCinematicActive || targetCamera == null) return;
+
+#if ENABLE_INPUT_SYSTEM
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && (kb.wKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame ||
+                kb.dKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame ||
+                kb.eKey.wasPressedThisFrame || kb.cKey.wasPressedThisFrame))
+            {
+                SetCinematicMode(CinematicCameraMode.Modo_Livre);
+                return;
+            }
+#endif
 
             cinematicTimer += Time.deltaTime;
             UpdateCinematicCamera(currentMode, cinematicTimer);

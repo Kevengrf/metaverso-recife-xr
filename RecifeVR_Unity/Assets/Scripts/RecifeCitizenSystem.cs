@@ -79,13 +79,25 @@ namespace RecifeVR
             if (criticalDropFlashTimer > 0f) criticalDropFlashTimer = Mathf.Max(0f, criticalDropFlashTimer - dt);
             if (damageFlashTimer > 0f) damageFlashTimer = Mathf.Max(0f, damageFlashTimer - dt);
 
-            // 1. Fome progressiva: sobe de forma suave (~100% em ~12 minutos sem comer, sem matar o jogador em poucos minutos)
-            hunger = Mathf.Clamp(hunger + dt * 0.12f, 0f, 100f);
-            isStarvingDraining = (hunger >= 85f);
+            // 1. Fome progressiva + Avisos Orgânicos (não como missão, e sim aviso natural com instruções de pesca/mangue/urubu!)
+            float prevSatiety = 100f - hunger;
+            hunger = Mathf.Clamp(hunger + dt * 0.20f, 0f, 100f);
+            float curSatiety = 100f - hunger;
+
+            if (prevSatiety > 60f && curSatiety <= 60f && RecifeGtaSaHudAndMenu.Instance != null)
+            {
+                RecifeGtaSaHudAndMenu.Instance.ShowHudToast("FICANDO COM FOME! Va pescar na beira do cais [E/J] ou cacar caranguejo no Mangue!", 5.5f);
+            }
+
+            isStarvingDraining = (hunger >= 82f);
             if (isStarvingDraining)
             {
-                float starveRate = Mathf.Lerp(0.20f, 0.55f, (hunger - 85f) / 15f);
-                DrainHealthContinuous(starveRate * dt, "FOME: Coma caranguejos-uca no mangue ([E])!");
+                float starveRate = Mathf.Lerp(0.18f, 0.48f, (hunger - 82f) / 18f);
+                DrainHealthContinuous(starveRate * dt, "MUITA FOME! Pesque peixe no cais [E/J] ou cace caranguejo + fale com o Urubu no Mangue!");
+            }
+            else if (curSatiety <= 60f && !isCitizenCriticalActive && !isCapybaraPollutionDraining)
+            {
+                lastStatusWarning = "FOME BATENDO: Pesque peixe no cais [E/J] ou va ao Mangue cacar caranguejo e falar com Urubu!";
             }
 
             // 2. Impacto do acúmulo global de lixo na Ilha e Vulnerabilidade da Capivara (0,82m)
@@ -148,7 +160,7 @@ namespace RecifeVR
             else
             {
                 isCitizenCriticalActive = false;
-                if (!isCapybaraPollutionDraining && !isStarvingDraining)
+                if (!isCapybaraPollutionDraining && !isStarvingDraining && (100f - hunger) > 60f)
                     lastStatusWarning = "";
             }
         }
@@ -188,8 +200,16 @@ namespace RecifeVR
         {
             health = Mathf.Clamp(health + healAmount, 0f, MAX_VALUE);
             hunger = Mathf.Clamp(hunger - hungerRelief, 0f, 100f);
+            if ((100f - hunger) > 60f && !isCitizenCriticalActive) lastStatusWarning = "";
             if (RecifeGameModeManager.Instance != null)
                 RecifeGameModeManager.Instance.RegisterCrabEaten();
+        }
+
+        public void HealAndFeedFromFish(float healAmount = 18f, float hungerRelief = 45f)
+        {
+            health = Mathf.Clamp(health + healAmount, 0f, MAX_VALUE);
+            hunger = Mathf.Clamp(hunger - hungerRelief, 0f, 100f);
+            if ((100f - hunger) > 60f && !isCitizenCriticalActive) lastStatusWarning = "";
         }
 
         public void RewardTrashCollected(bool fromMangrove)

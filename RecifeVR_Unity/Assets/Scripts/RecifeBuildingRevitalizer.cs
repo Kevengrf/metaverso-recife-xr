@@ -57,6 +57,7 @@ namespace RecifeVR
             public string originalIptuType;
             public Vector2 centerXZ;
             public Vector3 entranceWorldPos;
+            public Vector2 EntranceXZ => new Vector2(entranceWorldPos.x, entranceWorldPos.z);
             public Vector3 facadeNormal;
             public int paletteIndex;
             public bool isRevitalized;
@@ -65,10 +66,14 @@ namespace RecifeVR
             public GameObject overlayRoot;
             public MeshRenderer facadeOverlayRenderer;
             public MeshRenderer corniceOverlayRenderer;
+            public GameObject ruinsPropsRoot;
+            public GameObject restoredOrnamentsRoot;
             public GameObject nightWindowsRoot;
             public GameObject plaqueRoot;
             public TextMesh plaqueText;
             public TextMesh statusMarkerText;
+            public GameObject beaconRoot;
+            public MeshRenderer beaconRenderer;
         }
 
         // 6 prédios georreferenciados reais em city_database_unity.json nos 4 eixos históricos emblemáticos
@@ -95,6 +100,15 @@ namespace RecifeVR
         private Material[] matRestoredPalettes;
         private Material matNightWindowLit;
         private Material matPlaqueBg;
+        private Material matForSaleRed;
+        private Material matForSaleWhite;
+        private Material matBrokenVoid;
+        private Material matExposedBrick;
+        private Material matOldWoodPlank;
+        private Material matWeedGreen;
+        private Material matBeaconOrange;
+        private Material matBeaconGreen;
+        private Texture2D texRuinedFacade;
         private AudioClip sfxRevitalizeSuccess;
 
         private bool initialized = false;
@@ -122,9 +136,19 @@ namespace RecifeVR
             Shader lit = RecifeShaderHelper.GetLitShader();
             Shader unlit = RecifeShaderHelper.GetUnlitShader();
 
-            // Fachada degradada/ociosa: cinza concreto desbotado e úmido
-            matDegradedGray = MakeInstanced(lit, new Color(0.41f, 0.42f, 0.40f), 0.08f);
-            matDegradedTrim = MakeInstanced(lit, new Color(0.32f, 0.33f, 0.31f), 0.08f);
+            // Fachada destruída/abandonada com textura procedural de reboco descascado, tijolos aparentes, mofo e rachaduras!
+            texRuinedFacade = CreateProceduralRuinedFacadeTexture();
+            matDegradedGray = new Material(lit);
+            RecifeShaderHelper.ApplyPbrProperties(matDegradedGray, new Color(0.55f, 0.54f, 0.50f), texRuinedFacade, 0.05f, 0f);
+            matDegradedGray.enableInstancing = true;
+            matDegradedTrim = MakeInstanced(lit, new Color(0.26f, 0.25f, 0.23f), 0.05f);
+
+            matBrokenVoid = MakeInstanced(lit, new Color(0.05f, 0.05f, 0.06f), 0.02f);
+            matExposedBrick = MakeInstanced(lit, new Color(0.46f, 0.20f, 0.14f), 0.06f);
+            matOldWoodPlank = MakeInstanced(lit, new Color(0.36f, 0.24f, 0.14f), 0.08f);
+            matWeedGreen = MakeInstanced(lit, new Color(0.20f, 0.38f, 0.16f), 0.10f);
+            matForSaleRed = MakeInstanced(lit, new Color(0.84f, 0.12f, 0.12f), 0.35f);
+            matForSaleWhite = MakeInstanced(lit, new Color(0.97f, 0.97f, 0.95f), 0.32f);
 
             // Paletas restauradas vivas inspiradas nos casarões históricos coloridos do Recife Antigo (imagens de referência)
             matRestoredTrimWhite = MakeInstanced(lit, new Color(0.96f, 0.95f, 0.91f), 0.28f);
@@ -143,6 +167,8 @@ namespace RecifeVR
             };
 
             matPlaqueBg = MakeInstanced(lit, new Color(0.08f, 0.22f, 0.42f), 0.45f);
+            matBeaconOrange = new Material(unlit) { color = new Color(1.0f, 0.56f, 0.12f, 1f), enableInstancing = true };
+            matBeaconGreen = new Material(unlit) { color = new Color(0.24f, 0.96f, 0.50f, 1f), enableInstancing = true };
 
             // Acorde curto ascendente de conquista urbana
             int sr = 22050;
@@ -157,6 +183,47 @@ namespace RecifeVR
             }
             sfxRevitalizeSuccess = AudioClip.Create("SFX_BuildingRevitalized", n, 1, sr, false);
             sfxRevitalizeSuccess.SetData(samples, 0);
+        }
+
+        private Texture2D CreateProceduralRuinedFacadeTexture()
+        {
+            const int W = 128, H = 128;
+            Texture2D tex = new Texture2D(W, H, TextureFormat.RGBA32, true);
+            Color32[] px = new Color32[W * H];
+            for (int y = 0; y < H; y++)
+            {
+                for (int x = 0; x < W; x++)
+                {
+                    float nx = x / (float)W;
+                    float ny = y / (float)H;
+                    // Ruído determinístico p/ manchas de reboco podre, tijolo exposto e rachaduras
+                    float n1 = Mathf.Sin(nx * 19f + Mathf.Cos(ny * 23f) * 2.2f) * 0.5f + 0.5f;
+                    float n2 = Mathf.Cos(nx * 43f - ny * 37f) * 0.5f + 0.5f;
+                    float dampBottom = Mathf.Clamp01(1f - ny * 2.8f); // Umidade/limo escuro na base
+
+                    Color c = new Color(0.42f - n1 * 0.12f, 0.41f - n1 * 0.11f, 0.38f - n1 * 0.10f, 1f);
+
+                    // Buracos de reboco caído mostrando tijolo colonial vermelho-escuro
+                    if (n1 > 0.72f && n2 > 0.42f)
+                    {
+                        bool mortar = (y % 6 == 0) || (((x + (y / 6) * 7) % 14) == 0);
+                        c = mortar ? new Color(0.28f, 0.26f, 0.24f) : new Color(0.50f, 0.22f, 0.15f);
+                    }
+
+                    // Rachaduras diagonais profundas
+                    float crack = Mathf.Abs(Mathf.Sin((nx * 3.4f + ny * 2.1f + Mathf.Sin(ny * 17f) * 0.06f) * Mathf.PI));
+                    if (crack < 0.035f)
+                        c = new Color(0.08f, 0.08f, 0.09f);
+
+                    // Limo esverdeado/escuro na base úmida
+                    c = Color.Lerp(c, new Color(0.16f, 0.22f, 0.14f), dampBottom * 0.55f);
+                    px[y * W + x] = c;
+                }
+            }
+            tex.SetPixels32(px);
+            tex.wrapMode = TextureWrapMode.Repeat;
+            tex.Apply();
+            return tex;
         }
 
         private Material MakeInstanced(Shader s, Color c, float smoothness)
@@ -245,16 +312,149 @@ namespace RecifeVR
             entry.entranceWorldPos = edgeMid + outNormal * 1.85f;
             entry.entranceWorldPos.y = 0.16f;
 
-            // Janelas iluminadas noturnas (ativas apenas quando o prédio é revitalizado + horário noturno 17h40–03h00)
+            // 1. RUÍNAS VISUAIS (Pedaços faltando no topo/quina, buracos escuros, tábuas pregadas, escombros e mato — somem ao revitalizar!)
+            GameObject ruinsRoot = new GameObject("Ruinas_Abandono_Pedacos_Faltando");
+            ruinsRoot.transform.SetParent(root.transform, false);
+            int cols = Mathf.Clamp(Mathf.FloorToInt(edgeLen / 3.2f), 2, 5);
+            int floors = Mathf.Clamp(Mathf.RoundToInt(height / 3.6f), 2, 5);
+            Vector3 rightDir = Vector3.Cross(Vector3.up, outNormal).normalized;
+
+            // Pedaços quebrados/faltando na platibanda e quinas superiores (cavidades escuras + tijolos quebrados)
+            int missingChunks = Mathf.Clamp(cols + 1, 3, 6);
+            for (int mc = 0; mc < missingChunks; mc++)
+            {
+                float frac = (missingChunks == 1) ? 0f : Mathf.Lerp(-0.44f, 0.44f, mc / (float)(missingChunks - 1));
+                float chunkW = Mathf.Clamp(edgeLen * 0.16f, 1.3f, 2.6f) * (0.8f + (mc % 2) * 0.35f);
+                float chunkH = 1.15f + (mc % 3) * 0.65f;
+                Vector3 cPos = new Vector3(edgeMid.x, height - chunkH * 0.42f, edgeMid.z) + rightDir * (edgeLen * frac) + outNormal * 0.16f;
+
+                GameObject voidBox = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                voidBox.name = $"Pedaco_Faltando_Topo_{mc}";
+                voidBox.transform.SetParent(ruinsRoot.transform, false);
+                Destroy(voidBox.GetComponent<Collider>());
+                voidBox.transform.position = cPos;
+                voidBox.transform.rotation = Quaternion.LookRotation(-outNormal, Vector3.up) * Quaternion.Euler(0f, 0f, (mc % 2 == 0 ? 11f : -14f));
+                voidBox.transform.localScale = new Vector3(chunkW, chunkH, 0.42f);
+                voidBox.GetComponent<Renderer>().sharedMaterial = matBrokenVoid;
+
+                // Borda irregular de tijolo quebrado ao redor do buraco
+                GameObject jagBrick = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                jagBrick.name = $"Tijolo_Quebrado_{mc}";
+                jagBrick.transform.SetParent(ruinsRoot.transform, false);
+                Destroy(jagBrick.GetComponent<Collider>());
+                jagBrick.transform.position = cPos - Vector3.up * (chunkH * 0.48f) + outNormal * 0.04f;
+                jagBrick.transform.rotation = Quaternion.LookRotation(-outNormal, Vector3.up) * Quaternion.Euler(0f, 0f, (mc % 2 == 0 ? -8f : 12f));
+                jagBrick.transform.localScale = new Vector3(chunkW * 0.85f, 0.34f, 0.36f);
+                jagBrick.GetComponent<Renderer>().sharedMaterial = matExposedBrick;
+            }
+
+            // Janelas escuras quebradas + tábuas de madeira pregadas tortas (tapumes de abandono)
+            for (int f = 0; f < floors; f++)
+            {
+                float wy = (f == 0) ? 1.55f : (1.5f + f * 3.25f);
+                if (wy > height - 1.3f) break;
+                for (int c = 0; c < cols; c++)
+                {
+                    float offsetAlong = (cols == 1) ? 0f : Mathf.Lerp(-edgeLen * 0.34f, edgeLen * 0.34f, c / (float)(cols - 1));
+                    Vector3 wBase = new Vector3(edgeMid.x, wy, edgeMid.z) + rightDir * offsetAlong;
+
+                    // Vão escuro quebrado
+                    GameObject darkHole = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    darkHole.name = $"Vao_Quebrado_{f}_{c}";
+                    darkHole.transform.SetParent(ruinsRoot.transform, false);
+                    Destroy(darkHole.GetComponent<Collider>());
+                    darkHole.transform.position = wBase + outNormal * 0.14f;
+                    darkHole.transform.rotation = Quaternion.LookRotation(-outNormal, Vector3.up);
+                    darkHole.transform.localScale = new Vector3(1.22f, f == 0 ? 2.35f : 1.85f, 0.14f);
+                    darkHole.GetComponent<Renderer>().sharedMaterial = matBrokenVoid;
+
+                    // Tábuas diagonais pregadas nas portas/janelas
+                    for (int p = 0; p < 2; p++)
+                    {
+                        GameObject plank = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                        plank.name = $"Tabua_Tapume_{f}_{c}_{p}";
+                        plank.transform.SetParent(ruinsRoot.transform, false);
+                        Destroy(plank.GetComponent<Collider>());
+                        plank.transform.position = wBase + Vector3.up * ((p == 0 ? -0.32f : 0.34f)) + outNormal * 0.24f;
+                        float tilt = (p == 0 ? 16f : -14f) * ((c + f) % 2 == 0 ? 1f : -1f);
+                        plank.transform.rotation = Quaternion.LookRotation(-outNormal, Vector3.up) * Quaternion.Euler(0f, 0f, tilt);
+                        plank.transform.localScale = new Vector3(1.48f, 0.19f, 0.06f);
+                        plank.GetComponent<Renderer>().sharedMaterial = matOldWoodPlank;
+                    }
+                }
+            }
+
+            // Mato crescendo no rodapé rachado + blocos de reboco caídos junto à parede
+            for (int w = 0; w < 5; w++)
+            {
+                float off = Mathf.Lerp(-edgeLen * 0.38f, edgeLen * 0.38f, w / 4f);
+                GameObject weed = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                weed.name = $"Mato_Abandono_{w}";
+                weed.transform.SetParent(ruinsRoot.transform, false);
+                Destroy(weed.GetComponent<Collider>());
+                weed.transform.position = new Vector3(edgeMid.x, 0.24f, edgeMid.z) + rightDir * off + outNormal * 0.32f;
+                weed.transform.localScale = new Vector3(0.75f, 0.42f, 0.52f);
+                weed.GetComponent<Renderer>().sharedMaterial = matWeedGreen;
+            }
+            entry.ruinsPropsRoot = ruinsRoot;
+
+            // 2. ORNAMENTOS HISTÓRICOS RESTAURADOS (molduras brancas coloniais, frisos e esquadrias — ativos após revitalizar!)
+            GameObject ornRoot = new GameObject("Ornamentos_Restaurados_Coloniais");
+            ornRoot.transform.SetParent(root.transform, false);
+            for (int f = 0; f < floors; f++)
+            {
+                float wy = (f == 0) ? 1.60f : (1.5f + f * 3.25f);
+                if (wy > height - 1.2f) break;
+
+                // Friso branco clássico entre andares
+                if (f > 0)
+                {
+                    GameObject frieze = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    frieze.name = $"Friso_Andar_{f}";
+                    frieze.transform.SetParent(ornRoot.transform, false);
+                    Destroy(frieze.GetComponent<Collider>());
+                    frieze.transform.position = new Vector3(edgeMid.x, wy - 1.35f, edgeMid.z) + outNormal * 0.13f;
+                    frieze.transform.rotation = Quaternion.LookRotation(-outNormal, Vector3.up);
+                    frieze.transform.localScale = new Vector3(Mathf.Max(3f, edgeLen * 0.92f), 0.22f, 0.14f);
+                    frieze.GetComponent<Renderer>().sharedMaterial = matRestoredTrimWhite;
+                }
+
+                for (int c = 0; c < cols; c++)
+                {
+                    float offsetAlong = (cols == 1) ? 0f : Mathf.Lerp(-edgeLen * 0.34f, edgeLen * 0.34f, c / (float)(cols - 1));
+                    Vector3 wPos = new Vector3(edgeMid.x, wy, edgeMid.z) + rightDir * offsetAlong;
+
+                    // Moldura colonial branca
+                    GameObject frame = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    frame.name = $"Moldura_Colonial_{f}_{c}";
+                    frame.transform.SetParent(ornRoot.transform, false);
+                    Destroy(frame.GetComponent<Collider>());
+                    frame.transform.position = wPos + outNormal * 0.13f;
+                    frame.transform.rotation = Quaternion.LookRotation(-outNormal, Vector3.up);
+                    frame.transform.localScale = new Vector3(1.38f, f == 0 ? 2.55f : 2.05f, 0.12f);
+                    frame.GetComponent<Renderer>().sharedMaterial = matRestoredTrimWhite;
+
+                    // Vidro/porta escura polida dentro da moldura
+                    GameObject pane = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    pane.name = $"Esquadria_Nova_{f}_{c}";
+                    pane.transform.SetParent(ornRoot.transform, false);
+                    Destroy(pane.GetComponent<Collider>());
+                    pane.transform.position = wPos + outNormal * 0.16f;
+                    pane.transform.rotation = Quaternion.LookRotation(-outNormal, Vector3.up);
+                    pane.transform.localScale = new Vector3(1.06f, f == 0 ? 2.25f : 1.72f, 0.12f);
+                    pane.GetComponent<Renderer>().sharedMaterial = matPlaqueBg;
+                }
+            }
+            ornRoot.SetActive(false);
+            entry.restoredOrnamentsRoot = ornRoot;
+
+            // Janelas iluminadas noturnas (ativas quando o prédio é revitalizado + horário noturno)
             GameObject winRoot = new GameObject("Janelas_Noturnas_Restauradas");
             winRoot.transform.SetParent(root.transform, false);
-            int floors = Mathf.Clamp(Mathf.RoundToInt(height / 3.6f), 2, 5);
-            int cols = Mathf.Clamp(Mathf.FloorToInt(edgeLen / 3.2f), 2, 5);
-            Vector3 rightDir = Vector3.Cross(Vector3.up, outNormal).normalized;
 
             for (int f = 1; f < floors; f++)
             {
-                float wy = 1.6f + f * 3.3f;
+                float wy = 1.5f + f * 3.25f;
                 if (wy > height - 1.2f) break;
                 for (int c = 0; c < cols; c++)
                 {
@@ -263,55 +463,98 @@ namespace RecifeVR
                     wQuad.name = $"Janela_Luz_{f}_{c}";
                     wQuad.transform.SetParent(winRoot.transform, false);
                     Destroy(wQuad.GetComponent<Collider>());
-                    wQuad.transform.position = new Vector3(edgeMid.x, wy, edgeMid.z) + rightDir * offsetAlong + outNormal * 0.11f;
+                    wQuad.transform.position = new Vector3(edgeMid.x, wy, edgeMid.z) + rightDir * offsetAlong + outNormal * 0.24f;
                     wQuad.transform.rotation = Quaternion.LookRotation(-outNormal, Vector3.up);
-                    wQuad.transform.localScale = new Vector3(1.15f, 1.85f, 1f);
+                    wQuad.transform.localScale = new Vector3(1.02f, 1.68f, 1f);
                     wQuad.GetComponent<Renderer>().sharedMaterial = matNightWindowLit;
                 }
             }
             winRoot.SetActive(false);
             entry.nightWindowsRoot = winRoot;
 
-            // Placa discreta de identificação do novo uso na fachada térrea
-            GameObject plaqueGo = new GameObject("Placa_Novo_Uso");
+            // 3. PLACA DE "VENDE-SE" PÓS-REVITALIZAÇÃO (afastada da moldura para nunca cortar + cavalete na calçada!)
+            GameObject plaqueGo = new GameObject("Placa_VendeSe_Futuro_Recife");
             plaqueGo.transform.SetParent(root.transform, false);
-            plaqueGo.transform.position = new Vector3(edgeMid.x, 2.55f, edgeMid.z) + outNormal * 0.14f;
+            plaqueGo.transform.position = new Vector3(edgeMid.x, 3.15f, edgeMid.z) + outNormal * 0.38f;
             plaqueGo.transform.rotation = Quaternion.LookRotation(-outNormal, Vector3.up);
 
+            // Placa branca principal com faixa vermelha clássica de "VENDE-SE"
             GameObject pBoard = GameObject.CreatePrimitive(PrimitiveType.Cube);
             pBoard.transform.SetParent(plaqueGo.transform, false);
-            pBoard.transform.localScale = new Vector3(3.4f, 0.78f, 0.06f);
+            pBoard.transform.localScale = new Vector3(3.60f, 1.15f, 0.08f);
             Destroy(pBoard.GetComponent<Collider>());
-            pBoard.GetComponent<Renderer>().sharedMaterial = matPlaqueBg;
+            pBoard.GetComponent<Renderer>().sharedMaterial = matForSaleWhite;
 
-            GameObject pTxtGo = new GameObject("Texto_Placa");
+            GameObject pHeader = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            pHeader.transform.SetParent(plaqueGo.transform, false);
+            pHeader.transform.localPosition = new Vector3(0f, 0.34f, -0.015f);
+            pHeader.transform.localScale = new Vector3(3.62f, 0.46f, 0.08f);
+            Destroy(pHeader.GetComponent<Collider>());
+            pHeader.GetComponent<Renderer>().sharedMaterial = matForSaleRed;
+
+            GameObject pHeadTxtGo = new GameObject("Titulo_VendeSe");
+            pHeadTxtGo.transform.SetParent(plaqueGo.transform, false);
+            pHeadTxtGo.transform.localPosition = new Vector3(0f, 0.34f, -0.065f);
+            pHeadTxtGo.transform.localScale = Vector3.one * 0.042f;
+            TextMesh tmHead = pHeadTxtGo.AddComponent<TextMesh>();
+            tmHead.fontSize = 44;
+            tmHead.fontStyle = FontStyle.Bold;
+            tmHead.anchor = TextAnchor.MiddleCenter;
+            tmHead.alignment = TextAlignment.Center;
+            tmHead.color = Color.white;
+            tmHead.text = "VENDE-SE";
+
+            GameObject pTxtGo = new GameObject("Subtitulo_VendeSe");
             pTxtGo.transform.SetParent(plaqueGo.transform, false);
-            pTxtGo.transform.localPosition = new Vector3(0f, 0f, -0.045f);
-            pTxtGo.transform.localScale = Vector3.one * 0.032f;
+            pTxtGo.transform.localPosition = new Vector3(0f, -0.18f, -0.065f);
+            pTxtGo.transform.localScale = Vector3.one * 0.026f;
             TextMesh tm = pTxtGo.AddComponent<TextMesh>();
-            tm.fontSize = 36;
+            tm.fontSize = 34;
             tm.fontStyle = FontStyle.Bold;
             tm.anchor = TextAnchor.MiddleCenter;
             tm.alignment = TextAlignment.Center;
-            tm.color = new Color(0.98f, 0.92f, 0.65f);
+            tm.color = new Color(0.08f, 0.16f, 0.30f);
+            tm.text = "IMOVEL HISTORICO RESTAURADO\nPRONTO PARA UM NOVO FUTURO NO RECIFE";
             entry.plaqueText = tm;
             plaqueGo.SetActive(false);
             entry.plaqueRoot = plaqueGo;
 
-            // Letreiro flutuante discreto quando o imóvel está ocioso para orientar o jogador na rua
+            // Letreiro flutuante bem legível e marcador luminoso na calçada para orientar o jogador exatamente na porta certa!
             GameObject markerGo = new GameObject("Aviso_Imovel_Ocioso");
             markerGo.transform.SetParent(root.transform, false);
-            markerGo.transform.position = new Vector3(edgeMid.x, 3.35f, edgeMid.z) + outNormal * 0.30f;
+            markerGo.transform.position = new Vector3(edgeMid.x, 3.55f, edgeMid.z) + outNormal * 0.85f;
             markerGo.transform.rotation = Quaternion.LookRotation(-outNormal, Vector3.up);
-            markerGo.transform.localScale = Vector3.one * 0.036f;
+            markerGo.transform.localScale = Vector3.one * 0.045f;
             TextMesh mtm = markerGo.AddComponent<TextMesh>();
-            mtm.fontSize = 32;
+            mtm.fontSize = 36;
             mtm.fontStyle = FontStyle.Bold;
             mtm.anchor = TextAnchor.MiddleCenter;
             mtm.alignment = TextAlignment.Center;
-            mtm.color = new Color(1.0f, 0.66f, 0.20f);
-            mtm.text = "[IMOVEL SEM USO]\nLIMPE A FRENTE PARA REVITALIZAR";
+            mtm.color = new Color(1.0f, 0.68f, 0.20f);
+            mtm.text = $"★ {entry.displayLabel} ★\nPASSO 1: APERTE [E], [C] OU CLIQUE P/ LIMPAR O LIXO";
             entry.statusMarkerText = mtm;
+
+            // Totem/aro luminoso no ponto exato da calçada frontal (estilo marcador de missão GTA)
+            GameObject beaconGo = new GameObject("Marcador_Missao_Calcada");
+            beaconGo.transform.SetParent(root.transform, false);
+            beaconGo.transform.position = entry.entranceWorldPos;
+            GameObject ringCyl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            ringCyl.name = "Disco_Alvo_Calcada";
+            ringCyl.transform.SetParent(beaconGo.transform, false);
+            ringCyl.transform.localPosition = new Vector3(0f, 0.03f, 0f);
+            ringCyl.transform.localScale = new Vector3(2.4f, 0.03f, 2.4f);
+            Destroy(ringCyl.GetComponent<Collider>());
+            entry.beaconRenderer = ringCyl.GetComponent<MeshRenderer>();
+            entry.beaconRenderer.sharedMaterial = matBeaconOrange;
+
+            GameObject pillarCyl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            pillarCyl.name = "Coluna_Sinalizadora";
+            pillarCyl.transform.SetParent(beaconGo.transform, false);
+            pillarCyl.transform.localPosition = new Vector3(0f, 1.35f, 0f);
+            pillarCyl.transform.localScale = new Vector3(0.14f, 1.35f, 0.14f);
+            Destroy(pillarCyl.GetComponent<Collider>());
+            pillarCyl.GetComponent<MeshRenderer>().sharedMaterial = matBeaconOrange;
+            entry.beaconRoot = beaconGo;
         }
 
         private Vector2[] CreateFallbackRectPoly(Vector2 c, float w, float d)
@@ -371,18 +614,19 @@ namespace RecifeVR
                 uvs.Add(new Vector2(len * 0.25f, h * 0.25f));
                 uvs.Add(new Vector2(0f, h * 0.25f));
 
-                // Verifica winding em relação à normal externa
-                Vector3 triN = Vector3.Cross(p1 - p0, p2 - p0);
-                if (Vector3.Dot(triN, nrm) >= 0f)
-                {
-                    tris.Add(baseIdx + 0); tris.Add(baseIdx + 1); tris.Add(baseIdx + 2);
-                    tris.Add(baseIdx + 0); tris.Add(baseIdx + 2); tris.Add(baseIdx + 3);
-                }
-                else
-                {
-                    tris.Add(baseIdx + 0); tris.Add(baseIdx + 2); tris.Add(baseIdx + 1);
-                    tris.Add(baseIdx + 0); tris.Add(baseIdx + 3); tris.Add(baseIdx + 2);
-                }
+                // Garante dupla face real (front + back) para nunca sumir parede em lotes côncavos ou de qualquer ângulo
+                tris.Add(baseIdx + 0); tris.Add(baseIdx + 1); tris.Add(baseIdx + 2);
+                tris.Add(baseIdx + 0); tris.Add(baseIdx + 2); tris.Add(baseIdx + 3);
+
+                int backIdx = verts.Count;
+                verts.Add(p0); verts.Add(p1); verts.Add(p2); verts.Add(p3);
+                norms.Add(-nrm); norms.Add(-nrm); norms.Add(-nrm); norms.Add(-nrm);
+                uvs.Add(new Vector2(0f, 0f));
+                uvs.Add(new Vector2(len * 0.25f, 0f));
+                uvs.Add(new Vector2(len * 0.25f, h * 0.25f));
+                uvs.Add(new Vector2(0f, h * 0.25f));
+                tris.Add(backIdx + 0); tris.Add(backIdx + 2); tris.Add(backIdx + 1);
+                tris.Add(backIdx + 0); tris.Add(backIdx + 3); tris.Add(backIdx + 2);
             }
 
             Mesh m = new Mesh { name = meshName };
@@ -414,7 +658,10 @@ namespace RecifeVR
                 if (Vector2.Dot(n2, mid - center) < 0f) n2 = -n2;
 
                 float align = Vector2.Dot(n2, dirHint);
-                float score = align * 2.0f + Mathf.Min(len, 22f) * 0.04f;
+                if (align < 0.25f) continue; // Ignora paredes laterais ou dos fundos!
+                float frontProj = Vector2.Dot(mid - center, dirHint);
+                // Prioriza a parede mais externa voltada exatamente para a rua correta (ex: Rua do Bom Jesus e nunca o fundo do lote!)
+                float score = align * 3.0f + frontProj * 0.35f + Mathf.Min(len, 18f) * 0.04f;
                 if (score > bestScore)
                 {
                     bestScore = score;
@@ -436,14 +683,20 @@ namespace RecifeVR
                 e.isRevitalized = false;
 
                 if (e.facadeOverlayRenderer != null) e.facadeOverlayRenderer.sharedMaterial = matDegradedGray;
-                if (e.corniceOverlayRenderer != null) e.corniceOverlayRenderer.sharedMaterial = matDegradedTrim;
+                if (e.corniceOverlayRenderer != null)
+                {
+                    e.corniceOverlayRenderer.sharedMaterial = matDegradedTrim;
+                    e.corniceOverlayRenderer.gameObject.SetActive(false); // Cornija quebrada/ausente enquanto abandonado!
+                }
+                if (e.ruinsPropsRoot != null) e.ruinsPropsRoot.SetActive(true);
+                if (e.restoredOrnamentsRoot != null) e.restoredOrnamentsRoot.SetActive(false);
                 if (e.nightWindowsRoot != null) e.nightWindowsRoot.SetActive(false);
                 if (e.plaqueRoot != null) e.plaqueRoot.SetActive(false);
 
                 if (e.metadata != null)
                 {
-                    e.metadata.buildingName = $"[IMOVEL SEM USO — PRECISA DE REVITALIZACAO] {e.displayLabel}";
-                    e.metadata.iptuBuildingType = "IMOVEL OCIOSO / DEGRADADO";
+                    e.metadata.buildingName = $"[RUINA ABANDONADA] {e.displayLabel}";
+                    e.metadata.iptuBuildingType = "IMOVEL DESTRUIDO / ABANDONADO";
                 }
 
                 // Gera pilha inicial de 7 itens de lixo na calçada em frente ao prédio
@@ -516,42 +769,70 @@ namespace RecifeVR
             if (e.isRevitalized)
             {
                 e.statusMarkerText.gameObject.SetActive(false);
+                if (e.beaconRoot != null) e.beaconRoot.SetActive(false);
                 return;
             }
             e.statusMarkerText.gameObject.SetActive(true);
+            bool lockedByMystery = RecifeMysteryInvestigation.Instance != null &&
+                                   !RecifeMysteryInvestigation.Instance.IsBuildingUnlockedForRestoration(e.osmId);
+            if (lockedByMystery)
+            {
+                if (e.beaconRoot != null) e.beaconRoot.SetActive(false);
+                e.statusMarkerText.text = $"[IMOVEL EM RUINAS — ESCRITURA DESAPARECIDA]\nInvestigue a pista do Modo Misterio para liberar a reforma!";
+                e.statusMarkerText.color = new Color(0.82f, 0.56f, 1.0f);
+                return;
+            }
+
+            if (e.beaconRoot != null) e.beaconRoot.SetActive(true);
             int rem = GetRemainingFrontLitter(e);
+            if (e.beaconRenderer != null)
+                e.beaconRenderer.sharedMaterial = (rem > 0) ? matBeaconOrange : matBeaconGreen;
             e.statusMarkerText.text = (rem > 0)
-                ? $"[IMOVEL SEM USO — PRECISA DE REVITALIZACAO]\nLimpe o lixo da calcada ({rem} restantes)"
-                : "[FRENTE LIMPA — PRONTO PARA REFORMA]\nAperte [E / X] para escolher o Novo Uso!";
+                ? $"★ RUINA ABANDONADA: {e.displayLabel} ★\nPASSO 1/2: APERTE [E], [C] OU CLIQUE P/ RETIRAR ESCOMBROS ({rem} restantes)"
+                : $"★ {e.displayLabel} — ESCOMBROS LIMPOS! ★\nPASSO 2/2: APERTE [E], [C] OU CLIQUE P/ RESTAURAR E COLOCAR PLACA VENDE-SE!";
             e.statusMarkerText.color = (rem > 0)
-                ? new Color(1.0f, 0.62f, 0.20f)
-                : new Color(0.32f, 0.96f, 0.52f);
+                ? new Color(1.0f, 0.68f, 0.20f)
+                : new Color(0.32f, 0.98f, 0.54f);
         }
 
         public string GetNearbyRevitalizePrompt(Vector3 playerPos)
         {
-            IdleBuildingEntry e = FindNearestIdleBuilding(playerPos, 11.5f);
+            IdleBuildingEntry e = FindNearestIdleBuilding(playerPos, 15.0f);
             if (e == null) return null;
+            if (RecifeMysteryInvestigation.Instance != null &&
+                !RecifeMysteryInvestigation.Instance.IsBuildingUnlockedForRestoration(e.osmId))
+            {
+                return "ESCRITURA PERDIDA: Siga a pista do Dossie (ou pergunte ao Urubu no Mangue) para destravar esta ruina!";
+            }
             int rem = GetRemainingFrontLitter(e);
             if (rem > 0)
-                return $"Limpe {rem} lixos na calcada com [E / X] p/ reformar";
-            return $"[E / X] Revitalizar {e.displayLabel}";
+                return $"PASSO 1/2 NA RUINA: Aperte [E], [C] ou CLIQUE para limpar os escombros (faltam {rem})";
+            return $"PASSO 2/2 — CALCADA LIMPA! Aperte [E], [C] ou CLIQUE para RESTAURAR O PREDIO (PLACA VENDE-SE)!";
         }
 
         public bool TryStartRevitalizationInteraction(Vector3 playerPos)
         {
-            IdleBuildingEntry e = FindNearestIdleBuilding(playerPos, 11.5f);
+            IdleBuildingEntry e = FindNearestIdleBuilding(playerPos, 15.0f);
             if (e == null) return false;
+
+            if (RecifeMysteryInvestigation.Instance != null &&
+                !RecifeMysteryInvestigation.Instance.IsBuildingUnlockedForRestoration(e.osmId))
+            {
+                if (RecifeGtaSaHudAndMenu.Instance != null)
+                    RecifeGtaSaHudAndMenu.Instance.ShowHudToast("Encontre primeiro a Escritura Perdida seguindo a pista do Modo Misterio!");
+                return true;
+            }
 
             int rem = GetRemainingFrontLitter(e);
             if (rem > 0)
             {
                 if (RecifeGtaSaHudAndMenu.Instance != null)
-                    RecifeGtaSaHudAndMenu.Instance.ShowHudToast($"Ainda ha {rem} lixos na frente deste imovel! Limpe antes de reformar.");
+                    RecifeGtaSaHudAndMenu.Instance.ShowHudToast($"Ainda ha {rem} escombros/lixos na frente! Limpe com [E] ou Clique antes de restaurar.");
                 return true;
             }
 
-            OpenUseChoiceForBuilding(e);
+            // Restaura diretamente em prédio histórico colorido com placa de VENDE-SE (sem menu de nomes!)
+            CompleteDirectRestorationWithForSaleSign(e);
             return true;
         }
 
@@ -563,65 +844,77 @@ namespace RecifeVR
             IdleBuildingEntry best = FindNearestIdleBuilding(cameraWorldPos, 185f);
             if (best == null) return false;
 
+            if (RecifeMysteryInvestigation.Instance != null &&
+                !RecifeMysteryInvestigation.Instance.IsBuildingUnlockedForRestoration(best.osmId))
+            {
+                return false;
+            }
+
             if (GetRemainingFrontLitter(best) == 0)
             {
-                OpenUseChoiceForBuilding(best);
+                CompleteDirectRestorationWithForSaleSign(best);
                 return true;
             }
 
             if (RecifeGtaSaHudAndMenu.Instance != null)
             {
-                RecifeGtaSaHudAndMenu.Instance.SetGpsTarget(best.centerXZ, $"[OCIOSO] {best.displayLabel}");
-                RecifeGtaSaHudAndMenu.Instance.ShowHudToast($"CTTU localizou {best.displayLabel} no GPS! Limpe a frente para reformar.");
+                RecifeGtaSaHudAndMenu.Instance.SetGpsTarget(best.EntranceXZ, $"[RUINA] {best.displayLabel}");
+                RecifeGtaSaHudAndMenu.Instance.ShowHudToast($"CTTU localizou a ruina {best.displayLabel} no GPS! Limpe os escombros para restaurar.");
             }
             return true;
         }
 
         private void OpenUseChoiceForBuilding(IdleBuildingEntry entry)
         {
-            PendingChoiceBuilding = entry;
-            if (RecifeGtaSaHudAndMenu.Instance != null)
-                RecifeGtaSaHudAndMenu.Instance.OpenRevitalizeChoiceMenu();
+            CompleteDirectRestorationWithForSaleSign(entry);
         }
 
-        public static string GetUseTypeTitle(RevitalizedUseType use) => use switch
-        {
-            RevitalizedUseType.CentroCultural => "CENTRO CULTURAL",
-            RevitalizedUseType.HubCriativo => "HUB CRIATIVO (PORTO DIGITAL)",
-            RevitalizedUseType.CafeGaleria => "CAFE & GALERIA DE ARTE",
-            _ => "MORADIA ESTUDANTIL"
-        };
+        public static string GetUseTypeTitle(RevitalizedUseType use) => "VENDE-SE (IMOVEL RESTAURADO)";
 
         public void ConfirmRevitalizationChoice(RevitalizedUseType chosenUse)
         {
-            if (PendingChoiceBuilding == null || PendingChoiceBuilding.isRevitalized)
-                return;
+            if (PendingChoiceBuilding != null && !PendingChoiceBuilding.isRevitalized)
+            {
+                var target = PendingChoiceBuilding;
+                PendingChoiceBuilding = null;
+                CompleteDirectRestorationWithForSaleSign(target);
+            }
+        }
 
-            var e = PendingChoiceBuilding;
+        public void CompleteDirectRestorationWithForSaleSign(IdleBuildingEntry e)
+        {
+            if (e == null || e.isRevitalized) return;
             PendingChoiceBuilding = null;
             e.isRevitalized = true;
-            e.chosenUse = chosenUse;
+
+            // Remove todas as ruínas, buracos, tábuas e mato, e revela a fachada colorida restaurada + cornijas brancas!
+            if (e.ruinsPropsRoot != null) e.ruinsPropsRoot.SetActive(false);
+            if (e.restoredOrnamentsRoot != null) e.restoredOrnamentsRoot.SetActive(true);
 
             Material restoredMat = matRestoredPalettes[e.paletteIndex % matRestoredPalettes.Length];
             if (e.facadeOverlayRenderer != null) e.facadeOverlayRenderer.sharedMaterial = restoredMat;
-            if (e.corniceOverlayRenderer != null) e.corniceOverlayRenderer.sharedMaterial = matRestoredTrimWhite;
+            if (e.corniceOverlayRenderer != null)
+            {
+                e.corniceOverlayRenderer.gameObject.SetActive(true);
+                e.corniceOverlayRenderer.sharedMaterial = matRestoredTrimWhite;
+            }
 
             bool nightNow = RecifeNightLightingController.Instance != null &&
                             RecifeNightLightingController.Instance.ComputeNightFactor() > 0.45f;
             if (e.nightWindowsRoot != null) e.nightWindowsRoot.SetActive(nightNow);
 
-            string useTitle = GetUseTypeTitle(chosenUse);
-            if (e.plaqueRoot != null && e.plaqueText != null)
+            if (e.plaqueRoot != null)
             {
-                e.plaqueText.text = $"★ {useTitle} ★\nPATRIMONIO REVITALIZADO";
+                if (e.plaqueText != null)
+                    e.plaqueText.text = "IMOVEL HISTORICO RESTAURADO\nPRONTO PARA UM NOVO FUTURO NO RECIFE";
                 e.plaqueRoot.SetActive(true);
             }
             UpdateIdleMarkerLabel(e);
 
             if (e.metadata != null)
             {
-                e.metadata.buildingName = $"{useTitle} — {e.displayLabel} [REVITALIZADO]";
-                e.metadata.iptuBuildingType = useTitle;
+                e.metadata.buildingName = $"[VENDE-SE • RESTAURADO] {e.displayLabel}";
+                e.metadata.iptuBuildingType = "VENDE-SE — PATRIMONIO RESTAURADO P/ NOVO USO";
             }
 
             if (sfxRevitalizeSuccess != null)
@@ -633,16 +926,27 @@ namespace RecifeVR
             if (RecifeGameModeManager.Instance != null)
                 RecifeGameModeManager.Instance.AddRevitalizationTimeBonus();
 
-            // Se a partida ainda continua, aponta o GPS Dijkstra automaticamente para o próximo prédio pendente no modo MISTÉRIO
             var gm = RecifeGameModeManager.Instance;
             if (gm != null && !gm.isRunEnded)
             {
-                if (gm.currentMode == RecifeGameModeManager.GameMode.Misterio)
+                if (RecifeMysteryInvestigation.Instance != null && gm.currentMode == RecifeGameModeManager.GameMode.Misterio)
+                {
+                    RecifeMysteryInvestigation.Instance.AdvanceAfterBuildingRestored(e.osmId);
+                }
+                else if (gm.currentMode == RecifeGameModeManager.GameMode.Misterio)
+                {
                     RouteGpsToNearestPendingBuilding();
+                }
 
                 if (RecifeGtaSaHudAndMenu.Instance != null)
-                    RecifeGtaSaHudAndMenu.Instance.ShowHudToast($"REVITALIZADO COMO {useTitle}! Quadra protegida!");
+                    RecifeGtaSaHudAndMenu.Instance.ShowHudToast($"PREDIO RESTAURADO! Placa 'VENDE-SE' instalada para o futuro do Recife!");
             }
+        }
+
+        public void RefreshAllMarkersForMysteryState()
+        {
+            for (int i = 0; i < entries.Count; i++)
+                UpdateIdleMarkerLabel(entries[i]);
         }
 
         public bool IsInsideProtectedZone(Vector3 worldPos)
@@ -671,7 +975,8 @@ namespace RecifeVR
             IdleBuildingEntry next = FindNearestIdleBuilding(refPos, 99999f);
             if (next != null)
             {
-                hud.SetGpsTarget(next.centerXZ, $"[REVITALIZAR] {next.displayLabel}");
+                // Aponta o GPS exatamente para a entrada frontal na rua correta (e nunca para o meio/fundo do quarteirão!)
+                hud.SetGpsTarget(next.EntranceXZ, $"[REVITALIZAR] {next.displayLabel}");
             }
         }
 

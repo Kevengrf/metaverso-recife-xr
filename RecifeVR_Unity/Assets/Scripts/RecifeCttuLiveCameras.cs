@@ -34,6 +34,7 @@ namespace RecifeVR
             public Vector3 unityPos;
             public Vector3 iconWorldPos;
             public float lookYaw;
+            public bool hasOfficialExactPole = true;
             public Texture2D lastSnapshot;
             public string lastStatus = "CONECTANDO AO SINAL...";
             public float lastFetchTime = -999f;
@@ -43,10 +44,16 @@ namespace RecifeVR
 
         public bool cttuSensorsVisible = false; // Inicia DESATIVADO; usuário ativa no Menu!
         public bool showLiveMonitor = false;
+        public bool autoFollowPlayerLocation = true; // Seleciona automaticamente a câmera mais próxima do jogador!
+        public bool showLocal3DCctvFeed = false;     // Alterna entre feed HTTP Serttel Real e lente 3D do poste na rua!
         public int selectedCameraIndex = 0;
         public int lockedCameraIndex = -1;
         public float refreshIntervalSeconds = 5.0f;
         public float maxAimDistance = 480f;
+
+        private Camera localPoleCctvCam;
+        private RenderTexture localPoleRenderTex;
+        private float autoNearestCheckTimer = 0f;
 
         public List<CttuCameraInfo> cameras = new List<CttuCameraInfo>();
 
@@ -117,9 +124,10 @@ namespace RecifeVR
                 idCamera = 263,
                 codigo = "CAMFT009",
                 tituloCurto = "MARCO ZERO • AV. ALFREDO LISBOA",
-                endereco = "Av. Alfredo Lisboa - Marco Zero (Mão Única Sul -> Norte, 60 km/h)",
+                endereco = "Av. Alfredo Lisboa - Marco Zero (Serttel #263 • Mão Única Sul -> Norte)",
                 unityPos = new Vector3(0.2f, 0.16f, 21.5f),
-                lookYaw = 185f
+                lookYaw = 185f,
+                hasOfficialExactPole = true
             });
 
             // 2. Av. Rio Branco x Rua Dona Maria César (Oficial Serttel IdCamera=197 / CTTU #38)
@@ -127,44 +135,155 @@ namespace RecifeVR
             {
                 idCamera = 197,
                 codigo = "CAM-LB14",
-                tituloCurto = "AV. RIO BRANCO • MARCO ZERO",
-                endereco = "Av. Rio Branco x Rua Dona Maria César (Boulevard Pedonal / CTTU #38)",
+                tituloCurto = "AV. RIO BRANCO • DONA MARIA CESAR",
+                endereco = "Av. Rio Branco x Rua Dona Maria César (Serttel #197 / CTTU #38)",
                 unityPos = new Vector3(-150.1f, 0.16f, 45.9f),
-                lookYaw = 110f
+                lookYaw = 110f,
+                hasOfficialExactPole = true
             });
 
-            // 3. Cruzamento Ponte Buarque x Cais do Apolo / Porto Digital (Feed Cais do Apolo IdCamera=262)
+            // 3. Rua da Moeda x Rua Mariz e Barros / Estátua Chico Science (Setor Sul — Serttel #196 + Lente Local Rua da Moeda)
+            cameras.Add(new CttuCameraInfo
+            {
+                idCamera = 196,
+                codigo = "CAM-MD01",
+                tituloCurto = "RUA DA MOEDA • POLO CHICO SCIENCE",
+                endereco = "Rua da Moeda x Rua Mariz e Barros (Feed Sul Serttel #196 + CCTV Local)",
+                unityPos = new Vector3(-176.0f, 0.16f, -155.0f),
+                lookYaw = 95f,
+                hasOfficialExactPole = false
+            });
+
+            // 4. Shopping Paço Alfândega / Cais da Alfândega & Acesso Sul (Oficial Serttel IdCamera=196)
+            cameras.Add(new CttuCameraInfo
+            {
+                idCamera = 196,
+                codigo = "CAM-LB13",
+                tituloCurto = "CAIS DA ALFANDEGA • ACESSO SUL",
+                endereco = "Cais da Alfândega / Acesso Sul Cais de Santa Rita (Serttel #196)",
+                unityPos = new Vector3(-306.0f, 0.16f, -172.0f),
+                lookYaw = 35f,
+                hasOfficialExactPole = true
+            });
+
+            // 5. Av. Marquês de Olinda x Rua Madre de Deus (Corredor Central — Serttel #197 + CCTV Local)
+            cameras.Add(new CttuCameraInfo
+            {
+                idCamera = 197,
+                codigo = "CAM-MO01",
+                tituloCurto = "AV. MARQUES DE OLINDA • CENTRAL",
+                endereco = "Av. Marquês de Olinda x Madre de Deus (Setor Serttel #197 + CCTV Local)",
+                unityPos = new Vector3(-162.0f, 0.16f, -34.0f),
+                lookYaw = 90f,
+                hasOfficialExactPole = false
+            });
+
+            // 6. Rua do Bom Jesus x Sinagoga / Praça do Arsenal (Setor Histórico Norte — Serttel #263 + CCTV Local)
+            cameras.Add(new CttuCameraInfo
+            {
+                idCamera = 263,
+                codigo = "CAM-BJ01",
+                tituloCurto = "RUA DO BOM JESUS • PRACA DO ARSENAL",
+                endereco = "Rua do Bom Jesus / Praça do Arsenal (Setor Leste Serttel #263 + CCTV Local)",
+                unityPos = new Vector3(-14.0f, 0.16f, 148.0f),
+                lookYaw = 195f,
+                hasOfficialExactPole = false
+            });
+
+            // 7. Cruzamento Ponte Buarque x Cais do Apolo / Porto Digital (Oficial Serttel IdCamera=262)
             cameras.Add(new CttuCameraInfo
             {
                 idCamera = 262,
                 codigo = "CTTU-AP01",
                 tituloCurto = "CAIS DO APOLO x PONTE BUARQUE",
-                endereco = "Cruzamento Cais do Apolo x Ponte Buarque de Macedo (Saída Mão Única)",
+                endereco = "Cruzamento Cais do Apolo x Ponte Buarque de Macedo (Serttel #262)",
                 unityPos = new Vector3(-296.0f, 0.16f, 88.5f),
-                lookYaw = 125f
+                lookYaw = 125f,
+                hasOfficialExactPole = true
             });
 
-            // 4. Prefeitura do Recife - Av. Cais do Apolo Norte (Oficial Serttel IdCamera=262)
+            // 8. Prefeitura do Recife - Av. Cais do Apolo Norte (Oficial Serttel IdCamera=262)
             cameras.Add(new CttuCameraInfo
             {
                 idCamera = 262,
                 codigo = "CAMFT008",
                 tituloCurto = "PREFEITURA • CAIS DO APOLO NORTE",
-                endereco = "Av. Cais do Apolo - Sede da Prefeitura do Recife (Mão Dupla, 60 km/h)",
+                endereco = "Av. Cais do Apolo - Sede da Prefeitura do Recife (Serttel #262)",
                 unityPos = new Vector3(-92.0f, 0.16f, 979.9f),
-                lookYaw = 200f
+                lookYaw = 200f,
+                hasOfficialExactPole = true
             });
+        }
 
-            // 5. Cais de Santa Rita / Acesso Sul (Oficial Serttel IdCamera=196)
-            cameras.Add(new CttuCameraInfo
+        public int FindNearestCameraIndex(Vector3 worldPos)
+        {
+            if (cameras == null || cameras.Count == 0) return 0;
+            int best = 0;
+            float bestSq = float.MaxValue;
+            for (int i = 0; i < cameras.Count; i++)
             {
-                idCamera = 196,
-                codigo = "CAM-LB13",
-                tituloCurto = "CAIS DE SANTA RITA • TERMINAL",
-                endereco = "Cais de Santa Rita / Acesso Sul Bairro do Recife",
-                unityPos = new Vector3(-457.5f, 0.16f, -711.7f),
-                lookYaw = 25f
-            });
+                float dx = cameras[i].unityPos.x - worldPos.x;
+                float dz = cameras[i].unityPos.z - worldPos.z;
+                float dSq = dx * dx + dz * dz;
+                if (dSq < bestSq)
+                {
+                    bestSq = dSq;
+                    best = i;
+                }
+            }
+            return best;
+        }
+
+        public void SyncToNearestCameraOfPlayer(RecifeVRPlayerController player = null, bool forceFetch = false)
+        {
+            var p = player ?? RecifeVRPlayerController.Instance ?? FindFirstObjectByType<RecifeVRPlayerController>();
+            Vector3 refPos = p != null ? p.transform.position : (Camera.main != null ? Camera.main.transform.position : Vector3.zero);
+            int nearest = FindNearestCameraIndex(refPos);
+            if (nearest != selectedCameraIndex || forceFetch)
+            {
+                selectedCameraIndex = nearest;
+                cameras[selectedCameraIndex].lastFetchTime = -999f;
+            }
+            UpdateLocalPoleCctvTransform();
+        }
+
+        private void EnsureLocalPoleCctvCamera()
+        {
+            if (localPoleRenderTex == null)
+            {
+                localPoleRenderTex = new RenderTexture(512, 300, 16, RenderTextureFormat.ARGB32);
+                localPoleRenderTex.Create();
+            }
+            if (localPoleCctvCam == null)
+            {
+                GameObject camGo = new GameObject("CTTU_LocalPole_CCTV_Sensor");
+                camGo.transform.SetParent(propsRoot != null ? propsRoot : transform, false);
+                localPoleCctvCam = camGo.AddComponent<Camera>();
+                localPoleCctvCam.fieldOfView = 64f;
+                localPoleCctvCam.nearClipPlane = 0.3f;
+                localPoleCctvCam.farClipPlane = 340f;
+                localPoleCctvCam.targetTexture = localPoleRenderTex;
+                localPoleCctvCam.enabled = false;
+            }
+        }
+
+        private void UpdateLocalPoleCctvTransform()
+        {
+            if (cameras == null || cameras.Count == 0) return;
+            EnsureLocalPoleCctvCamera();
+            var c = cameras[Mathf.Clamp(selectedCameraIndex, 0, cameras.Count - 1)];
+            localPoleCctvCam.transform.position = c.unityPos + new Vector3(0.45f, 5.75f, 0f);
+            var p = RecifeVRPlayerController.Instance;
+            if (p != null && Vector3.Distance(p.transform.position, c.unityPos) < 95f)
+            {
+                Vector3 lookDir = (p.transform.position + Vector3.up * 1.1f) - localPoleCctvCam.transform.position;
+                if (lookDir.sqrMagnitude > 0.5f)
+                    localPoleCctvCam.transform.rotation = Quaternion.LookRotation(lookDir.normalized, Vector3.up);
+            }
+            else
+            {
+                localPoleCctvCam.transform.rotation = Quaternion.Euler(20f, c.lookYaw, 0f);
+            }
         }
 
         /// <summary>
@@ -468,6 +587,7 @@ namespace RecifeVR
                 {
                     // Hackeou a câmera apontada! Abre a caixa com as imagens da câmera local!
                     selectedCameraIndex = lockedCameraIndex;
+                    autoFollowPlayerLocation = false;
                     showLiveMonitor = true;
                     shotFlashTimer = 0.22f;
                     cameras[selectedCameraIndex].lastFetchTime = -999f; // Força download imediato!
@@ -487,14 +607,38 @@ namespace RecifeVR
                 }
             }
 
-            // Atalho manual Tecla [C] continua disponível a qualquer momento
+            // Atalho manual Tecla [H] (Hack Camera CTTU da rua atual!) sem conflitar com [C] de Coletar!
 #if ENABLE_INPUT_SYSTEM
-            if (Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame)
+            if (Keyboard.current != null && Keyboard.current.hKey.wasPressedThisFrame)
                 ToggleMonitor(player);
 #else
-            if (Input.GetKeyDown(KeyCode.C))
+            if (Input.GetKeyDown(KeyCode.H))
                 ToggleMonitor(player);
 #endif
+
+            // Auto-troca para a câmera da rua onde o jogador estiver andando!
+            if (showLiveMonitor && autoFollowPlayerLocation && cameras.Count > 0)
+            {
+                autoNearestCheckTimer += Time.unscaledDeltaTime;
+                if (autoNearestCheckTimer >= 1.0f)
+                {
+                    autoNearestCheckTimer = 0f;
+                    SyncToNearestCameraOfPlayer(player, forceFetch: false);
+                }
+            }
+
+            if (showLiveMonitor && localPoleCctvCam != null)
+            {
+                bool need3DRender = showLocal3DCctvFeed || !cameras[selectedCameraIndex].hasOfficialExactPole;
+                if (localPoleCctvCam.enabled != need3DRender)
+                    localPoleCctvCam.enabled = need3DRender;
+                if (need3DRender)
+                    UpdateLocalPoleCctvTransform();
+            }
+            else if (localPoleCctvCam != null && localPoleCctvCam.enabled)
+            {
+                localPoleCctvCam.enabled = false;
+            }
 
             // 5. Atualizar stream JPEG ao vivo da câmera aberta
             if (showLiveMonitor && cameras.Count > 0 && !isFetching)
@@ -662,12 +806,21 @@ namespace RecifeVR
 
         private Rect GetMonitorWindowRect()
         {
-            // Caixa estilo Watch Dogs posicionada no canto direito/centro-direito para você continuar vendo a rua E a câmera!
-            float w = Mathf.Min(540f, Screen.width - 36f);
-            float h = Mathf.Min(430f, Screen.height - 60f);
-            float x = Screen.width - w - 24f;
-            float y = Mathf.Max(84f, (Screen.height - h) * 0.5f);
+            float hs = Mathf.Clamp(Mathf.Min(Screen.width / 1280f, Screen.height / 720f), 0.48f, 1.15f);
+            float topSafe = Mathf.Min(96f * hs, Screen.height * 0.22f);
+            float w = Mathf.Min(520f, Screen.width - 28f);
+            float h = Mathf.Clamp(Screen.height - topSafe - 16f, 205f, 405f);
+            float x = Mathf.Max(14f, Screen.width - w - 18f);
+            float y = Mathf.Clamp(topSafe, 12f, Mathf.Max(12f, Screen.height - h - 12f));
             return new Rect(x, y, w, h);
+        }
+
+        public bool IsMonitorOpen => showLiveMonitor;
+
+        public void CloseMonitorPublic(RecifeVRPlayerController player = null)
+        {
+            if (showLiveMonitor)
+                CloseMonitorAndRestoreLock(player ?? FindFirstObjectByType<RecifeVRPlayerController>());
         }
 
         public void ToggleMonitor(RecifeVRPlayerController player = null)
@@ -681,6 +834,8 @@ namespace RecifeVR
         public void OpenMonitorFromMenu()
         {
             showLiveMonitor = true;
+            autoFollowPlayerLocation = true;
+            SyncToNearestCameraOfPlayer(null, forceFetch: true);
             if (!XRSettings.isDeviceActive)
             {
                 Cursor.lockState = CursorLockMode.None;
@@ -837,36 +992,62 @@ namespace RecifeVR
             DrawWatchDogsBrackets(win, WD_CYAN, 2f, 14f);
             GUI.color = Color.white;
 
-            GUIStyle headSt = new GUIStyle(GUI.skin.label) { fontSize = 14, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft };
+            float distToPlayer = player != null ? Vector3.Distance(player.transform.position, activeCam.unityPos) : 0f;
+            GUIStyle headSt = new GUIStyle(GUI.skin.label) { fontSize = 13, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip };
             headSt.normal.textColor = WD_CYAN;
-            GUI.Label(new Rect(win.x + 14f, win.y + 8f, win.width - 120f, 24f),
-                $"● ctOS // CTTU {activeCam.codigo} — {activeCam.tituloCurto}", headSt);
+            GUI.Label(new Rect(win.x + 12f, win.y + 6f, win.width - 196f, 24f),
+                $"● ctOS // {activeCam.codigo} — {activeCam.tituloCurto} ({distToPlayer:F0}m)", headSt);
 
-            if (GUI.Button(new Rect(win.x + win.width - 96f, win.y + 8f, 84f, 24f), "FECHAR [X]"))
+            if (GUI.Button(new Rect(win.x + win.width - 180f, win.y + 7f, 82f, 23f), showLocal3DCctvFeed ? "SERTTEL" : "RUA 3D"))
+            {
+                showLocal3DCctvFeed = !showLocal3DCctvFeed;
+                UpdateLocalPoleCctvTransform();
+            }
+
+            if (GUI.Button(new Rect(win.x + win.width - 94f, win.y + 7f, 82f, 23f), "FECHAR [X]"))
             {
                 CloseMonitorAndRestoreLock(player);
                 return;
             }
 
-            GUIStyle addrSt = new GUIStyle(GUI.skin.label) { fontSize = 11 };
+            GUIStyle addrSt = new GUIStyle(GUI.skin.label) { fontSize = 11, wordWrap = false, clipping = TextClipping.Clip };
             addrSt.normal.textColor = new Color(0.82f, 0.88f, 0.94f);
-            GUI.Label(new Rect(win.x + 14f, win.y + 32f, win.width - 28f, 18f), activeCam.endereco, addrSt);
+            string autoTag = autoFollowPlayerLocation ? "[AUTO-LOCAL ON: segue sua rua]" : "[MODO MANUAL]";
+            GUI.Label(new Rect(win.x + 14f, win.y + 31f, win.width - 28f, 18f), $"{autoTag}  {activeCam.endereco}", addrSt);
 
-            GUIStyle stSt = new GUIStyle(GUI.skin.label) { fontSize = 11, fontStyle = FontStyle.Bold };
+            GUIStyle stSt = new GUIStyle(GUI.skin.label) { fontSize = 11, fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Clip };
             stSt.normal.textColor = new Color(0.45f, 0.95f, 0.65f);
-            GUI.Label(new Rect(win.x + 14f, win.y + 49f, win.width - 28f, 18f),
+            GUI.Label(new Rect(win.x + 14f, win.y + 48f, win.width - 28f, 18f),
                 $"{activeCam.lastStatus}   |   transito-recife.serttel.com.br", stSt);
 
-            // Quadro da imagem ao vivo da câmera local
-            Rect imgR = new Rect(win.x + 14f, win.y + 72f, win.width - 28f, win.height - 122f);
+            // Quadro da imagem ao vivo da câmera local (Serttel HTTP Real + Mini-PiP 3D nas ruas internas ou Visão 3D Tela Cheia!)
+            Rect imgR = new Rect(win.x + 14f, win.y + 70f, win.width - 28f, win.height - 116f);
             GUI.color = Color.black;
             GUI.DrawTexture(imgR, whiteTex);
             GUI.color = Color.white;
 
-            if (activeCam.lastSnapshot != null)
+            if (showLocal3DCctvFeed && localPoleRenderTex != null)
+            {
+                GUI.DrawTexture(imgR, localPoleRenderTex, ScaleMode.ScaleToFit);
+                DrawWatchDogsBrackets(imgR, new Color(0f, 0.88f, 1f, 0.55f), 1f, 10f);
+            }
+            else if (activeCam.lastSnapshot != null)
             {
                 GUI.DrawTexture(imgR, activeCam.lastSnapshot, ScaleMode.ScaleToFit);
                 DrawWatchDogsBrackets(imgR, new Color(0f, 0.88f, 1f, 0.45f), 1f, 10f);
+
+                // Em ruas pedonais internas (ex: Rua da Moeda / Bom Jesus), exibe também um mini-quadro PiP ao vivo do poste 3D exatamente na sua rua!
+                if (!activeCam.hasOfficialExactPole && localPoleRenderTex != null)
+                {
+                    float pipW = Mathf.Min(155f, imgR.width * 0.36f);
+                    float pipH = pipW * 0.60f;
+                    Rect pipR = new Rect(imgR.xMax - pipW - 6f, imgR.yMax - pipH - 6f, pipW, pipH);
+                    GUI.color = Color.black;
+                    GUI.DrawTexture(new Rect(pipR.x - 2f, pipR.y - 2f, pipR.width + 4f, pipR.height + 4f), whiteTex);
+                    GUI.color = Color.white;
+                    GUI.DrawTexture(pipR, localPoleRenderTex, ScaleMode.ScaleAndCrop);
+                    DrawWatchDogsBrackets(pipR, WD_CYAN, 1f, 6f);
+                }
             }
             else
             {
@@ -875,35 +1056,43 @@ namespace RecifeVR
                 GUI.Label(imgR, activeCam.lastStatus, wSt);
             }
 
-            // Barra inferior de ações rápidas (inclui sincronização ctOS com prédios ociosos próximos!)
-            float by = win.y + win.height - 40f;
-            if (GUI.Button(new Rect(win.x + 12f, by, 92f, 28f), "< ANT."))
+            // Barra inferior de ações rápidas (inclui botão PERTO DE MIM + rastreio de pista do Modo Mistério!)
+            float by = win.y + win.height - 38f;
+            float bw = (win.width - 28f - 16f) / 5f;
+            if (GUI.Button(new Rect(win.x + 14f, by, bw, 26f), "< ANT."))
             {
+                autoFollowPlayerLocation = false;
                 selectedCameraIndex = (selectedCameraIndex - 1 + cameras.Count) % cameras.Count;
                 cameras[selectedCameraIndex].lastFetchTime = -999f;
             }
-            if (GUI.Button(new Rect(win.x + 108f, by, 92f, 28f), "PROX. >"))
+            if (GUI.Button(new Rect(win.x + 14f + (bw + 4f) * 1, by, bw, 26f), "PROX. >"))
             {
+                autoFollowPlayerLocation = false;
                 selectedCameraIndex = (selectedCameraIndex + 1) % cameras.Count;
                 cameras[selectedCameraIndex].lastFetchTime = -999f;
             }
-            if (GUI.Button(new Rect(win.x + 204f, by, 96f, 28f), "ATUALIZAR"))
+            if (GUI.Button(new Rect(win.x + 14f + (bw + 4f) * 2, by, bw, 26f), autoFollowPlayerLocation ? "LOCAL: ON" : "MINHA RUA"))
             {
-                activeCam.lastFetchTime = -999f;
+                autoFollowPlayerLocation = true;
+                SyncToNearestCameraOfPlayer(player, forceFetch: true);
             }
-            if (GUI.Button(new Rect(win.x + 304f, by, 112f, 28f), "SYNC IMOVEL"))
+            if (GUI.Button(new Rect(win.x + 14f + (bw + 4f) * 3, by, bw, 26f), "PISTA/SYNC"))
             {
+                CloseMonitorAndRestoreLock(player);
+                if (RecifeMysteryInvestigation.Instance != null && RecifeMysteryInvestigation.Instance.TryGiveCttuHint(activeCam.unityPos))
+                {
+                    return;
+                }
                 if (RecifeBuildingRevitalizer.Instance != null)
                 {
-                    CloseMonitorAndRestoreLock(player);
                     RecifeBuildingRevitalizer.Instance.TrySyncFromCttuCamera(activeCam.unityPos);
                 }
             }
-            if (GUI.Button(new Rect(win.x + 420f, by, win.width - 432f, 28f), "IR ATE LA"))
+            if (GUI.Button(new Rect(win.x + 14f + (bw + 4f) * 4, by, bw, 26f), "IR ATE LA"))
             {
                 if (player != null)
                 {
-                    player.TeleportTo(activeCam.unityPos + new Vector3(-6f, 0.6f, -6f), activeCam.lookYaw);
+                    player.TeleportTo(activeCam.unityPos + new Vector3(-4f, 0.6f, -4f), activeCam.lookYaw);
                     CloseMonitorAndRestoreLock(player);
                 }
             }

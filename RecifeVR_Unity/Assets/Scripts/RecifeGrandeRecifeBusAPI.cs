@@ -29,6 +29,7 @@ namespace RecifeVR
 
         [Header("Painel RUMO / Paradas e Frota em Tempo Real")]
         public bool showBusPanel = false;
+        public static bool IsPanelOpen => Instance != null && Instance.showBusPanel;
         public BusStopInfo nearestStop;
 
         public readonly List<BusStopInfo> officialStops = new List<BusStopInfo>();
@@ -67,26 +68,52 @@ namespace RecifeVR
         public void OpenPanelFromMenu()
         {
             showBusPanel = true;
-            var target = nearestStop ?? officialStops[0];
+            if (!UnityEngine.XR.XRSettings.isDeviceActive)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+            var target = nearestStop ?? (officialStops.Count > 0 ? officialStops[0] : null);
             if (target != null) RequestStopLiveInfo(target.code);
+        }
+
+        public void CloseBusPanel()
+        {
+            showBusPanel = false;
+            var player = RecifeVRPlayerController.Instance ?? FindFirstObjectByType<RecifeVRPlayerController>();
+            if (!UnityEngine.XR.XRSettings.isDeviceActive && (player == null || player.isGameActive))
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
         }
 
         void Update()
         {
 #if ENABLE_INPUT_SYSTEM
             var kb = UnityEngine.InputSystem.Keyboard.current;
+            var mouse = UnityEngine.InputSystem.Mouse.current;
             if (kb != null && kb.oKey.wasPressedThisFrame)
             {
-                showBusPanel = !showBusPanel;
-                if (showBusPanel)
-                {
-                    var target = nearestStop ?? officialStops[0];
-                    if (target != null) RequestStopLiveInfo(target.code);
-                }
+                if (showBusPanel) CloseBusPanel();
+                else OpenPanelFromMenu();
             }
+            else if (showBusPanel && (
+                (kb != null && (kb.backspaceKey.wasPressedThisFrame || kb.xKey.wasPressedThisFrame)) ||
+                (mouse != null && mouse.rightButton.wasPressedThisFrame)))
+            {
+                CloseBusPanel();
+            }
+
+            if (showBusPanel && !UnityEngine.XR.XRSettings.isDeviceActive)
+            {
+                if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None;
+                if (!Cursor.visible) Cursor.visible = true;
+            }
+
             if (showBusPanel && kb != null && kb.rKey.wasPressedThisFrame)
             {
-                var target = nearestStop ?? officialStops[0];
+                var target = nearestStop ?? (officialStops.Count > 0 ? officialStops[0] : null);
                 if (target != null)
                 {
                     fetchedApiCache.Remove(target.code);
@@ -188,7 +215,30 @@ namespace RecifeVR
             if (q1 < 0) return "";
             int q2 = src.IndexOf('"', q1 + 1);
             if (q2 <= q1) return "";
-            return src.Substring(q1 + 1, q2 - q1 - 1).Replace("\\n", " ").Trim();
+            string raw = src.Substring(q1 + 1, q2 - q1 - 1).Replace("\\n", " ").Replace("\\/", "/").Trim();
+            return DecodeJsonUnicodeEscapes(raw);
+        }
+
+        private static string DecodeJsonUnicodeEscapes(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf("\\u", StringComparison.Ordinal) < 0)
+                return text;
+            var sb = new System.Text.StringBuilder(text.Length);
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (i + 5 < text.Length && text[i] == '\\' && text[i + 1] == 'u')
+                {
+                    string hex = text.Substring(i + 2, 4);
+                    if (ushort.TryParse(hex, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out ushort code))
+                    {
+                        sb.Append((char)code);
+                        i += 5;
+                        continue;
+                    }
+                }
+                sb.Append(text[i]);
+            }
+            return sb.ToString();
         }
 
         void OnGUI()
@@ -230,69 +280,107 @@ namespace RecifeVR
 
             if (!showBusPanel) return;
 
-            float topOffset = 122f * hs;
-            float w = Mathf.Min(760f, Screen.width - 40f);
-            float h = Mathf.Min(410f, Screen.height - topOffset - 24f);
-            Rect box = new Rect(20f * hs, topOffset, w, Mathf.Max(180f, h));
+            int F(int px) => Mathf.Max(9, Mathf.RoundToInt(px * hs));
+            float topOffset = 108f * hs;
+            float w = Mathf.Min(780f * Mathf.Max(0.82f, hs), Screen.width - 28f);
+            float h = Mathf.Clamp(Screen.height - topOffset - 16f, 175f, 410f);
+            Rect box = new Rect((Screen.width - w) * 0.5f, Mathf.Max(14f, Mathf.Min(topOffset, Screen.height - h - 10f)), w, h);
             GUI.DrawTexture(box, panelBgTex);
-            GUI.DrawTexture(new Rect(box.x, box.y, box.width, 36f), headerTex);
+            float headH = Mathf.Max(28f, 36f * hs);
+            GUI.DrawTexture(new Rect(box.x, box.y, box.width, headH), headerTex);
 
-            GUIStyle titleSt = new GUIStyle(GUI.skin.label) { fontSize = 14, fontStyle = FontStyle.Bold };
+            GUIStyle titleSt = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = F(13),
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = false,
+                clipping = TextClipping.Clip
+            };
             titleSt.normal.textColor = Color.white;
-            GUIStyle subSt = new GUIStyle(GUI.skin.label) { fontSize = 12, fontStyle = FontStyle.Bold };
+            GUIStyle subSt = new GUIStyle(GUI.skin.label) { fontSize = F(12), fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Clip };
             subSt.normal.textColor = new Color(0.45f, 0.92f, 0.56f);
-            GUIStyle bodySt = new GUIStyle(GUI.skin.label) { fontSize = 12, wordWrap = true };
+            GUIStyle bodySt = new GUIStyle(GUI.skin.label) { fontSize = F(11), wordWrap = false, clipping = TextClipping.Clip };
             bodySt.normal.textColor = Color.white;
-            GUIStyle warnSt = new GUIStyle(GUI.skin.label) { fontSize = 12, fontStyle = FontStyle.Bold };
+            GUIStyle warnSt = new GUIStyle(GUI.skin.label) { fontSize = F(11), fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Clip };
             warnSt.normal.textColor = new Color(1.0f, 0.84f, 0.28f);
+
+            float closeW = Mathf.Max(92f, 112f * hs);
+            float updW = Mathf.Max(82f, 98f * hs);
+            Rect closeBtnR = new Rect(box.xMax - closeW - 8f, box.y + (headH - 24f) * 0.5f, closeW, 24f);
+            Rect updBtnR = new Rect(closeBtnR.x - updW - 6f, closeBtnR.y, updW, 24f);
 
             var traffic = RecifeTrafficSystem.Instance;
             string regime = traffic != null ? traffic.currentTrafficRegimeLabel : "Fluxo Comercial CTTU";
-            GUI.Label(new Rect(box.x + 12, box.y + 8, box.width - 24, 24),
-                $"RUMO GRANDE RECIFE TEMPO REAL  |  {regime}  |  [O] Fechar  [R] Atualizar API", titleSt);
+            GUI.Label(new Rect(box.x + 10f, box.y, updBtnR.x - box.x - 16f, headH),
+                $"RUMO GRANDE RECIFE  |  {regime}", titleSt);
+
+            if (GUI.Button(updBtnR, "ATUALIZAR [R]"))
+            {
+                var tUpd = nearestStop ?? (officialStops.Count > 0 ? officialStops[0] : null);
+                if (tUpd != null)
+                {
+                    fetchedApiCache.Remove(tUpd.code);
+                    RequestStopLiveInfo(tUpd.code);
+                }
+            }
+
+            Color prevBg = GUI.backgroundColor;
+            GUI.backgroundColor = new Color(0.88f, 0.22f, 0.22f, 1f);
+            if (GUI.Button(closeBtnR, "FECHAR [O / ESC]"))
+            {
+                GUI.backgroundColor = prevBg;
+                CloseBusPanel();
+                return;
+            }
+            GUI.backgroundColor = prevBg;
 
             // Coluna Esquerda: Localização em tempo real dos ônibus ativos na ilha
-            float leftW = box.width * 0.52f;
-            GUI.Label(new Rect(box.x + 12, box.y + 44, leftW - 18, 22), "FROTA DE ONIBUS CIRCULANDO NA ILHA AGORA:", subSt);
-            float y = box.y + 70;
+            float leftW = box.width * 0.48f;
+            float contentTop = box.y + headH + 6f;
+            float rowStep = Mathf.Max(26f, 34f * hs);
+            GUI.Label(new Rect(box.x + 12f, contentTop, leftW - 18f, 20f), "FROTA CIRCULANDO NA ILHA AGORA:", subSt);
+            float y = contentTop + 22f;
             if (traffic != null)
             {
                 for (int i = 0; i < traffic.activeVehicles.Count; i++)
                 {
                     var v = traffic.activeVehicles[i];
                     if (v == null || v.vehicleType != RecifeVehicleType.OnibusGrandeRecife) continue;
-                    string activeTag = v.gameObject.activeInHierarchy ? "" : " [FORA DE TURNO]";
+                    if (y + rowStep > box.yMax - 6f) break;
+                    string activeTag = v.gameObject.activeInHierarchy ? "" : " [GARAGEM]";
                     var nearSt = FindNearestStop(v.transform.position, out float dSt);
                     string stInfo = nearSt != null ? $"Próx. {nearSt.code} ({dSt:F0}m)" : "Em rota";
                     string statusTxt = !v.gameObject.activeInHierarchy
-                        ? "Recolhido garagem (horário atual)"
+                        ? "Fora de turno"
                         : (v.IsStoppedAtBusStop() ? "EMBARCANDO NO PONTO" : $"{v.currentSpeed * 3.6f:F0} km/h · {stInfo}");
-                    GUI.Label(new Rect(box.x + 12, y, leftW - 16, 36),
-                        $"• {v.lineDisplay}{activeTag}\n   {statusTxt}", v.gameObject.activeInHierarchy ? bodySt : warnSt);
-                    y += 38;
-                    if (y > box.yMax - 24) break;
+                    GUI.Label(new Rect(box.x + 12f, y, leftW - 16f, 17f), $"• {v.lineDisplay}{activeTag}", v.gameObject.activeInHierarchy ? bodySt : warnSt);
+                    GUI.Label(new Rect(box.x + 22f, y + 15f * hs, leftW - 26f, 16f), statusTxt, bodySt);
+                    y += rowStep;
                 }
             }
 
             // Coluna Direita: Parada selecionada / mais próxima + previsão de chegada
-            float rx = box.x + leftW + 8;
-            float rw = box.width - leftW - 20;
+            float rx = box.x + leftW + 8f;
+            float rw = box.width - leftW - 18f;
             BusStopInfo target = nearestStop ?? officialStops[0];
-            GUI.Label(new Rect(rx, box.y + 44, rw, 22), $"PARADA {target.code} — {target.reference}", subSt);
-            GUI.Label(new Rect(rx, box.y + 66, rw, 20), target.liveApiStatus, warnSt);
+            GUI.Label(new Rect(rx, contentTop, rw, 20f), $"PARADA {target.code} — {target.reference}", subSt);
+            GUI.Label(new Rect(rx, contentTop + 19f, rw, 18f), target.liveApiStatus, warnSt);
 
             var sun = RecifeSunSkyController.Instance;
             int simHour = sun != null ? Mathf.FloorToInt(sun.timeOfDay) % 24 : DateTime.Now.Hour;
             int simMin = sun != null ? Mathf.FloorToInt((sun.timeOfDay % 1f) * 60f) : DateTime.Now.Minute;
 
-            float ry = box.y + 92;
+            float ry = contentTop + 40f;
+            float lineStep = Mathf.Max(17f, 22f * hs);
             for (int i = 0; i < target.linesSummary.Length && i < 8; i++)
             {
+                if (ry + lineStep > box.yMax - 4f) break;
                 int baseInterval = (simHour >= 6 && simHour <= 9) || (simHour >= 17 && simHour <= 19) ? 6 : (simHour >= 0 && simHour < 5 ? 25 : 11);
                 int etaMin = ((i * 4 + simMin + Mathf.Abs(target.code.GetHashCode())) % baseInterval) + 1;
                 string clock = $"{simHour:D2}:{simMin:D2}";
-                GUI.Label(new Rect(rx, ry, rw, 24), $"• {target.linesSummary[i]} — {etaMin} min ({clock})", bodySt);
-                ry += 24;
+                GUI.Label(new Rect(rx, ry, rw, lineStep), $"• {target.linesSummary[i]} — {etaMin} min ({clock})", bodySt);
+                ry += lineStep;
             }
         }
     }

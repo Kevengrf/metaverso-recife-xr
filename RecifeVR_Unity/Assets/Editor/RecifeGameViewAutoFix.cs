@@ -21,6 +21,14 @@ namespace RecifeVR.Editor
 
         private static void OnPlayModeStateChanged(PlayModeStateChange state)
         {
+            if (state == PlayModeStateChange.ExitingEditMode)
+            {
+                // Aplica colisores sólidos nas malhas BakedMesh_* de bancos, mesas, cadeiras, troncos, postes e clientes
+                // ANTES do StaticBatching do Unity unificar os MeshFilters ao iniciar o Play Mode!
+                try { RecifeSolidWorldColliders.EnsureSceneFurnitureColliders(); }
+                catch (Exception ex) { Debug.LogWarning("[RecifeVR] Aviso ao preparar colisores do mobiliario: " + ex.Message); }
+            }
+
             if (state == PlayModeStateChange.ExitingEditMode || state == PlayModeStateChange.EnteredPlayMode)
             {
                 bool focusWindow = (state == PlayModeStateChange.EnteredPlayMode);

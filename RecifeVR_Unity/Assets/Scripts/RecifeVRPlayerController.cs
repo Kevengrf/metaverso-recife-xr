@@ -235,7 +235,7 @@ namespace RecifeVR
                 cc.height = 1.80f;
                 cc.center = new Vector3(0f, 0.90f, 0f);
                 cc.radius = 0.38f;
-                cc.stepOffset = 0.35f;
+                cc.stepOffset = 0.28f;
                 cc.slopeLimit = 45f;
             }
 
@@ -272,6 +272,12 @@ namespace RecifeVR
                     camObj.AddComponent<AudioListener>();
                 }
                 cameraTransform = cam.transform;
+            }
+            Camera mainCamComp = cameraTransform != null ? cameraTransform.GetComponent<Camera>() : null;
+            if (mainCamComp != null)
+            {
+                // Evita cortar paredes externas de prédios quando o jogador encosta na fachada!
+                mainCamComp.nearClipPlane = 0.08f;
             }
 
             Camera actualCam = cameraTransform.GetComponent<Camera>();
@@ -1464,7 +1470,7 @@ namespace RecifeVR
                 }
                 else
                 {
-                    cc.height = 1.80f; cc.center = new Vector3(0f, 0.90f, 0f); cc.radius = 0.38f; cc.stepOffset = 0.35f;
+                    cc.height = 1.80f; cc.center = new Vector3(0f, 0.90f, 0f); cc.radius = 0.38f; cc.stepOffset = 0.28f;
                 }
             }
 
@@ -2101,11 +2107,36 @@ namespace RecifeVR
 #if ENABLE_INPUT_SYSTEM
             var kb = allowMouseKb ? Keyboard.current : null;
             var mouse = allowMouseKb ? Mouse.current : null;
+            bool overlayPanelOpen = RecifeGrandeRecifeBusAPI.IsPanelOpen ||
+                                    (RecifeCttuLiveCameras.Instance != null && RecifeCttuLiveCameras.Instance.IsMonitorOpen);
 
             if (kb != null)
             {
+                if (kb.escapeKey.wasPressedThisFrame)
+                {
+                    if (RecifeGrandeRecifeBusAPI.IsPanelOpen && RecifeGrandeRecifeBusAPI.Instance != null)
+                    {
+                        RecifeGrandeRecifeBusAPI.Instance.CloseBusPanel();
+                        return;
+                    }
+                    if (RecifeCttuLiveCameras.Instance != null && RecifeCttuLiveCameras.Instance.IsMonitorOpen)
+                    {
+                        RecifeCttuLiveCameras.Instance.CloseMonitorPublic(this);
+                        return;
+                    }
+                    if (RecifeCinematicModes.Instance != null && RecifeCinematicModes.Instance.isCinematicActive)
+                    {
+                        RecifeCinematicModes.Instance.SetCinematicMode(CinematicCameraMode.Modo_Livre);
+                        return;
+                    }
+                }
+
                 if (kb.escapeKey.wasPressedThisFrame || kb.mKey.wasPressedThisFrame)
                 {
+                    if (RecifeGrandeRecifeBusAPI.IsPanelOpen && RecifeGrandeRecifeBusAPI.Instance != null)
+                        RecifeGrandeRecifeBusAPI.Instance.CloseBusPanel();
+                    if (RecifeCttuLiveCameras.Instance != null && RecifeCttuLiveCameras.Instance.IsMonitorOpen)
+                        RecifeCttuLiveCameras.Instance.CloseMonitorPublic(this);
                     mouseLookLocked = false;
                     Cursor.lockState = CursorLockMode.None;
                     Cursor.visible = true;
@@ -2139,9 +2170,9 @@ namespace RecifeVR
                 if (kb.kKey.wasPressedThisFrame) CyclePlayerSkin();
                 if (kb.gKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame) ToggleCapybaraQuadrupedStance();
                 if (kb.tKey.wasPressedThisFrame) { if (RecifeSunSkyController.Instance != null) RecifeSunSkyController.Instance.CycleNextPreset(); UpdateMenuDisplay(); }
-                if (kb.cKey.wasPressedThisFrame) { if (RecifeCinematicModes.Instance != null) RecifeCinematicModes.Instance.CycleNextCinematicMode(); UpdateMenuDisplay(); }
+                if (kb.f9Key.wasPressedThisFrame) { if (RecifeCinematicModes.Instance != null) RecifeCinematicModes.Instance.CycleNextCinematicMode(); UpdateMenuDisplay(); }
                 if (kb.fKey.wasPressedThisFrame) { TryHijackOrToggleVehicle(); }
-                if (!editorActive && (kb.xKey.wasPressedThisFrame || (currentMode == LocomotionMode.Pedestre_1aPessoa_1_70m && kb.eKey.wasPressedThisFrame)))
+                if (!editorActive && !overlayPanelOpen && (kb.eKey.wasPressedThisFrame || kb.cKey.wasPressedThisFrame || kb.xKey.wasPressedThisFrame))
                 {
                     TryContextInteract();
                 }
@@ -2149,40 +2180,56 @@ namespace RecifeVR
                 if (kb.lKey.wasPressedThisFrame) { if (RecifeCinematicFilter.Instance != null) RecifeCinematicFilter.Instance.ToggleLetterboxBars(); UpdateMenuDisplay(); }
                 if (kb.bKey.wasPressedThisFrame && isGameActive) { if (RecifeTrafficSystem.Instance != null) RecifeTrafficSystem.Instance.SetTrafficActive(!RecifeTrafficSystem.Instance.trafficEnabled); UpdateMenuDisplay(); }
 
-                // Teleportes 1 a 7
-                if (kb.digit1Key.wasPressedThisFrame) TeleportTo(new Vector3(16f, 0.2f, -6f), -32f); // Marco Zero
-                if (kb.digit2Key.wasPressedThisFrame) TeleportTo(new Vector3(206f, 2.5f, -98f), 25f); // Torre de Cristal de Brennand
-                if (kb.digit3Key.wasPressedThisFrame) TeleportTo(new Vector3(-305.16f, 1.0f, 2.93f), -90f); // Bandepe 222
-                if (kb.digit4Key.wasPressedThisFrame) TeleportTo(new Vector3(-243f, 1.0f, 46f), -90f); // Banco do Brasil
-                if (kb.digit5Key.wasPressedThisFrame) TeleportTo(new Vector3(-80f, 1.0f, 120f), 45f); // Bom Jesus
-                if (kb.digit6Key.wasPressedThisFrame) TeleportTo(new Vector3(-180f, 4.0f, -120f), 110f); // Ponte Maurício de Nassau
-                if (kb.digit7Key.wasPressedThisFrame) TeleportTo(new Vector3(-297f, 3.5f, 75f), 135f); // Ponte Buarque de Macedo
+                // Teleportes rápidos agora exigem ALT + 1..7 para nunca teleportar por engano durante o jogo!
+                if (kb.leftAltKey.isPressed || kb.rightAltKey.isPressed)
+                {
+                    if (kb.digit1Key.wasPressedThisFrame) TeleportTo(new Vector3(16f, 0.2f, -6f), -32f); // Marco Zero
+                    if (kb.digit2Key.wasPressedThisFrame) TeleportTo(new Vector3(206f, 2.5f, -98f), 25f); // Torre de Cristal de Brennand
+                    if (kb.digit3Key.wasPressedThisFrame) TeleportTo(new Vector3(-305.16f, 1.0f, 2.93f), -90f); // Bandepe 222
+                    if (kb.digit4Key.wasPressedThisFrame) TeleportTo(new Vector3(-243f, 1.0f, 46f), -90f); // Banco do Brasil
+                    if (kb.digit5Key.wasPressedThisFrame) TeleportTo(new Vector3(-80f, 1.0f, 120f), 45f); // Bom Jesus
+                    if (kb.digit6Key.wasPressedThisFrame) TeleportTo(new Vector3(-180f, 4.0f, -120f), 110f); // Ponte Maurício de Nassau
+                    if (kb.digit7Key.wasPressedThisFrame) TeleportTo(new Vector3(-297f, 3.5f, 75f), 135f); // Ponte Buarque de Macedo
+                }
             }
 
-            // Mouse & Trackpad Look 360° no PC/Mac (movimento livre com cursor travado, clique/arraste no trackpad ou teclas Q/E e Setas!)
+            // Mouse & Trackpad Look 360° no PC/Mac
             if (isGameActive && !UnityEngine.XR.XRSettings.isDeviceActive)
             {
-                if (IsTralaleroSkinActive() && mouse != null)
+                if (overlayPanelOpen)
                 {
-                    bool unarmed = (RecifeCapybaraPistol.Instance == null || !RecifeCapybaraPistol.Instance.isPistolEquipped);
-                    if (mouse.rightButton.wasPressedThisFrame || (unarmed && mouseLookLocked && mouse.leftButton.wasPressedThisFrame))
-                        TriggerTralaleroBite();
+                    mouseLookLocked = false;
+                    if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None;
+                    if (!Cursor.visible) Cursor.visible = true;
                 }
-                // Garante que TrackedPoseDriver não sobrescreva a câmera no PC/Mac
-                var tpdDesktop = cameraTransform != null ? cameraTransform.GetComponent<TrackedPoseDriver>() : null;
-                if (tpdDesktop != null && tpdDesktop.enabled) tpdDesktop.enabled = false;
-
-                // Clicar na janela de jogo ativa o mouse-look 360° automaticamente (super prático no Trackpad do Mac!)
-                if (mouse != null && mouse.leftButton.wasPressedThisFrame && !mouseLookLocked && !editorActive)
+                else
                 {
-                    mouseLookLocked = true;
-                    Cursor.lockState = CursorLockMode.Locked;
-                    Cursor.visible = false;
-                }
+                    bool pistolArmed = (RecifeCapybaraPistol.Instance != null && RecifeCapybaraPistol.Instance.isPistolEquipped);
+                    // Clique esquerdo quando desarmado também coleta lixo / interage com o casarão!
+                    if (mouse != null && mouse.leftButton.wasPressedThisFrame && !pistolArmed && !editorActive)
+                    {
+                        TryContextInteract();
+                    }
+                    if (IsTralaleroSkinActive() && mouse != null)
+                    {
+                        if (mouse.rightButton.wasPressedThisFrame || (!pistolArmed && mouseLookLocked && mouse.leftButton.wasPressedThisFrame))
+                            TriggerTralaleroBite();
+                    }
+                    // Garante que TrackedPoseDriver não sobrescreva a câmera no PC/Mac
+                    var tpdDesktop = cameraTransform != null ? cameraTransform.GetComponent<TrackedPoseDriver>() : null;
+                    if (tpdDesktop != null && tpdDesktop.enabled) tpdDesktop.enabled = false;
 
-                bool lookActive = mouseLookLocked || (mouse != null && (mouse.rightButton.isPressed || (mouse.leftButton.isPressed && !editorActive)));
-                if (lookActive && mouse != null)
-                {
+                    // Clicar na janela de jogo ativa o mouse-look 360° automaticamente
+                    if (mouse != null && mouse.leftButton.wasPressedThisFrame && !mouseLookLocked && !editorActive)
+                    {
+                        mouseLookLocked = true;
+                        Cursor.lockState = CursorLockMode.Locked;
+                        Cursor.visible = false;
+                    }
+
+                    bool lookActive = mouseLookLocked || (mouse != null && (mouse.rightButton.isPressed || (mouse.leftButton.isPressed && !editorActive)));
+                    if (lookActive && mouse != null)
+                    {
                     Vector2 delta = mouse.delta.ReadValue();
                     if (delta.sqrMagnitude > 0.0001f)
                     {
@@ -2193,6 +2240,7 @@ namespace RecifeVR
                         {
                             cameraTransform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
                         }
+                    }
                     }
                 }
 

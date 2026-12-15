@@ -480,6 +480,8 @@ namespace RecifeVR
             if (player != null) player.ShowStartMenu();
         }
 
+        private bool graphCrosswalksBuilt = false;
+
         private void LoadGtaVMapAndGraph()
         {
             if (gtaMapTex == null) gtaMapTex = Resources.Load<Texture2D>("RecifeGTAV_Map");
@@ -491,24 +493,132 @@ namespace RecifeVR
                     RoadGraphPayload pg = JsonUtility.FromJson<RoadGraphPayload>(ta.text);
                     if (pg != null && pg.nx != null && pg.nz != null && pg.nx.Length == pg.nz.Length)
                     {
-                        int n = pg.nx.Length;
-                        roadNodes = new Vector2[n];
-                        roadAdj = new List<RoadEdge>[n];
-                        for (int i = 0; i < n; i++)
-                        {
-                            roadNodes[i] = new Vector2(pg.nx[i], pg.nz[i]);
-                            roadAdj[i] = new List<RoadEdge>(4);
-                        }
+                        int baseN = pg.nx.Length;
+                        List<Vector2> nodesList = new List<Vector2>(baseN * 2);
+                        for (int i = 0; i < baseN; i++)
+                            nodesList.Add(new Vector2(pg.nx[i], pg.nz[i]));
+
+                        List<Vector2Int> rawEdges = new List<Vector2Int>();
                         if (pg.ea != null && pg.eb != null)
                         {
                             int eCount = Mathf.Min(pg.ea.Length, pg.eb.Length);
                             for (int i = 0; i < eCount; i++)
                             {
                                 int a = pg.ea[i], b = pg.eb[i];
-                                if (a < 0 || a >= n || b < 0 || b >= n || a == b) continue;
-                                float c = Vector2.Distance(roadNodes[a], roadNodes[b]);
-                                roadAdj[a].Add(new RoadEdge { to = b, cost = c });
-                                roadAdj[b].Add(new RoadEdge { to = a, cost = c });
+                                if (a < 0 || a >= baseN || b < 0 || b >= baseN || a == b) continue;
+                                Vector2 pa = nodesList[a];
+                                Vector2 pb = nodesList[b];
+                                float dist = Vector2.Distance(pa, pb);
+                                // Subdivide trechos longos a cada ~11m para conectar esquinas em T e portas de casarões sem dar voltas!
+                                if (dist > 14f)
+                                {
+                                    int steps = Mathf.Clamp(Mathf.CeilToInt(dist / 11f), 2, 16);
+                                    int prevNode = a;
+                                    for (int s = 1; s < steps; s++)
+                                    {
+                                        Vector2 mid = Vector2.Lerp(pa, pb, s / (float)steps);
+                                        int midIdx = nodesList.Count;
+                                        nodesList.Add(mid);
+                                        rawEdges.Add(new Vector2Int(prevNode, midIdx));
+                                        prevNode = midIdx;
+                                    }
+                                    rawEdges.Add(new Vector2Int(prevNode, b));
+                                }
+                                else
+                                {
+                                    rawEdges.Add(new Vector2Int(a, b));
+                                }
+                            }
+                        }
+
+                        int totalN = nodesList.Count;
+                        roadNodes = nodesList.ToArray();
+                        roadAdj = new List<RoadEdge>[totalN];
+                        for (int i = 0; i < totalN; i++) roadAdj[i] = new List<RoadEdge>(6);
+
+                        for (int i = 0; i < rawEdges.Count; i++)
+                        {
+                            int a = rawEdges[i].x, b = rawEdges[i].y;
+                            float c = Vector2.Distance(roadNodes[a], roadNodes[b]);
+                            roadAdj[a].Add(new RoadEdge { to = b, cost = c });
+                            roadAdj[b].Add(new RoadEdge { to = a, cost = c });
+                        }
+                    }
+                }
+            }
+
+            if (roadNodes != null && !graphCrosswalksBuilt && Time.frameCount > 0)
+            {
+                BuildPedestrianCrosswalksAndPlazaLinks();
+            }
+        }
+
+        private static bool IsClearWalkLine(Vector2 a, Vector2 b)
+        {
+            Vector3 p1 = new Vector3(a.x, 2.4f, a.y);
+            Vector3 p2 = new Vector3(b.x, 2.4f, b.y);
+            return !Physics.Linecast(p1, p2, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        }
+
+        private void BuildPedestrianCrosswalksAndPlazaLinks()
+        {
+            graphCrosswalksBuilt = true;
+            if (roadNodes == null || roadAdj == null) return;
+            int n = roadNodes.Length;
+
+            // Conecta travessias de pedestres, esquinas próximas (<= 17m) e praças abertas (Marco Zero / Arsenal <= 34m)
+            // verificando colisão real a Y=2.4m para NUNCA atravessar paredes de prédios!
+            const float CELL = 20f;
+            var grid = new Dictionary<long, List<int>>(n);
+            for (int i = 0; i < n; i++)
+            {
+                int cx = Mathf.FloorToInt(roadNodes[i].x / CELL);
+                int cz = Mathf.FloorToInt(roadNodes[i].y / CELL);
+                long key = ((long)cx << 32) ^ (uint)cz;
+                if (!grid.TryGetValue(key, out var bucket))
+                {
+                    bucket = new List<int>(8);
+                    grid[key] = bucket;
+                }
+                bucket.Add(i);
+            }
+
+            for (int i = 0; i < n; i++)
+            {
+                Vector2 pi = roadNodes[i];
+                bool inOpenPlaza = (pi.x >= -55f && pi.x <= 48f && pi.y >= -48f && pi.y <= 72f) ||
+                                   (pi.x >= -55f && pi.x <= 32f && pi.y >= 172f && pi.y <= 282f);
+                float maxLink = inOpenPlaza ? 34f : 17f;
+                float maxSq = maxLink * maxLink;
+
+                int cx = Mathf.FloorToInt(pi.x / CELL);
+                int cz = Mathf.FloorToInt(pi.y / CELL);
+                for (int dx = -2; dx <= 2; dx++)
+                {
+                    for (int dz = -2; dz <= 2; dz++)
+                    {
+                        long key = ((long)(cx + dx) << 32) ^ (uint)(cz + dz);
+                        if (!grid.TryGetValue(key, out var bucket)) continue;
+                        for (int bi = 0; bi < bucket.Count; bi++)
+                        {
+                            int j = bucket[bi];
+                            if (j <= i) continue;
+                            float dSq = (roadNodes[j] - pi).sqrMagnitude;
+                            if (dSq > maxSq || dSq < 0.05f) continue;
+
+                            bool alreadyLinked = false;
+                            var adjI = roadAdj[i];
+                            for (int k = 0; k < adjI.Count; k++)
+                            {
+                                if (adjI[k].to == j) { alreadyLinked = true; break; }
+                            }
+                            if (alreadyLinked) continue;
+
+                            if (IsClearWalkLine(pi, roadNodes[j]))
+                            {
+                                float d = Mathf.Sqrt(dSq);
+                                roadAdj[i].Add(new RoadEdge { to = j, cost = d * 1.04f });
+                                roadAdj[j].Add(new RoadEdge { to = i, cost = d * 1.04f });
                             }
                         }
                     }
@@ -1124,7 +1234,7 @@ namespace RecifeVR
             int T(int th) => Mathf.Max(1, Mathf.RoundToInt(th * hs));
 
             // A. CANTO SUPERIOR DIREITO: Badge Claro de Locomoção/Câmera + Relógio HH:MM e Dia
-            float iconW = 122f * hs;
+            float iconW = 140f * hs;
             float iconH = 64f * hs;
             float marginR = 20f * hs;
             float marginT = 16f * hs;
@@ -1241,7 +1351,7 @@ namespace RecifeVR
             var cit = RecifeCitizenSystem.Instance;
             if (cit != null)
             {
-                Rect hudCard = new Rect(20f * hs, 16f * hs, 304f * hs, 96f * hs);
+                Rect hudCard = new Rect(20f * hs, 16f * hs, 336f * hs, 96f * hs);
                 DrawSolidRect(new Rect(hudCard.x - 2f, hudCard.y - 2f, hudCard.width + 4f, hudCard.height + 4f), Color.black);
                 DrawSolidRect(hudCard, new Color(0.05f, 0.07f, 0.10f, 0.88f));
 
@@ -1290,16 +1400,20 @@ namespace RecifeVR
                 }
             }
 
-            // B3. PROMPTS CONTEXTUAIS: INTERAÇÃO [E / X] (LIXO / CARANGUEJO / PRÉDIO) E ROUBO DE VEÍCULO [F]
+            // B3. PROMPTS CONTEXTUAIS: INTERAÇÃO [E / C / CLIQUE] (LIXO / CARANGUEJO / CASARÃO) E VEÍCULO [F]
             string interactPrompt = player.GetContextInteractionPromptText();
-            if (!string.IsNullOrEmpty(interactPrompt) && player.currentMode == RecifeVRPlayerController.LocomotionMode.Pedestre_1aPessoa_1_70m)
+            if (!string.IsNullOrEmpty(interactPrompt))
             {
-                Rect eBox = new Rect(20f * hs, nextPromptY, 326f * hs, 36f * hs);
-                DrawSolidRect(eBox, new Color(0.05f, 0.09f, 0.12f, 0.90f));
-                DrawSolidRect(new Rect(eBox.x, eBox.y, 4f * hs, eBox.height), new Color(0.28f, 0.92f, 0.52f, 1f));
+                float eBoxW = Mathf.Min(sw - 40f * hs, 540f * hs);
+                Rect eBox = new Rect(20f * hs, nextPromptY, eBoxW, 40f * hs);
+                DrawSolidRect(new Rect(eBox.x - 2f, eBox.y - 2f, eBox.width + 4f, eBox.height + 4f), Color.black);
+                DrawSolidRect(eBox, new Color(0.05f, 0.11f, 0.14f, 0.94f));
+                DrawSolidRect(new Rect(eBox.x, eBox.y, 5f * hs, eBox.height), new Color(0.28f, 0.96f, 0.54f, 1f));
+                GUIStyle eStyle = MakeStyle(S(14), FontStyle.Bold, TextAnchor.MiddleLeft);
+                eStyle.clipping = TextClipping.Clip;
                 DrawOutlinedText(new Rect(eBox.x + 12f * hs, eBox.y, eBox.width - 18f * hs, eBox.height),
-                    interactPrompt, MakeStyle(S(14), FontStyle.Bold, TextAnchor.MiddleLeft), COL_HUD_WHITE, 1);
-                nextPromptY = eBox.yMax + 5f * hs;
+                    interactPrompt, eStyle, new Color(0.95f, 1.0f, 0.92f, 1f), 1);
+                nextPromptY = eBox.yMax + 6f * hs;
             }
 
             string hijackPrompt = player.GetHijackPromptText();
@@ -1471,7 +1585,7 @@ namespace RecifeVR
                 for (int ri = 0; ri < revList.Count; ri++)
                 {
                     var bEntry = revList[ri];
-                    Vector2 bp = WorldToMinimapPx(bEntry.centerXZ, pPos, playerYawDeg, pivot, pxPerM);
+                    Vector2 bp = WorldToMinimapPx(bEntry.EntranceXZ, pPos, playerYawDeg, pivot, pxPerM);
                     bp.x = Mathf.Clamp(bp.x, pad, r.width - pad);
                     bp.y = Mathf.Clamp(bp.y, pad, r.height - pad);
                     Color bCol = bEntry.isRevitalized
@@ -1522,17 +1636,20 @@ namespace RecifeVR
             DrawSolidRect(new Rect(r.x + (segW + 2f) * 2f, barY, segW * fdMini, 5f), new Color(0.92f, 0.78f, 0.24f, 0.95f));
 
             float hsMini = Mathf.Clamp(Mathf.Min(Screen.width / 1280f, Screen.height / 720f), 0.46f, 1.15f);
-            int gpsFont = Mathf.Max(10, Mathf.RoundToInt(13f * hsMini));
+            int gpsFont = Mathf.Max(10, Mathf.RoundToInt(12f * hsMini));
             if (hasWaypoint)
             {
-                string gpsStr = $"GPS ({Mathf.RoundToInt(gpsRouteDistanceM)}m): {waypointLabel}";
+                string cleanLbl = waypointLabel.Replace("[REVITALIZAR] ", "").Replace("[OCIOSO] ", "").Trim();
+                string gpsStr = $"GPS ({Mathf.RoundToInt(gpsRouteDistanceM)}m): {cleanLbl}";
                 float bannerH = Mathf.Max(20f, 25f * hsMini);
-                float bannerW = Mathf.Min(Screen.width - r.x - 16f, Mathf.Max(r.width, 470f * hsMini));
+                float bannerW = Mathf.Min(Screen.width - r.x - 16f, Mathf.Max(340f, 520f * hsMini));
                 Rect gpsBg = new Rect(r.x - 2f, r.y - bannerH - 6f, bannerW, bannerH);
-                DrawSolidRect(gpsBg, new Color(0.05f, 0.06f, 0.11f, 0.86f));
+                DrawSolidRect(gpsBg, new Color(0.05f, 0.06f, 0.11f, 0.88f));
                 DrawSolidRect(new Rect(gpsBg.x, gpsBg.y, 3f, gpsBg.height), new Color(0.84f, 0.44f, 1.0f, 1f));
+                GUIStyle gSt = MakeStyle(gpsFont, FontStyle.Bold, TextAnchor.MiddleLeft);
+                gSt.clipping = TextClipping.Clip;
                 DrawOutlinedText(new Rect(gpsBg.x + 8f, gpsBg.y, gpsBg.width - 12f, gpsBg.height),
-                    gpsStr, MakeStyle(gpsFont, FontStyle.Bold, TextAnchor.MiddleLeft), new Color(0.90f, 0.68f, 1.0f, 1f), 1);
+                    gpsStr, gSt, new Color(0.92f, 0.72f, 1.0f, 1f), 1);
             }
             else
             {
@@ -1853,7 +1970,7 @@ namespace RecifeVR
                 for (int ri = 0; ri < rEntries.Count; ri++)
                 {
                     var re = rEntries[ri];
-                    Vector2 bp = mCenter + new Vector2(re.centerXZ.x - mapCamWorldXZ.x, -(re.centerXZ.y - mapCamWorldXZ.y)) * mapZoomPxPerM;
+                    Vector2 bp = mCenter + new Vector2(re.EntranceXZ.x - mapCamWorldXZ.x, -(re.EntranceXZ.y - mapCamWorldXZ.y)) * mapZoomPxPerM;
                     if (bp.x < 0 || bp.x > mapRect.width || bp.y < 0 || bp.y > mapRect.height) continue;
                     Color bCol = re.isRevitalized ? new Color(0.24f, 0.96f, 0.48f, 1f) : new Color(1.00f, 0.56f, 0.14f, 1f);
                     DrawSolidRect(new Rect(bp.x - 7f, bp.y - 7f, 14f, 14f), Color.black);
@@ -1944,13 +2061,13 @@ namespace RecifeVR
                     string st = re.isRevitalized ? "[OK]" : "[OCIOSO]";
                     DrawOutlinedText(new Rect(24f, rowY, listView.width - 68f, 28f), $"{st} {re.displayLabel}",
                         MakeStyle(12, FontStyle.Bold, TextAnchor.MiddleLeft), re.isRevitalized ? COL_VEH_GREEN : new Color(1f, 0.80f, 0.45f), 1);
-                    float distB = Vector2.Distance(pPos, re.centerXZ);
+                    float distB = Vector2.Distance(pPos, re.EntranceXZ);
                     DrawOutlinedText(new Rect(listView.width - 54f, rowY, 48f, 28f), $"{distB:F0}m", MakeStyle(12, FontStyle.Normal, TextAnchor.MiddleRight), COL_TEXT_IDLE, 1);
 
                     if (ev.type == EventType.MouseDown && ev.button == 0 && h)
                     {
-                        mapCamWorldXZ = re.centerXZ;
-                        SetWaypointAndComputeRoute(re.centerXZ, $"[REVITALIZAR] {re.displayLabel}");
+                        mapCamWorldXZ = re.EntranceXZ;
+                        SetWaypointAndComputeRoute(re.EntranceXZ, $"[REVITALIZAR] {re.displayLabel}");
                         PlaySfx(sfxSelect);
                         ev.Use();
                     }
@@ -2036,17 +2153,31 @@ namespace RecifeVR
             gpsRouteDistanceM = 0f;
             if (!hasWaypoint || player == null) return;
 
+            if (roadNodes != null && !graphCrosswalksBuilt && Time.frameCount > 0)
+                BuildPedestrianCrosswalksAndPlazaLinks();
+
             Vector2 startXZ = new Vector2(player.transform.position.x, player.transform.position.z);
+            float directDist = Vector2.Distance(startXZ, waypointXZ);
+
+            // Se já estiver na mesma rua/praça próxima com linha de visão livre (sem prédio no meio), traça linha direta sem dar voltas!
+            if (directDist <= 55f && IsClearWalkLine(startXZ, waypointXZ))
+            {
+                gpsRoutePoints.Add(startXZ);
+                gpsRoutePoints.Add(waypointXZ);
+                gpsRouteDistanceM = directDist;
+                return;
+            }
+
             if (roadNodes == null || roadNodes.Length == 0 || roadAdj == null)
             {
                 gpsRoutePoints.Add(startXZ);
                 gpsRoutePoints.Add(waypointXZ);
-                gpsRouteDistanceM = Vector2.Distance(startXZ, waypointXZ);
+                gpsRouteDistanceM = directDist;
                 return;
             }
 
-            int startIdx = FindNearestRoadNode(startXZ);
-            int goalIdx = FindNearestRoadNode(waypointXZ);
+            int startIdx = FindNearestVisibleOrCloseRoadNode(startXZ);
+            int goalIdx = FindNearestVisibleOrCloseRoadNode(waypointXZ);
             int n = roadNodes.Length;
 
             float[] dist = new float[n];
@@ -2055,7 +2186,6 @@ namespace RecifeVR
             for (int i = 0; i < n; i++) { dist[i] = float.MaxValue; prev[i] = -1; }
             dist[startIdx] = 0f;
 
-            // Dijkstra limpo (grafo tem ~650 nós: < 0.4ms em runtime!)
             for (int iter = 0; iter < n; iter++)
             {
                 int u = -1;
@@ -2080,29 +2210,59 @@ namespace RecifeVR
                 }
             }
 
-            gpsRoutePoints.Add(startXZ);
+            List<Vector2> rawRoute = new List<Vector2>();
+            rawRoute.Add(startXZ);
             if (prev[goalIdx] >= 0 || startIdx == goalIdx)
             {
                 List<int> rev = new List<int>();
                 for (int cur = goalIdx; cur >= 0; cur = prev[cur]) rev.Add(cur);
-                for (int i = rev.Count - 1; i >= 0; i--) gpsRoutePoints.Add(roadNodes[rev[i]]);
+                for (int i = rev.Count - 1; i >= 0; i--) rawRoute.Add(roadNodes[rev[i]]);
             }
-            gpsRoutePoints.Add(waypointXZ);
+            rawRoute.Add(waypointXZ);
+
+            // String-pulling leve (elimina "cotovelos" e desvios curtos <= 48m quando há visão limpa na mesma via/praça!)
+            int curPt = 0;
+            gpsRoutePoints.Add(rawRoute[0]);
+            while (curPt < rawRoute.Count - 1)
+            {
+                int nextPt = curPt + 1;
+                int maxLook = Mathf.Min(rawRoute.Count - 1, curPt + 6);
+                for (int cand = maxLook; cand > curPt + 1; cand--)
+                {
+                    if (Vector2.Distance(rawRoute[curPt], rawRoute[cand]) <= 48f &&
+                        IsClearWalkLine(rawRoute[curPt], rawRoute[cand]))
+                    {
+                        nextPt = cand;
+                        break;
+                    }
+                }
+                gpsRoutePoints.Add(rawRoute[nextPt]);
+                curPt = nextPt;
+            }
 
             for (int i = 0; i < gpsRoutePoints.Count - 1; i++)
                 gpsRouteDistanceM += Vector2.Distance(gpsRoutePoints[i], gpsRoutePoints[i + 1]);
         }
 
-        private int FindNearestRoadNode(Vector2 p)
+        private int FindNearestVisibleOrCloseRoadNode(Vector2 p)
         {
-            int best = 0;
-            float bestSq = float.MaxValue;
+            int bestVisible = -1;
+            float bestVisSq = float.MaxValue;
+            int bestAny = 0;
+            float bestAnySq = float.MaxValue;
+
             for (int i = 0; i < roadNodes.Length; i++)
             {
                 float dSq = (roadNodes[i] - p).sqrMagnitude;
-                if (dSq < bestSq) { bestSq = dSq; best = i; }
+                if (dSq < bestAnySq) { bestAnySq = dSq; bestAny = i; }
+                // Prefere sempre o nó da rua que está DO MESMO LADO da parede (com visão livre p/ a porta do casarão!)
+                if (dSq <= 42f * 42f && dSq < bestVisSq && IsClearWalkLine(p, roadNodes[i]))
+                {
+                    bestVisSq = dSq;
+                    bestVisible = i;
+                }
             }
-            return best;
+            return bestVisible >= 0 ? bestVisible : bestAny;
         }
 
         /// <summary>

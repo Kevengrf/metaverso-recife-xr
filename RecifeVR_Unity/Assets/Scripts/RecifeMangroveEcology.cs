@@ -56,6 +56,26 @@ namespace RecifeVR
             public float animPhase;
         }
 
+        private class VultureNpc
+        {
+            public Transform root;
+            public Transform headPivot;
+            public Transform leftWing;
+            public Transform rightWing;
+            public TextMesh labelMesh;
+            public Vector3 worldPos;
+            public string zoneName;
+            public int quoteCursor;
+        }
+
+        private class FishingSpotInfo
+        {
+            public string label;
+            public Vector3 pierPos;
+            public Vector3 waterBobberPos;
+            public Transform bobberTr;
+        }
+
         public const int MAX_LITTER_POOL = 180;
         public const int MAX_CRABS_POOL = 24;
         private const int FULL_POLLUTION_LITTER_COUNT = 135;
@@ -65,6 +85,24 @@ namespace RecifeVR
         public int activeStreetLitterCount = 0;
         public int activeMangroveLitterCount = 0;
         public int aliveCrabsCount = 0;
+        public int fishCaughtCount = 0;
+
+        // Diálogo ativo com o Urubu do Mangue ("Fui no mangue catar lixo, pegar caranguejo, conversar com urubu!")
+        private string activeVultureDialogSpeaker = "";
+        private string activeVultureDialogBody = "";
+        private float activeVultureDialogTimer = 0f;
+        private float fishingCooldownTimer = 0f;
+
+        private readonly List<VultureNpc> vultures = new List<VultureNpc>();
+        private readonly List<FishingSpotInfo> fishingSpots = new List<FishingSpotInfo>();
+        private Material matVultureBlack;
+        private Material matVultureHeadGrey;
+        private Material matWoodPost;
+        private Material matBambooRod;
+        private Material matBobberRed;
+        private AudioClip sfxFishCatch;
+        private AudioClip sfxVultureCroak;
+        private Texture2D dialogBgTex;
 
         public float GlobalPollutionNormalized =>
             Mathf.Clamp01((activeStreetLitterCount + activeMangroveLitterCount * 1.5f) / FULL_POLLUTION_LITTER_COUNT);
@@ -118,6 +156,7 @@ namespace RecifeVR
             InitProceduralAudio();
             PreallocateLitterPool();
             PreallocateCrabsPool();
+            BuildMangroveVulturesAndFishingSpots();
         }
 
         void Start()
@@ -140,6 +179,12 @@ namespace RecifeVR
             matCrabLegsPurple = MakeInstanced(lit, new Color(0.27f, 0.16f, 0.22f), 0.36f);
             matCrabBristlesRust = MakeInstanced(lit, new Color(0.54f, 0.26f, 0.11f), 0.22f);
             matCrabEyesDark = MakeInstanced(lit, new Color(0.08f, 0.08f, 0.09f), 0.80f);
+
+            matVultureBlack = MakeInstanced(lit, new Color(0.09f, 0.09f, 0.11f), 0.38f);
+            matVultureHeadGrey = MakeInstanced(lit, new Color(0.32f, 0.31f, 0.34f), 0.22f);
+            matWoodPost = MakeInstanced(lit, new Color(0.38f, 0.26f, 0.16f), 0.12f);
+            matBambooRod = MakeInstanced(lit, new Color(0.76f, 0.64f, 0.28f), 0.34f);
+            matBobberRed = MakeInstanced(lit, new Color(0.95f, 0.18f, 0.12f), 0.65f);
         }
 
         private Material MakeInstanced(Shader s, Color c, float smoothness)
@@ -155,6 +200,8 @@ namespace RecifeVR
             sfxPickupTrash = MakeToneClip("SFX_PickupTrash", 0.12f, 520f, 880f, 0.45f);
             sfxEatCrab = MakeToneClip("SFX_EatCrab", 0.20f, 340f, 620f, 0.55f);
             sfxSlipFall = MakeToneClip("SFX_SlipFall", 0.36f, 460f, 115f, 0.75f);
+            sfxFishCatch = MakeToneClip("SFX_FishCatch", 0.28f, 390f, 940f, 0.55f);
+            sfxVultureCroak = MakeToneClip("SFX_VultureTalk", 0.24f, 195f, 145f, 0.50f);
         }
 
         private AudioClip MakeToneClip(string name, float dur, float f0, float f1, float amp)
@@ -174,6 +221,151 @@ namespace RecifeVR
             AudioClip clip = AudioClip.Create(name, n, 1, sr, false);
             clip.SetData(data, 0);
             return clip;
+        }
+
+        private void BuildMangroveVulturesAndFishingSpots()
+        {
+            GameObject vRoot = new GameObject("Urubus_Do_Mangue_Manguetown");
+            vRoot.transform.SetParent(ecologyRoot, false);
+
+            (Vector3 pos, float yaw, string zone)[] vultureSpecs = new (Vector3, float, string)[]
+            {
+                (new Vector3(-191.5f, 0.15f, -157.5f),  25f, "Rua da Moeda (Chico Science)"),
+                (new Vector3(  22.2f, 0.15f,  -22.5f), -65f, "Orla do Marco Zero"),
+                (new Vector3(-348.0f, 0.15f, -112.0f),  80f, "Mangue Cais da Alfandega"),
+                (new Vector3(-303.5f, 0.15f,  114.0f),  95f, "Mangue Ponte Buarque"),
+                (new Vector3(-285.5f, 0.15f,  214.0f),  88f, "Mangue Cais do Apolo"),
+                (new Vector3(  -8.5f, 0.15f,  183.0f), 175f, "Praca do Arsenal / Bom Jesus")
+            };
+
+            for (int i = 0; i < vultureSpecs.Length; i++)
+            {
+                var sp = vultureSpecs[i];
+                GameObject holder = new GameObject($"Urubu_Mangue_{i + 1}");
+                holder.transform.SetParent(vRoot.transform, false);
+                holder.transform.position = sp.pos;
+                holder.transform.rotation = Quaternion.Euler(0f, sp.yaw, 0f);
+
+                // Estaca de madeira de mangue onde o urubu fica empoleirado (com colisor físico!)
+                GameObject post = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                post.name = "Estaca_Mangue";
+                post.transform.SetParent(holder.transform, false);
+                post.transform.localPosition = new Vector3(0f, 0.62f, 0f);
+                post.transform.localScale = new Vector3(0.22f, 0.62f, 0.22f);
+                post.GetComponent<Renderer>().sharedMaterial = matWoodPost;
+
+                Transform bird = new GameObject("Corpo_Urubu").transform;
+                bird.SetParent(holder.transform, false);
+                bird.localPosition = new Vector3(0f, 1.38f, 0f);
+
+                CreatePrimNoCollider(bird, "Torso", PrimitiveType.Sphere, new Vector3(0f, 0.06f, -0.03f), new Vector3(0.28f, 0.36f, 0.34f), matVultureBlack)
+                    .localRotation = Quaternion.Euler(24f, 0f, 0f);
+                CreatePrimNoCollider(bird, "Cauda", PrimitiveType.Cube, new Vector3(0f, -0.10f, -0.22f), new Vector3(0.16f, 0.05f, 0.24f), matVultureBlack)
+                    .localRotation = Quaternion.Euler(-22f, 0f, 0f);
+
+                Transform lWing = new GameObject("Asa_E").transform;
+                lWing.SetParent(bird, false);
+                lWing.localPosition = new Vector3(-0.14f, 0.08f, -0.02f);
+                CreatePrimNoCollider(lWing, "Penas_E", PrimitiveType.Cube, new Vector3(-0.04f, -0.06f, -0.03f), new Vector3(0.07f, 0.32f, 0.22f), matVultureBlack)
+                    .localRotation = Quaternion.Euler(18f, 0f, -10f);
+
+                Transform rWing = new GameObject("Asa_D").transform;
+                rWing.SetParent(bird, false);
+                rWing.localPosition = new Vector3(0.14f, 0.08f, -0.02f);
+                CreatePrimNoCollider(rWing, "Penas_D", PrimitiveType.Cube, new Vector3(0.04f, -0.06f, -0.03f), new Vector3(0.07f, 0.32f, 0.22f), matVultureBlack)
+                    .localRotation = Quaternion.Euler(18f, 0f, 10f);
+
+                Transform headPiv = new GameObject("Cabeca_Pivot").transform;
+                headPiv.SetParent(bird, false);
+                headPiv.localPosition = new Vector3(0f, 0.26f, 0.08f);
+                CreatePrimNoCollider(headPiv, "Pescoco", PrimitiveType.Cylinder, new Vector3(0f, -0.04f, -0.02f), new Vector3(0.09f, 0.07f, 0.09f), matVultureHeadGrey);
+                CreatePrimNoCollider(headPiv, "Cranio", PrimitiveType.Sphere, new Vector3(0f, 0.04f, 0.02f), new Vector3(0.13f, 0.12f, 0.15f), matVultureHeadGrey);
+                CreatePrimNoCollider(headPiv, "Bico_Curvo", PrimitiveType.Cube, new Vector3(0f, 0.02f, 0.12f), new Vector3(0.045f, 0.048f, 0.11f), matVultureHeadGrey)
+                    .localRotation = Quaternion.Euler(18f, 0f, 0f);
+
+                GameObject lblGo = new GameObject("Label_Urubu");
+                lblGo.transform.SetParent(holder.transform, false);
+                lblGo.transform.localPosition = new Vector3(0f, 2.02f, 0f);
+                lblGo.transform.localScale = Vector3.one * 0.032f;
+                TextMesh tm = lblGo.AddComponent<TextMesh>();
+                tm.fontSize = 32;
+                tm.fontStyle = FontStyle.Bold;
+                tm.anchor = TextAnchor.MiddleCenter;
+                tm.alignment = TextAlignment.Center;
+                tm.color = new Color(0.95f, 0.84f, 0.42f);
+                tm.text = "URUBU DO MANGUE\n[E / C] Conversar";
+
+                vultures.Add(new VultureNpc
+                {
+                    root = holder.transform,
+                    headPivot = headPiv,
+                    leftWing = lWing,
+                    rightWing = rWing,
+                    labelMesh = tm,
+                    worldPos = sp.pos,
+                    zoneName = sp.zone,
+                    quoteCursor = i
+                });
+            }
+
+            // Pontos de Pesca sinalizados na beira do Rio Capibaribe & Estuário
+            GameObject fRoot = new GameObject("Pontos_De_Pesca_Rio_Capibaribe");
+            fRoot.transform.SetParent(ecologyRoot, false);
+
+            (string lbl, Vector3 pier, Vector3 waterDir)[] fishSpecs = new (string, Vector3, Vector3)[]
+            {
+                ("Cais do Marco Zero",           new Vector3(  24.2f, 0.15f,   -4.5f), new Vector3( 1f, 0f,  0f)),
+                ("Orla Cais do Sertao",          new Vector3(  52.0f, 0.15f,  136.0f), new Vector3( 1f, 0f,  0f)),
+                ("Beira-Rio Sul / Rua da Moeda", new Vector3(-135.0f, 0.15f, -195.0f), new Vector3( 0f, 0f, -1f)),
+                ("Cais da Alfandega (Paco)",     new Vector3(-354.0f, 0.15f, -158.0f), new Vector3(-1f, 0f,  0f)),
+                ("Mangue Ponte Buarque",         new Vector3(-305.0f, 0.15f,  104.0f), new Vector3(-1f, 0f,  0f)),
+                ("Mangue Cais do Apolo",         new Vector3(-286.5f, 0.15f,  222.0f), new Vector3(-1f, 0f,  0f))
+            };
+
+            for (int i = 0; i < fishSpecs.Length; i++)
+            {
+                var fs = fishSpecs[i];
+                GameObject spotGo = new GameObject($"Ponto_Pesca_{i + 1}");
+                spotGo.transform.SetParent(fRoot.transform, false);
+                spotGo.transform.position = fs.pier;
+                spotGo.transform.rotation = Quaternion.LookRotation(fs.waterDir.normalized, Vector3.up);
+
+                GameObject bucket = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                bucket.name = "Balde_Pesca";
+                bucket.transform.SetParent(spotGo.transform, false);
+                bucket.transform.localPosition = new Vector3(0f, 0.22f, 0f);
+                bucket.transform.localScale = new Vector3(0.34f, 0.22f, 0.34f);
+                bucket.GetComponent<Renderer>().sharedMaterial = matBottlePet;
+
+                Transform rod = CreatePrimNoCollider(spotGo.transform, "Vara_De_Bambu", PrimitiveType.Cylinder,
+                    new Vector3(0.08f, 0.95f, 0.85f), new Vector3(0.035f, 1.35f, 0.035f), matBambooRod);
+                rod.localRotation = Quaternion.Euler(52f, 0f, 0f);
+
+                Vector3 bobPos = fs.pier + fs.waterDir.normalized * 3.4f;
+                bobPos.y = -0.18f;
+                Transform bobber = CreatePrimNoCollider(fRoot.transform, $"Boia_Pesca_{i + 1}", PrimitiveType.Sphere,
+                    bobPos, new Vector3(0.18f, 0.18f, 0.18f), matBobberRed);
+
+                GameObject fLbl = new GameObject("Placa_Pescaria");
+                fLbl.transform.SetParent(spotGo.transform, false);
+                fLbl.transform.localPosition = new Vector3(0f, 1.55f, 0f);
+                fLbl.transform.localScale = Vector3.one * 0.030f;
+                TextMesh ftm = fLbl.AddComponent<TextMesh>();
+                ftm.fontSize = 30;
+                ftm.fontStyle = FontStyle.Bold;
+                ftm.anchor = TextAnchor.MiddleCenter;
+                ftm.alignment = TextAlignment.Center;
+                ftm.color = new Color(0.45f, 0.92f, 1.0f);
+                ftm.text = "PONTO DE PESCA\n[E / J] Pescar Peixe";
+
+                fishingSpots.Add(new FishingSpotInfo
+                {
+                    label = fs.lbl,
+                    pierPos = fs.pier,
+                    waterBobberPos = bobPos,
+                    bobberTr = bobber
+                });
+            }
         }
 
         private void PreallocateLitterPool()
@@ -362,8 +554,18 @@ namespace RecifeVR
 
             float dt = Time.deltaTime;
             if (playerSlipCooldown > 0f) playerSlipCooldown -= dt;
+            if (fishingCooldownTimer > 0f) fishingCooldownTimer -= dt;
+            if (activeVultureDialogTimer > 0f) activeVultureDialogTimer -= dt;
 
-            // 1. Atualiza população e animação procedural dos caranguejos-uçá (culling por distância p/ Quest 3S)
+#if ENABLE_INPUT_SYSTEM
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && kb.jKey.wasPressedThisFrame)
+            {
+                TryFishAtWaterEdge(player.transform.position, allowAnywhereNearWater: true);
+            }
+#endif
+
+            // 1. Atualiza população e animação procedural dos caranguejos-uçá (SEMPRE ativos no manguezal!)
             crabPopulationTickTimer += dt;
             if (crabPopulationTickTimer >= 1.25f)
             {
@@ -371,24 +573,65 @@ namespace RecifeVR
                 SyncCrabPopulationWithMangroveHealth(forceImmediate: false);
             }
             UpdateCrabsAnimationAndMovement(player.transform.position, dt);
+            UpdateVulturesAndBobbersAnimation(player.transform.position, dt);
 
             // 2. Verifica escorregão e queda em acúmulo de lixo nas calçadas
             CheckPlayerSlipOnAccumulatedLitter(player);
+        }
+
+        private void UpdateVulturesAndBobbersAnimation(Vector3 playerPos, float dt)
+        {
+            float t = Time.time;
+            Camera cam = Camera.main;
+            for (int i = 0; i < vultures.Count; i++)
+            {
+                var v = vultures[i];
+                if (v.root == null) continue;
+                float dSq = (v.worldPos - playerPos).sqrMagnitude;
+                if (v.labelMesh != null)
+                {
+                    bool showLbl = dSq <= (18f * 18f);
+                    if (v.labelMesh.gameObject.activeSelf != showLbl)
+                        v.labelMesh.gameObject.SetActive(showLbl);
+                    if (showLbl && cam != null)
+                    {
+                        Vector3 look = v.labelMesh.transform.position - cam.transform.position;
+                        look.y = 0f;
+                        if (look.sqrMagnitude > 0.01f)
+                            v.labelMesh.transform.rotation = Quaternion.LookRotation(look.normalized, Vector3.up);
+                    }
+                }
+                if (dSq > 55f * 55f) continue;
+                if (v.headPivot != null)
+                    v.headPivot.localRotation = Quaternion.Euler(Mathf.Sin(t * 1.8f + i) * 10f, Mathf.Sin(t * 1.1f + i * 2.1f) * 32f, 0f);
+                float wingFlap = Mathf.Max(0f, Mathf.Sin(t * 2.4f + i * 1.7f) - 0.72f) * 45f;
+                if (v.leftWing != null) v.leftWing.localRotation = Quaternion.Euler(0f, 0f, -wingFlap);
+                if (v.rightWing != null) v.rightWing.localRotation = Quaternion.Euler(0f, 0f, wingFlap);
+            }
+
+            if (RecifeWaterSystem.Instance != null)
+            {
+                for (int i = 0; i < fishingSpots.Count; i++)
+                {
+                    var fs = fishingSpots[i];
+                    if (fs.bobberTr == null) continue;
+                    float wy = RecifeWaterSystem.Instance.GetWaterSurfaceY(fs.waterBobberPos.x, fs.waterBobberPos.z);
+                    fs.bobberTr.position = new Vector3(fs.waterBobberPos.x, wy + 0.03f, fs.waterBobberPos.z);
+                }
+            }
         }
 
         private void SyncCrabPopulationWithMangroveHealth(bool forceImmediate)
         {
             float mangPol = MangrovePollutionNormalized;
 
-            // Se o mangue estiver muito poluído (>= 70%), caranguejos morrem e param de dar spawn!
-            int desiredCrabs = (mangPol >= 0.70f)
-                ? 0
-                : Mathf.Clamp(Mathf.RoundToInt(MAX_CRABS_POOL * (1f - mangPol * 1.15f)), 0, MAX_CRABS_POOL);
+            // Os caranguejos-uçá ficam SEMPRE ativos no manguezal (mínimo 14 vivos mesmo com alguma sujeira, até 24 no mangue limpo!)
+            int desiredCrabs = Mathf.Clamp(Mathf.RoundToInt(Mathf.Lerp(MAX_CRABS_POOL, 14f, mangPol)), 14, MAX_CRABS_POOL);
 
             if (forceImmediate)
-                desiredCrabs = Mathf.Max(desiredCrabs, 18);
+                desiredCrabs = Mathf.Max(desiredCrabs, 20);
 
-            if (aliveCrabsCount < desiredCrabs && mangPol < 0.70f)
+            if (aliveCrabsCount < desiredCrabs)
             {
                 int toSpawn = forceImmediate ? (desiredCrabs - aliveCrabsCount) : 1;
                 for (int i = 0; i < crabsPool.Count && toSpawn > 0; i++)
@@ -492,7 +735,8 @@ namespace RecifeVR
         {
             if (playerSlipCooldown > 0f || player.IsSlipping) return;
             if (player.currentMode != RecifeVRPlayerController.LocomotionMode.Pedestre_1aPessoa_1_70m) return;
-            if (player.isSwimming || player.CurrentPlanarSpeed < 2.2f) return;
+            // Só escorrega se passar correndo em alta velocidade (> 5.6 m/s) sobre um monte grande, permitindo caminhar até o lixo para limpá-lo!
+            if (player.isSwimming || player.CurrentPlanarSpeed < 5.6f) return;
 
             Vector3 p = player.transform.position;
             int nearbyClusterCount = 0;
@@ -605,26 +849,58 @@ namespace RecifeVR
         /// </summary>
         public string GetNearbyEcologyPrompt(Vector3 playerPos)
         {
-            if (FindNearestCrabIndex(playerPos, 2.65f) >= 0)
-                return "[E / X] Comer Caranguejo-Uca (+Vida)";
+            if (RecifeMysteryInvestigation.Instance != null)
+            {
+                string cluePrompt = RecifeMysteryInvestigation.Instance.GetNearbyCluePrompt(playerPos);
+                if (!string.IsNullOrEmpty(cluePrompt))
+                    return cluePrompt;
+            }
 
-            int litterIdx = FindNearestLitterIndex(playerPos, 2.65f);
+            if (FindNearestVultureIndex(playerPos, 4.6f) >= 0)
+                return "APERTE [E], [C] OU CLIQUE: Conversar com o Urubu do Mangue";
+
+            if (FindNearestCrabIndex(playerPos, 3.8f) >= 0)
+                return "APERTE [E], [C] OU CLIQUE: Cacar e Comer Caranguejo-Uca (+48% Saciedade | +22 Vida)";
+
+            if (FindNearestFishingSpotIndex(playerPos, 5.2f) >= 0 || IsNearRiverEdgeForFishing(playerPos))
+                return "APERTE [E], [J] OU CLIQUE: Pescar Peixe no Rio Capibaribe (+45% Saciedade | +18 Vida)";
+
+            int litterIdx = FindNearestLitterIndex(playerPos, 4.5f);
             if (litterIdx >= 0)
             {
-                bool mang = litterPool[litterIdx].inMangrove;
-                return mang ? "[E / X] Limpar Lixo do Mangue (+Cidadao)" : "[E / X] Catar Lixo da Rua (+Cidadao)";
+                var it = litterPool[litterIdx];
+                if (it.ownerBuildingOsmId != 0 && RecifeBuildingRevitalizer.Instance != null)
+                {
+                    int rem = CountActiveLitterForBuilding(it.ownerBuildingOsmId);
+                    return $"PASSO 1/2 — APERTE [E], [C] OU CLIQUE: Retirar escombros da ruina (faltam {rem})";
+                }
+                bool mang = it.inMangrove;
+                return mang
+                    ? "APERTE [E], [C] OU CLIQUE: Limpar Lixo do Mangue (+Bom Cidadao)"
+                    : "APERTE [E], [C] OU CLIQUE: Coletar Lixo da Rua (+Bom Cidadao)";
             }
             return null;
         }
 
         /// <summary>
-        /// Tenta interagir com caranguejo-uçá ou lixo próximo (retorna true se consumiu a ação).
-        /// Coleta até 3 itens de lixo de uma vez num raio curto para tornar a limpeza fluida e gostosa!
+        /// Tenta interagir com Pista do Mistério, Urubu, Caranguejo-Uçá, Pescaria ou Lixo próximo.
         /// </summary>
         public bool TryInteractWithEcology(Vector3 playerPos)
         {
-            // 1. Prioridade: Caranguejo-uçá próximo (se vida < 99 ou fome > 18)
-            int crabIdx = FindNearestCrabIndex(playerPos, 2.65f);
+            // 0. Pista / Escritura do Modo Mistério
+            if (RecifeMysteryInvestigation.Instance != null && RecifeMysteryInvestigation.Instance.TryCollectNearbyClue(playerPos))
+                return true;
+
+            // 1. Conversar com o Urubu do Mangue ("Fui no mangue catar lixo, pegar caranguejo, conversar com urubu!")
+            int vultIdx = FindNearestVultureIndex(playerPos, 4.6f);
+            if (vultIdx >= 0)
+            {
+                TalkToVulture(vultures[vultIdx]);
+                return true;
+            }
+
+            // 2. Prioridade: Caranguejo-uçá próximo
+            int crabIdx = FindNearestCrabIndex(playerPos, 3.8f);
             if (crabIdx >= 0)
             {
                 var crab = crabsPool[crabIdx];
@@ -639,23 +915,30 @@ namespace RecifeVR
                     RecifeCitizenSystem.Instance.HealAndFeedFromCrab(22f, 48f);
 
                 if (RecifeGtaSaHudAndMenu.Instance != null)
-                    RecifeGtaSaHudAndMenu.Instance.ShowHudToast("Caranguejo-Uca fresquinho! (+22 VIDA | Fome saciada)");
+                    RecifeGtaSaHudAndMenu.Instance.ShowHudToast("Caranguejo-Uca cacado no mangue! (+48% SACIEDADE | +22 VIDA)");
 
                 return true;
             }
 
-            // 2. Coleta de lixo (rua, fachada ociosa ou mangue)
-            int firstIdx = FindNearestLitterIndex(playerPos, 2.75f);
+            // 3. Pescaria em Ponto de Pesca (se não houver lixo de fachada muito mais perto)
+            int litterClose = FindNearestLitterIndex(playerPos, 3.0f);
+            if (litterClose < 0 && TryFishAtWaterEdge(playerPos, allowAnywhereNearWater: true))
+            {
+                return true;
+            }
+
+            // 4. Coleta de lixo (rua, fachada ociosa ou mangue) com raio confortável de 4.5m
+            int firstIdx = FindNearestLitterIndex(playerPos, 4.5f);
             if (firstIdx >= 0)
             {
                 int collectedNow = 0;
                 bool anyMangrove = false;
                 long touchedBuilding = 0;
 
-                // Coleta o item alvo + até 2 vizinhos colados (< 1.9m) num único toque
-                for (int pass = 0; pass < 3; pass++)
+                // Coleta o item alvo + até 4 vizinhos próximos (< 3.8m) num único comando!
+                for (int pass = 0; pass < 5; pass++)
                 {
-                    int idx = (pass == 0) ? firstIdx : FindNearestLitterIndex(playerPos, 1.95f);
+                    int idx = (pass == 0) ? firstIdx : FindNearestLitterIndex(playerPos, 3.8f);
                     if (idx < 0) break;
 
                     var item = litterPool[idx];
@@ -715,6 +998,161 @@ namespace RecifeVR
                 }
             }
             return best;
+        }
+
+        private int FindNearestVultureIndex(Vector3 pos, float maxRadius)
+        {
+            float bestSq = maxRadius * maxRadius;
+            int best = -1;
+            for (int i = 0; i < vultures.Count; i++)
+            {
+                float dx = vultures[i].worldPos.x - pos.x;
+                float dz = vultures[i].worldPos.z - pos.z;
+                float dSq = dx * dx + dz * dz;
+                if (dSq < bestSq) { bestSq = dSq; best = i; }
+            }
+            return best;
+        }
+
+        private int FindNearestFishingSpotIndex(Vector3 pos, float maxRadius)
+        {
+            float bestSq = maxRadius * maxRadius;
+            int best = -1;
+            for (int i = 0; i < fishingSpots.Count; i++)
+            {
+                float dx = fishingSpots[i].pierPos.x - pos.x;
+                float dz = fishingSpots[i].pierPos.z - pos.z;
+                float dSq = dx * dx + dz * dz;
+                if (dSq < bestSq) { bestSq = dSq; best = i; }
+            }
+            return best;
+        }
+
+        private bool IsNearRiverEdgeForFishing(Vector3 pos)
+        {
+            if (RecifeWaterSystem.Instance == null) return false;
+            Vector3[] probes = new Vector3[]
+            {
+                new Vector3( 3.6f, -0.35f,  0f),
+                new Vector3(-3.6f, -0.35f,  0f),
+                new Vector3( 0f,   -0.35f,  3.6f),
+                new Vector3( 0f,   -0.35f, -3.6f)
+            };
+            for (int i = 0; i < probes.Length; i++)
+            {
+                if (RecifeWaterSystem.Instance.IsInWater(pos + probes[i], out _))
+                    return true;
+            }
+            return false;
+        }
+
+        public bool TryFishAtWaterEdge(Vector3 playerPos, bool allowAnywhereNearWater)
+        {
+            if (fishingCooldownTimer > 0f) return false;
+
+            int spotIdx = FindNearestFishingSpotIndex(playerPos, 5.5f);
+            bool nearEdge = allowAnywhereNearWater && IsNearRiverEdgeForFishing(playerPos);
+            if (spotIdx < 0 && !nearEdge) return false;
+
+            fishingCooldownTimer = 1.15f;
+            fishCaughtCount++;
+
+            Vector3 splashPos = (spotIdx >= 0) ? fishingSpots[spotIdx].waterBobberPos : (playerPos + Vector3.right * 2.5f);
+            if (RecifeWaterSystem.Instance != null)
+                RecifeWaterSystem.Instance.TriggerSplash(splashPos, 1.1f, loudSplash: true);
+
+            if (sfxFishCatch != null)
+                AudioSource.PlayClipAtPoint(sfxFishCatch, playerPos + Vector3.up * 1.0f, 0.85f);
+
+            string[] recifeFishes = { "Camorim (Robalo) do Capibaribe", "Tainha Fresca do Estuario", "Cioba do Arrecife", "Carapeba Prateada" };
+            string caughtName = recifeFishes[fishCaughtCount % recifeFishes.Length];
+
+            if (RecifeCitizenSystem.Instance != null)
+                RecifeCitizenSystem.Instance.HealAndFeedFromFish(18f, 45f);
+
+            if (RecifeGtaSaHudAndMenu.Instance != null)
+                RecifeGtaSaHudAndMenu.Instance.ShowHudToast($"Pescou e comeu {caughtName}! (+45% SACIEDADE | +18 VIDA)");
+
+            return true;
+        }
+
+        private void TalkToVulture(VultureNpc v)
+        {
+            if (sfxVultureCroak != null)
+                AudioSource.PlayClipAtPoint(sfxVultureCroak, v.worldPos + Vector3.up * 1.4f, 0.85f);
+
+            if (RecifeCitizenSystem.Instance != null)
+                RecifeCitizenSystem.Instance.ModifyCitizenIndex(6f, false);
+
+            activeVultureDialogSpeaker = $"URUBU DO MANGUE — {v.zoneName.ToUpperInvariant()}";
+
+            if (RecifeMysteryInvestigation.Instance != null &&
+                RecifeGameModeManager.Instance != null &&
+                RecifeGameModeManager.Instance.currentMode == RecifeGameModeManager.GameMode.Misterio)
+            {
+                string clueAdvice = RecifeMysteryInvestigation.Instance.GetVultureHintForCurrentClue();
+                if (!string.IsNullOrEmpty(clueAdvice))
+                {
+                    activeVultureDialogBody = clueAdvice;
+                    activeVultureDialogTimer = 9.0f;
+                    return;
+                }
+            }
+
+            string[] mangueQuotes = new string[]
+            {
+                "\"Fui no mangue catar lixo, pegar caranguejo, conversar com urubu...\" — Quando bater a fome, desca nas margens oeste (Cais do Apolo / Alfandega) p/ cacar caranguejo-uca ou pesque na beira do cais com [E] ou [J]!",
+                "\"Da lama ao caos, do caos a lama: um caranguejo com cerebro!\" — Cada ruina abandonada que voce limpa e restaura com placa de VENDE-SE abre espaco para um novo Recife!",
+                "\"O Capibaribe respira pela mare!\" — Os peixes Camorim e Tainha estao pulando perto das boias vermelhas na beira do cais. Chegue na borda d'agua e aperte [E] ou [J] para pescar!",
+                "\"La de cima eu vejo tudo na ilha!\" — Experimente abrir a Camera CTTU [H] em qualquer rua: ela sintoniza automaticamente a camera mais perto de voce!"
+            };
+            activeVultureDialogBody = mangueQuotes[v.quoteCursor % mangueQuotes.Length];
+            v.quoteCursor++;
+            activeVultureDialogTimer = 8.0f;
+        }
+
+        void OnGUI()
+        {
+            if (UnityEngine.XR.XRSettings.isDeviceActive || activeVultureDialogTimer <= 0f) return;
+            var player = RecifeVRPlayerController.Instance;
+            if (player == null || !player.isGameActive) return;
+
+            if (dialogBgTex == null)
+            {
+                dialogBgTex = new Texture2D(1, 1);
+                dialogBgTex.SetPixel(0, 0, new Color(0.05f, 0.06f, 0.09f, 0.94f));
+                dialogBgTex.Apply();
+            }
+
+            float hs = Mathf.Clamp(Mathf.Min(Screen.width / 1280f, Screen.height / 720f), 0.50f, 1.15f);
+            float boxW = Mathf.Min(Screen.width - 40f, 640f * hs);
+            float boxH = Mathf.Max(76f, 98f * hs);
+            Rect box = new Rect((Screen.width - boxW) * 0.5f, Screen.height - boxH - 52f * hs, boxW, boxH);
+
+            GUI.DrawTexture(box, dialogBgTex);
+            Color prev = GUI.color;
+            GUI.color = new Color(0.95f, 0.72f, 0.22f, 1f);
+            GUI.DrawTexture(new Rect(box.x, box.y, box.width, 3f), Texture2D.whiteTexture);
+            GUI.color = prev;
+
+            GUIStyle headSt = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = Mathf.Max(11, Mathf.RoundToInt(14f * hs)),
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleLeft
+            };
+            headSt.normal.textColor = new Color(0.98f, 0.78f, 0.28f);
+            GUI.Label(new Rect(box.x + 14f, box.y + 6f, box.width - 28f, 22f), $"URUBU DO MANGUE // {activeVultureDialogSpeaker}", headSt);
+
+            GUIStyle bodySt = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = Mathf.Max(10, Mathf.RoundToInt(13f * hs)),
+                fontStyle = FontStyle.Normal,
+                wordWrap = true,
+                alignment = TextAnchor.UpperLeft
+            };
+            bodySt.normal.textColor = new Color(0.93f, 0.95f, 0.97f);
+            GUI.Label(new Rect(box.x + 14f, box.y + 28f, box.width - 28f, box.height - 34f), activeVultureDialogBody, bodySt);
         }
 
         private int FindNearestCrabIndex(Vector3 pos, float maxRadius)
