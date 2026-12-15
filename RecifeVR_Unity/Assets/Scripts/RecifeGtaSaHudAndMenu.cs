@@ -38,7 +38,10 @@ namespace RecifeVR
             CityExplore = 6,
             Map = 7,
             ConfirmReset = 8,
-            ConfirmQuit = 9
+            ConfirmQuit = 9,
+            GameModeSelect = 10,
+            RevitalizeChoice = 11,
+            Results = 12
         }
 
         [Header("Preferências HUD & Vídeo (GTA SA)")]
@@ -50,7 +53,9 @@ namespace RecifeVR
 
         private RecifeVRPlayerController player;
         private readonly Stack<MenuPage> pageStack = new Stack<MenuPage>();
-        private MenuPage currentPage = MenuPage.MainMenu;
+        private MenuPage currentPage = MenuPage.GameModeSelect;
+        private bool forceSpecialPageOnPause = false;
+        private MenuPage pendingForcedPage = MenuPage.GameModeSelect;
         private int selectedIndex = 0;
         private int lastHoveredIndex = -1;
 
@@ -126,6 +131,11 @@ namespace RecifeVR
         private TextMesh vrHudClockText;
         private TextMesh vrHudModeText;
         private TextMesh vrHudZoneText;
+        private TextMesh vrHudTimerText;
+        private TextMesh vrHudBarsText;
+        private Transform vrHpBarFill;
+        private Transform vrCitizenBarFill;
+        private Renderer vrCitizenBarRenderer;
         private GameObject vrRadarRoot;
         private Renderer vrRadarBgRenderer;
         private Transform[] vrRadarBlips;
@@ -254,6 +264,43 @@ namespace RecifeVR
 
             vrHudModeText = CreateVrText(vrHudRoot.transform, "VR_ModeBadge", new Vector3(0.62f, 0.35f, -0.006f), 0.014f, 24, TextAnchor.MiddleCenter, TextAlignment.Center, COL_TEXT_ACTIVE);
             vrHudClockText = CreateVrText(vrHudRoot.transform, "VR_Clock", new Vector3(0.51f, 0.35f, -0.006f), 0.017f, 28, TextAnchor.MiddleRight, TextAlignment.Right, COL_HUD_WHITE);
+
+            // Topo Central VR: Cronômetro do Modo MISTÉRIO
+            vrHudTimerText = CreateVrText(vrHudRoot.transform, "VR_MysteryTimer", new Vector3(0f, 0.37f, -0.006f), 0.020f, 30, TextAnchor.MiddleCenter, TextAlignment.Center, COL_HUD_WHITE);
+
+            // Topo Esquerdo VR: Barras Duplas (Vida + Bom Cidadão)
+            GameObject hpBg = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            hpBg.transform.SetParent(vrHudRoot.transform, false);
+            hpBg.transform.localPosition = new Vector3(-0.52f, 0.37f, 0f);
+            hpBg.transform.localScale = new Vector3(0.32f, 0.028f, 1f);
+            Destroy(hpBg.GetComponent<Collider>());
+            hpBg.GetComponent<Renderer>().sharedMaterial = new Material(unlitTex) { color = new Color(0.05f, 0.07f, 0.10f, 0.88f) };
+
+            GameObject hpFill = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            hpFill.transform.SetParent(vrHudRoot.transform, false);
+            hpFill.transform.localPosition = new Vector3(-0.52f, 0.37f, -0.004f);
+            hpFill.transform.localScale = new Vector3(0.31f, 0.020f, 1f);
+            Destroy(hpFill.GetComponent<Collider>());
+            hpFill.GetComponent<Renderer>().sharedMaterial = new Material(unlitCol) { color = new Color(0.24f, 0.82f, 0.38f, 1f) };
+            vrHpBarFill = hpFill.transform;
+
+            GameObject citBg = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            citBg.transform.SetParent(vrHudRoot.transform, false);
+            citBg.transform.localPosition = new Vector3(-0.52f, 0.325f, 0f);
+            citBg.transform.localScale = new Vector3(0.32f, 0.028f, 1f);
+            Destroy(citBg.GetComponent<Collider>());
+            citBg.GetComponent<Renderer>().sharedMaterial = new Material(unlitTex) { color = new Color(0.05f, 0.07f, 0.10f, 0.88f) };
+
+            GameObject citFill = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            citFill.transform.SetParent(vrHudRoot.transform, false);
+            citFill.transform.localPosition = new Vector3(-0.52f, 0.325f, -0.004f);
+            citFill.transform.localScale = new Vector3(0.31f, 0.020f, 1f);
+            Destroy(citFill.GetComponent<Collider>());
+            vrCitizenBarRenderer = citFill.GetComponent<Renderer>();
+            vrCitizenBarRenderer.sharedMaterial = new Material(unlitCol) { color = new Color(0.22f, 0.72f, 0.96f, 1f) };
+            vrCitizenBarFill = citFill.transform;
+
+            vrHudBarsText = CreateVrText(vrHudRoot.transform, "VR_DualBarsLabel", new Vector3(-0.68f, 0.39f, -0.008f), 0.011f, 20, TextAnchor.UpperLeft, TextAlignment.Left, COL_HUD_WHITE);
 
             // Canto Inferior Direito: Nome da Região / Rua e Veículo
             vrHudZoneText = CreateVrText(vrHudRoot.transform, "VR_Zone", new Vector3(0.68f, -0.34f, -0.006f), 0.016f, 26, TextAnchor.LowerRight, TextAlignment.Right, COL_ZONE_GOLD);
@@ -400,6 +447,39 @@ namespace RecifeVR
             openMapOnNextPause = true;
         }
 
+        public void ShowHudToast(string msg, float durationSec = 3.6f)
+        {
+            displayedVehicleName = msg;
+            vehicleFadeTimer = durationSec;
+        }
+
+        public void SetGpsTarget(Vector2 targetXZ, string label)
+        {
+            if (gtaMapTex == null || roadNodes == null) LoadGtaVMapAndGraph();
+            SetWaypointAndComputeRoute(targetXZ, label);
+        }
+
+        public void ClearWaypointPublic()
+        {
+            ClearWaypoint();
+        }
+
+        public void OpenRevitalizeChoiceMenu()
+        {
+            pendingForcedPage = MenuPage.RevitalizeChoice;
+            forceSpecialPageOnPause = true;
+            selectedIndex = 0;
+            if (player != null) player.ShowStartMenu();
+        }
+
+        public void OpenResultsScreen()
+        {
+            pendingForcedPage = MenuPage.Results;
+            forceSpecialPageOnPause = true;
+            selectedIndex = 0;
+            if (player != null) player.ShowStartMenu();
+        }
+
         private void LoadGtaVMapAndGraph()
         {
             if (gtaMapTex == null) gtaMapTex = Resources.Load<Texture2D>("RecifeGTAV_Map");
@@ -484,10 +564,12 @@ namespace RecifeVR
             if (player.isGameActive)
             {
                 UpdateZoneAndVehiclePopups();
+                // No modo MISTÉRIO, só limpa o waypoint se não restar prédio pendente ou ao revitalizar
                 if (hasWaypoint)
                 {
                     Vector2 pXZ = new Vector2(player.transform.position.x, player.transform.position.z);
-                    if (Vector2.Distance(pXZ, waypointXZ) < 14f)
+                    bool keepForRevitalize = waypointLabel != null && waypointLabel.StartsWith("[REVITALIZAR]");
+                    if (!keepForRevitalize && Vector2.Distance(pXZ, waypointXZ) < 14f)
                     {
                         hasWaypoint = false;
                         gpsRoutePoints.Clear();
@@ -515,7 +597,20 @@ namespace RecifeVR
             }
             else
             {
-                if (openMapOnNextPause)
+                var gm = RecifeGameModeManager.Instance;
+                if (forceSpecialPageOnPause)
+                {
+                    forceSpecialPageOnPause = false;
+                    pageStack.Clear();
+                    currentPage = pendingForcedPage;
+                    selectedIndex = 0;
+                }
+                else if (gm != null && !gm.HasSelectedMode && currentPage != MenuPage.GameModeSelect && pageStack.Count == 0)
+                {
+                    currentPage = MenuPage.GameModeSelect;
+                    selectedIndex = 0;
+                }
+                else if (openMapOnNextPause)
                 {
                     openMapOnNextPause = false;
                     pageStack.Clear();
@@ -526,6 +621,8 @@ namespace RecifeVR
                 if (isVR) HandleVrAndGamepadMenuInputs();
                 else
                 {
+                    if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None;
+                    if (!Cursor.visible) Cursor.visible = true;
                     HandleMenuKeyboardAndMouseBack();
                     HandleVrAndGamepadMenuInputs(); // Permite navegar o menu GTA SA também com Joystick Xbox no PC/Mac!
                 }
@@ -706,6 +803,49 @@ namespace RecifeVR
                         zOut += displayedZoneName;
                     vrHudZoneText.text = zOut;
 
+                    // Barras Duplas (Vida + Bom Cidadão) e Cronômetro do Modo MISTÉRIO no Meta Quest 3S
+                    var cit = RecifeCitizenSystem.Instance;
+                    var gm = RecifeGameModeManager.Instance;
+                    if (cit != null && vrHpBarFill != null && vrCitizenBarFill != null)
+                    {
+                        float hpN = Mathf.Clamp01(cit.health / 100f);
+                        float ctN = Mathf.Clamp01(cit.citizenIndex / 100f);
+                        vrHpBarFill.localScale = new Vector3(0.31f * Mathf.Max(0.01f, hpN), 0.020f, 1f);
+                        vrHpBarFill.localPosition = new Vector3(-0.52f - 0.155f * (1f - hpN), 0.37f, -0.004f);
+
+                        vrCitizenBarFill.localScale = new Vector3(0.31f * Mathf.Max(0.01f, ctN), 0.020f, 1f);
+                        vrCitizenBarFill.localPosition = new Vector3(-0.52f - 0.155f * (1f - ctN), 0.325f, -0.004f);
+                        if (vrCitizenBarRenderer != null)
+                        {
+                            vrCitizenBarRenderer.sharedMaterial.color = cit.isCitizenCriticalActive
+                                ? new Color(0.95f, 0.22f, 0.20f, 1f)
+                                : new Color(0.22f, 0.72f, 0.96f, 1f);
+                        }
+                        if (vrHudBarsText != null)
+                        {
+                            string warn = !string.IsNullOrEmpty(cit.lastStatusWarning) ? $"\n<color=#FF6655>{cit.lastStatusWarning}</color>" : "";
+                            vrHudBarsText.text = $"VIDA {Mathf.RoundToInt(cit.health)}%\n\nCIDADAO {Mathf.RoundToInt(cit.citizenIndex)}%{warn}";
+                        }
+                    }
+
+                    if (vrHudTimerText != null)
+                    {
+                        if (gm != null && gm.IsTimedMysteryMode)
+                        {
+                            string col = gm.remainingTimeSec <= 60f ? "#FF4444" : "#FFE66D";
+                            string bonus = gm.bonusFlashTimer > 0f ? $"  <color=#55FF88>{gm.bonusFlashText}</color>" : "";
+                            vrHudTimerText.text = $"<color={col}>MISTERIO  {gm.GetFormattedTimer()}</color>{bonus}\n<size=17>PREDIOS: {gm.buildingsRevitalizedCount}/{gm.totalTargetBuildings}</size>";
+                        }
+                        else if (gm != null && gm.currentMode == RecifeGameModeManager.GameMode.Caos)
+                        {
+                            vrHudTimerText.text = $"<size=18><color=#8CB5C9>MODO CAOS  •  PREDIOS: {gm.buildingsRevitalizedCount}/{gm.totalTargetBuildings}</color></size>";
+                        }
+                        else
+                        {
+                            vrHudTimerText.text = "";
+                        }
+                    }
+
                     // Radar Circular VR giratório
                     if (vrRadarRoot != null)
                     {
@@ -874,9 +1014,24 @@ namespace RecifeVR
                 {
                     AdjustCurrentOption(-1);
                 }
-                else if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
+                else if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)
                 {
                     ActivateCurrentOption();
+                }
+                else if (currentPage == MenuPage.GameModeSelect || currentPage == MenuPage.RevitalizeChoice)
+                {
+                    int quickIdx = -1;
+                    if (kb.digit1Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame) quickIdx = 0;
+                    else if (kb.digit2Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame) quickIdx = 1;
+                    else if (kb.digit3Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame) quickIdx = 2;
+                    else if (kb.digit4Key.wasPressedThisFrame || kb.numpad4Key.wasPressedThisFrame) quickIdx = 3;
+                    else if (kb.digit5Key.wasPressedThisFrame || kb.numpad5Key.wasPressedThisFrame) quickIdx = 4;
+
+                    if (quickIdx >= 0 && quickIdx < count)
+                    {
+                        selectedIndex = quickIdx;
+                        ActivateCurrentOption();
+                    }
                 }
             }
 
@@ -899,6 +1054,29 @@ namespace RecifeVR
 
         private void PopPageOrResume()
         {
+            var gm = RecifeGameModeManager.Instance;
+            if (currentPage == MenuPage.GameModeSelect && gm != null && !gm.HasSelectedMode)
+            {
+                // Antes de escolher o modo inicial (MISTÉRIO ou CAOS), não fecha o menu sem seleção
+                return;
+            }
+            if (currentPage == MenuPage.Results)
+            {
+                PlaySfx(sfxBack);
+                pageStack.Clear();
+                currentPage = MenuPage.GameModeSelect;
+                selectedIndex = 0;
+                return;
+            }
+            if (currentPage == MenuPage.RevitalizeChoice)
+            {
+                PlaySfx(sfxBack);
+                pageStack.Clear();
+                currentPage = MenuPage.MainMenu;
+                if (player != null) player.ResumeGame();
+                return;
+            }
+
             PlaySfx(sfxBack);
             if (pageStack.Count > 0)
             {
@@ -941,97 +1119,211 @@ namespace RecifeVR
         {
             float sw = Screen.width;
             float sh = Screen.height;
+            float hs = Mathf.Clamp(Mathf.Min(sw / 1280f, sh / 720f), 0.46f, 1.15f);
+            int S(int px) => Mathf.Max(8, Mathf.RoundToInt(px * hs));
+            int T(int th) => Mathf.Max(1, Mathf.RoundToInt(th * hs));
 
-            // A. CANTO SUPERIOR DIREITO: Quadrado de Modo + Relógio HH:MM
-            float iconSize = 66f;
-            float marginR = 26f;
-            float marginT = 20f;
-            Rect iconBox = new Rect(sw - marginR - iconSize, marginT, iconSize, iconSize);
+            // A. CANTO SUPERIOR DIREITO: Badge Claro de Locomoção/Câmera + Relógio HH:MM e Dia
+            float iconW = 122f * hs;
+            float iconH = 64f * hs;
+            float marginR = 20f * hs;
+            float marginT = 16f * hs;
+            Rect iconBox = new Rect(sw - marginR - iconW, marginT, iconW, iconH);
 
-            // Caixa quadrada plana com borda preta espessa (estilo ícone de arma GTA SA)
-            DrawSolidRect(new Rect(iconBox.x - 3, iconBox.y - 3, iconBox.width + 6, iconBox.height + 6), Color.black);
-            DrawSolidRect(iconBox, new Color(0.08f, 0.11f, 0.15f, 0.85f));
+            DrawSolidRect(new Rect(iconBox.x - 2f, iconBox.y - 2f, iconBox.width + 4f, iconBox.height + 4f), Color.black);
+            DrawSolidRect(iconBox, new Color(0.08f, 0.11f, 0.15f, 0.90f));
 
             int modeIdx = player.GetExplorationModeIndex();
             bool isCapySkin = player.IsCapybaraSkinActive();
             bool isTralaSkin = player.IsTralaleroSkinActive();
-            string pedLabel = player.isSwimming ? "NADO" : (isTralaSkin ? "TRAL" : (isCapySkin ? (player.isQuadrupedMode ? "CAP4" : "CAP") : "PED"));
+            string pedLabel = player.isSwimming ? "NADANDO" : (isTralaSkin ? "TRALALERO" : (isCapySkin ? "CAPIVARA" : "A PE"));
+            string pedSub = player.isSwimming ? "RIO [V]" : (isCapySkin && player.isQuadrupedMode ? "4 PATAS [G]" : (modeIdx == 1 ? "3ª PESSOA [P]" : "1ª PESSOA [V]"));
             string modeTag = modeIdx switch
             {
                 0 => pedLabel,
                 1 => pedLabel,
-                2 => "CAR",
-                3 => "CAR",
+                2 => "CARRO",
+                3 => "CARRO",
                 4 => "MOTO",
-                5 => "BIKE",
-                6 => "PAT",
-                _ => "DEUS"
+                5 => "BIKE PE",
+                6 => "PATINETE",
+                _ => "VOO LIVRE"
             };
             string subTag = modeIdx switch
             {
-                0 => "1A",
-                1 => "3A",
-                2 => "1A",
-                3 => "3A",
-                4 => "3A",
-                5 => "3A",
-                6 => "3A",
-                _ => "VOO"
+                0 => pedSub,
+                1 => pedSub,
+                2 => "1ª PESSOA [P]",
+                3 => "3ª PESSOA [P]",
+                4 => "3ª PESSOA [F]",
+                5 => "3ª PESSOA [F]",
+                6 => "3ª PESSOA [F]",
+                _ => "DRONE 360 [V]"
             };
 
-            GUIStyle iconTextStyle = MakeStyle(24, FontStyle.Bold, TextAnchor.MiddleCenter);
-            DrawOutlinedText(new Rect(iconBox.x, iconBox.y + 4, iconBox.width, 40), modeTag, iconTextStyle, COL_TEXT_ACTIVE, 2);
-            GUIStyle subStyle = MakeStyle(13, FontStyle.Bold, TextAnchor.LowerCenter);
-            DrawOutlinedText(new Rect(iconBox.x, iconBox.y + 42, iconBox.width, 20), subTag, subStyle, COL_HUD_WHITE, 2);
+            GUIStyle iconTextStyle = MakeStyle(S(18), FontStyle.Bold, TextAnchor.MiddleCenter);
+            DrawOutlinedText(new Rect(iconBox.x + 4f * hs, iconBox.y + 5f * hs, iconBox.width - 8f * hs, 30f * hs), modeTag, iconTextStyle, COL_TEXT_ACTIVE, T(2));
+            GUIStyle subStyle = MakeStyle(S(12), FontStyle.Bold, TextAnchor.MiddleCenter);
+            DrawOutlinedText(new Rect(iconBox.x + 4f * hs, iconBox.y + 35f * hs, iconBox.width - 8f * hs, 24f * hs), subTag, subStyle, COL_HUD_WHITE, 1);
 
-            // Relógio HH:MM imediatamente à esquerda do quadrado (padrão GTA SA)
+            // Relógio HH:MM e Dia da Semana imediatamente à esquerda do badge (sem cortes!)
             var sun = RecifeSunSkyController.Instance;
             string clockStr = "17:45";
-            string dayStr = "SEG  DIA 1";
+            string dayStr = "SEG · DIA 1";
             if (sun != null)
             {
                 int hh = Mathf.FloorToInt(sun.timeOfDay) % 24;
                 int mm = Mathf.FloorToInt((sun.timeOfDay - Mathf.FloorToInt(sun.timeOfDay)) * 60f);
                 clockStr = $"{hh:D2}:{mm:D2}";
                 string[] days = { "DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SAB" };
-                dayStr = $"{days[sun.dayOfWeekIndex % 7]}  DIA {sun.currentDayNumber}";
+                dayStr = $"{days[sun.dayOfWeekIndex % 7]} · DIA {sun.currentDayNumber}";
             }
 
-            GUIStyle clockStyle = MakeStyle(34, FontStyle.Bold, TextAnchor.UpperRight);
-            DrawOutlinedText(new Rect(iconBox.x - 165, marginT - 2, 150, 42), clockStr, clockStyle, COL_HUD_WHITE, 2);
+            float clockW = 165f * hs;
+            float clockX = iconBox.x - clockW - 12f * hs;
+            GUIStyle clockStyle = MakeStyle(S(32), FontStyle.Bold, TextAnchor.MiddleRight);
+            DrawOutlinedText(new Rect(clockX, marginT, clockW, 38f * hs), clockStr, clockStyle, COL_HUD_WHITE, T(2));
 
-            GUIStyle dayStyle = MakeStyle(14, FontStyle.Bold, TextAnchor.UpperRight);
-            DrawOutlinedText(new Rect(iconBox.x - 165, marginT + 38, 150, 22), dayStr, dayStyle, COL_TEXT_IDLE, 2);
+            GUIStyle dayStyle = MakeStyle(S(14), FontStyle.Bold, TextAnchor.MiddleRight);
+            DrawOutlinedText(new Rect(clockX, marginT + 38f * hs, clockW, 26f * hs), dayStr, dayStyle, COL_TEXT_IDLE, T(2));
 
             // B. CANTO INFERIOR ESQUERDO: MINIMAPA RETANGULAR ESTILO GTA V + GPS ROTA ROXA + BARRAS DE STATUS
             if (radarMode != RadarMode.Desligado)
             {
-                DrawGtaVMinimap(new Rect(24f, sh - 178f, 246f, 146f));
+                DrawGtaVMinimap(new Rect(20f * hs, sh - 166f * hs, 236f * hs, 138f * hs));
             }
 
-            // B2. PROMPT ESTILO GTA NO CANTO SUPERIOR ESQUERDO (Pegar Bike / Patinete / Moto / Carro com Tecla F)
+            // B1. TOPO CENTRAL: CRONÔMETRO DO MODO MISTÉRIO (10:00 +0:45 BÔNUS), PROGRESSO E ALVO ATUAL
+            var gm = RecifeGameModeManager.Instance;
+            if (gm != null && gm.HasSelectedMode)
+            {
+                string cleanTarget = hasWaypoint ? waypointLabel.Replace("[REVITALIZAR] ", "").Trim() : "";
+                if (gm.IsTimedMysteryMode)
+                {
+                    float tBoxW = 420f * hs;
+                    float tBoxH = (!string.IsNullOrEmpty(cleanTarget) ? 80f : 62f) * hs;
+                    Rect tBox = new Rect(sw * 0.5f - tBoxW * 0.5f, 14f * hs, tBoxW, tBoxH);
+                    DrawSolidRect(new Rect(tBox.x - 2f, tBox.y - 2f, tBox.width + 4f, tBox.height + 4f), Color.black);
+                    DrawSolidRect(tBox, new Color(0.05f, 0.07f, 0.11f, 0.90f));
+                    bool urgent = gm.remainingTimeSec <= 60f && (Mathf.FloorToInt(Time.time * 4f) % 2 == 0);
+                    Color tCol = urgent ? new Color(1.0f, 0.26f, 0.24f, 1f) : new Color(1.0f, 0.90f, 0.36f, 1f);
+                    DrawOutlinedText(new Rect(tBox.x + 6f * hs, tBox.y + 3f * hs, tBox.width - 12f * hs, 32f * hs),
+                        $"MISTERIO   {gm.GetFormattedTimer()}", MakeStyle(S(24), FontStyle.Bold, TextAnchor.MiddleCenter), tCol, T(2));
+                    DrawOutlinedText(new Rect(tBox.x + 6f * hs, tBox.y + 35f * hs, tBox.width - 12f * hs, 21f * hs),
+                        $"PREDIOS REVITALIZADOS: {gm.buildingsRevitalizedCount} / {gm.totalTargetBuildings}   •   LIXO: {gm.trashCollectedCount}",
+                        MakeStyle(S(12), FontStyle.Bold, TextAnchor.MiddleCenter), COL_HUD_WHITE, 1);
+
+                    if (!string.IsNullOrEmpty(cleanTarget))
+                    {
+                        DrawOutlinedText(new Rect(tBox.x + 6f * hs, tBox.y + 56f * hs, tBox.width - 12f * hs, 21f * hs),
+                            $"ALVO: {cleanTarget} ({Mathf.RoundToInt(gpsRouteDistanceM)}m)",
+                            MakeStyle(S(12), FontStyle.Bold, TextAnchor.MiddleCenter), new Color(0.86f, 0.62f, 1.0f, 1f), 1);
+                    }
+
+                    if (gm.bonusFlashTimer > 0f)
+                    {
+                        DrawOutlinedText(new Rect(tBox.xMax + 10f * hs, tBox.y + 8f * hs, 175f * hs, 36f * hs),
+                            gm.bonusFlashText, MakeStyle(S(21), FontStyle.Bold, TextAnchor.MiddleLeft), new Color(0.30f, 0.98f, 0.52f, 1f), T(2));
+                    }
+                }
+                else
+                {
+                    Rect cBox = new Rect(sw * 0.5f - 190f * hs, 14f * hs, 380f * hs, 34f * hs);
+                    DrawSolidRect(cBox, new Color(0.05f, 0.07f, 0.11f, 0.84f));
+                    DrawOutlinedText(cBox,
+                        $"MODO CAOS (LIVRE)  •  PREDIOS: {gm.buildingsRevitalizedCount}/{gm.totalTargetBuildings}  •  LIXO: {gm.trashCollectedCount}",
+                        MakeStyle(S(12), FontStyle.Bold, TextAnchor.MiddleCenter), COL_TEXT_ACTIVE, 1);
+                }
+            }
+
+            // B2. CANTO SUPERIOR ESQUERDO: BARRAS DUPLAS (VIDA + BOM CIDADÃO) E INDICADORES DO ECOSSISTEMA
+            float nextPromptY = 20f * hs;
+            var cit = RecifeCitizenSystem.Instance;
+            if (cit != null)
+            {
+                Rect hudCard = new Rect(20f * hs, 16f * hs, 304f * hs, 96f * hs);
+                DrawSolidRect(new Rect(hudCard.x - 2f, hudCard.y - 2f, hudCard.width + 4f, hudCard.height + 4f), Color.black);
+                DrawSolidRect(hudCard, new Color(0.05f, 0.07f, 0.10f, 0.88f));
+
+                // 1) Barra de Vida (HP)
+                float hpNorm = Mathf.Clamp01(cit.health / 100f);
+                Color hpCol = cit.damageFlashTimer > 0f
+                    ? new Color(1.0f, 0.30f, 0.26f, 1f)
+                    : (hpNorm < 0.30f ? new Color(0.95f, 0.34f, 0.24f, 1f) : new Color(0.24f, 0.84f, 0.40f, 1f));
+                DrawOutlinedText(new Rect(hudCard.x + 10f * hs, hudCard.y + 5f * hs, 120f * hs, 20f * hs), "VIDA", MakeStyle(S(13), FontStyle.Bold, TextAnchor.MiddleLeft), COL_HUD_WHITE, 1);
+                DrawOutlinedText(new Rect(hudCard.x + hudCard.width - 114f * hs, hudCard.y + 5f * hs, 104f * hs, 20f * hs), $"{Mathf.RoundToInt(cit.health)}%", MakeStyle(S(13), FontStyle.Bold, TextAnchor.MiddleRight), hpCol, 1);
+                Rect hpBgR = new Rect(hudCard.x + 10f * hs, hudCard.y + 26f * hs, hudCard.width - 20f * hs, 11f * hs);
+                DrawSolidRect(hpBgR, new Color(0.16f, 0.18f, 0.20f, 0.95f));
+                DrawSolidRect(new Rect(hpBgR.x, hpBgR.y, hpBgR.width * hpNorm, hpBgR.height), hpCol);
+
+                // 2) Barra de Bom Cidadão (com marca visual do limite crítico de 25%)
+                float citNorm = Mathf.Clamp01(cit.citizenIndex / 100f);
+                bool blinkCrit = cit.isCitizenCriticalActive && (Mathf.FloorToInt(Time.time * 5f) % 2 == 0);
+                Color citCol = cit.isCitizenCriticalActive
+                    ? (blinkCrit ? new Color(1.0f, 0.20f, 0.18f, 1f) : new Color(0.88f, 0.42f, 0.18f, 1f))
+                    : new Color(0.22f, 0.74f, 0.98f, 1f);
+                DrawOutlinedText(new Rect(hudCard.x + 10f * hs, hudCard.y + 41f * hs, 165f * hs, 20f * hs), "BOM CIDADAO", MakeStyle(S(13), FontStyle.Bold, TextAnchor.MiddleLeft), COL_HUD_WHITE, 1);
+                DrawOutlinedText(new Rect(hudCard.x + hudCard.width - 114f * hs, hudCard.y + 41f * hs, 104f * hs, 20f * hs), $"{Mathf.RoundToInt(cit.citizenIndex)}%", MakeStyle(S(13), FontStyle.Bold, TextAnchor.MiddleRight), citCol, 1);
+                Rect citBgR = new Rect(hudCard.x + 10f * hs, hudCard.y + 62f * hs, hudCard.width - 20f * hs, 11f * hs);
+                DrawSolidRect(citBgR, new Color(0.16f, 0.18f, 0.20f, 0.95f));
+                DrawSolidRect(new Rect(citBgR.x, citBgR.y, citBgR.width * citNorm, citBgR.height), citCol);
+                // Marcador de 25% na barra de Bom Cidadão
+                DrawSolidRect(new Rect(citBgR.x + citBgR.width * 0.25f - 1f, citBgR.y - 1f, 2f, citBgR.height + 2f), new Color(1f, 0.85f, 0.25f, 0.95f));
+
+                // Sub-linha compacta: Saciedade + Saúde do Mangue / Caranguejos-Uçá
+                var eco = RecifeMangroveEcology.Instance;
+                int crabs = eco != null ? eco.aliveCrabsCount : 0;
+                int mangClean = eco != null ? Mathf.RoundToInt((1f - eco.MangrovePollutionNormalized) * 100f) : 100;
+                DrawOutlinedText(new Rect(hudCard.x + 10f * hs, hudCard.y + 76f * hs, hudCard.width - 20f * hs, 18f * hs),
+                    $"SACIEDADE: {Mathf.RoundToInt(100f - cit.hunger)}%   •   MANGUE: {mangClean}% ({crabs} UCA)",
+                    MakeStyle(S(11), FontStyle.Bold, TextAnchor.MiddleLeft), new Color(0.76f, 0.82f, 0.86f, 0.95f), 1);
+
+                nextPromptY = hudCard.yMax + 7f * hs;
+
+                if (!string.IsNullOrEmpty(cit.lastStatusWarning))
+                {
+                    Rect wBox = new Rect(20f * hs, nextPromptY, 440f * hs, 28f * hs);
+                    DrawSolidRect(wBox, new Color(0.32f, 0.06f, 0.06f, 0.92f));
+                    DrawOutlinedText(new Rect(wBox.x + 8f * hs, wBox.y, wBox.width - 16f * hs, wBox.height),
+                        cit.lastStatusWarning, MakeStyle(S(12), FontStyle.Bold, TextAnchor.MiddleLeft), new Color(1f, 0.85f, 0.78f, 1f), 1);
+                    nextPromptY = wBox.yMax + 5f * hs;
+                }
+            }
+
+            // B3. PROMPTS CONTEXTUAIS: INTERAÇÃO [E / X] (LIXO / CARANGUEJO / PRÉDIO) E ROUBO DE VEÍCULO [F]
+            string interactPrompt = player.GetContextInteractionPromptText();
+            if (!string.IsNullOrEmpty(interactPrompt) && player.currentMode == RecifeVRPlayerController.LocomotionMode.Pedestre_1aPessoa_1_70m)
+            {
+                Rect eBox = new Rect(20f * hs, nextPromptY, 326f * hs, 36f * hs);
+                DrawSolidRect(eBox, new Color(0.05f, 0.09f, 0.12f, 0.90f));
+                DrawSolidRect(new Rect(eBox.x, eBox.y, 4f * hs, eBox.height), new Color(0.28f, 0.92f, 0.52f, 1f));
+                DrawOutlinedText(new Rect(eBox.x + 12f * hs, eBox.y, eBox.width - 18f * hs, eBox.height),
+                    interactPrompt, MakeStyle(S(14), FontStyle.Bold, TextAnchor.MiddleLeft), COL_HUD_WHITE, 1);
+                nextPromptY = eBox.yMax + 5f * hs;
+            }
+
             string hijackPrompt = player.GetHijackPromptText();
             if (!string.IsNullOrEmpty(hijackPrompt) && player.currentMode == RecifeVRPlayerController.LocomotionMode.Pedestre_1aPessoa_1_70m)
             {
-                Rect pBox = new Rect(24f, 22f, 285f, 44f);
+                Rect pBox = new Rect(20f * hs, nextPromptY, 286f * hs, 36f * hs);
                 DrawSolidRect(pBox, new Color(0.05f, 0.07f, 0.10f, 0.88f));
-                DrawSolidRect(new Rect(pBox.x, pBox.y, 4f, pBox.height), COL_ZONE_GOLD);
-                GUIStyle pStyle = MakeStyle(18, FontStyle.Bold, TextAnchor.MiddleLeft);
-                DrawOutlinedText(new Rect(pBox.x + 14f, pBox.y, pBox.width - 20f, pBox.height), hijackPrompt, pStyle, COL_HUD_WHITE, 1);
+                DrawSolidRect(new Rect(pBox.x, pBox.y, 4f * hs, pBox.height), COL_ZONE_GOLD);
+                GUIStyle pStyle = MakeStyle(S(15), FontStyle.Bold, TextAnchor.MiddleLeft);
+                DrawOutlinedText(new Rect(pBox.x + 12f * hs, pBox.y, pBox.width - 18f * hs, pBox.height), hijackPrompt, pStyle, COL_HUD_WHITE, 1);
             }
 
             // C. CANTO INFERIOR DIREITO: Nome do Bairro/Rua e Veículo com fade automático
             if (vehicleFadeTimer > 0f && !string.IsNullOrEmpty(displayedVehicleName))
             {
                 float a = Mathf.Clamp01(vehicleFadeTimer > 3.3f ? (3.8f - vehicleFadeTimer) * 2f : vehicleFadeTimer);
-                GUIStyle vStyle = MakeStyle(24, FontStyle.BoldAndItalic, TextAnchor.LowerRight);
-                DrawOutlinedText(new Rect(sw - 420f, sh - 92f, 392f, 34f), displayedVehicleName, vStyle, new Color(COL_VEH_GREEN.r, COL_VEH_GREEN.g, COL_VEH_GREEN.b, a), 2);
+                GUIStyle vStyle = MakeStyle(S(23), FontStyle.BoldAndItalic, TextAnchor.LowerRight);
+                DrawOutlinedText(new Rect(sw - 420f * hs, sh - 88f * hs, 396f * hs, 32f * hs), displayedVehicleName, vStyle, new Color(COL_VEH_GREEN.r, COL_VEH_GREEN.g, COL_VEH_GREEN.b, a), T(2));
             }
             if (zoneFadeTimer > 0f && !string.IsNullOrEmpty(displayedZoneName))
             {
                 float a = Mathf.Clamp01(zoneFadeTimer > 3.7f ? (4.2f - zoneFadeTimer) * 2f : zoneFadeTimer);
-                GUIStyle zStyle = MakeStyle(30, FontStyle.BoldAndItalic, TextAnchor.LowerRight);
-                DrawOutlinedText(new Rect(sw - 460f, sh - 56f, 432f, 40f), displayedZoneName, zStyle, new Color(COL_ZONE_GOLD.r, COL_ZONE_GOLD.g, COL_ZONE_GOLD.b, a), 2);
+                GUIStyle zStyle = MakeStyle(S(28), FontStyle.BoldAndItalic, TextAnchor.LowerRight);
+                DrawOutlinedText(new Rect(sw - 460f * hs, sh - 52f * hs, 436f * hs, 38f * hs), displayedZoneName, zStyle, new Color(COL_ZONE_GOLD.r, COL_ZONE_GOLD.g, COL_ZONE_GOLD.b, a), T(2));
             }
         }
 
@@ -1045,6 +1337,32 @@ namespace RecifeVR
             float rx = d.x * ca - (-d.y) * sa;
             float ry = d.x * sa + (-d.y) * ca;
             return pivot + new Vector2(rx, ry) * pxPerM;
+        }
+
+        private static bool ClipSegmentToRect(ref Vector2 a, ref Vector2 b, float minX, float minY, float maxX, float maxY)
+        {
+            float t0 = 0f, t1 = 1f;
+            float dx = b.x - a.x;
+            float dy = b.y - a.y;
+
+            bool ClipTest(float p, float q, ref float u0, ref float u1)
+            {
+                if (Mathf.Abs(p) < 1e-6f) return q >= 0f;
+                float r = q / p;
+                if (p < 0f) { if (r > u1) return false; if (r > u0) u0 = r; }
+                else { if (r < u0) return false; if (r < u1) u1 = r; }
+                return true;
+            }
+
+            if (!ClipTest(-dx, a.x - minX, ref t0, ref t1)) return false;
+            if (!ClipTest(dx, maxX - a.x, ref t0, ref t1)) return false;
+            if (!ClipTest(-dy, a.y - minY, ref t0, ref t1)) return false;
+            if (!ClipTest(dy, maxY - a.y, ref t0, ref t1)) return false;
+
+            Vector2 origA = a;
+            a = origA + new Vector2(dx, dy) * t0;
+            b = origA + new Vector2(dx, dy) * t1;
+            return true;
         }
 
         private void DrawGuiThickLine(Vector2 a, Vector2 b, float thickness, Color col)
@@ -1090,22 +1408,25 @@ namespace RecifeVR
                 GUI.matrix = prevM;
             }
 
-            // 2. Traçado da Rota GPS Roxa estilo GTA V ao longo das ruas reais
+            // 2. Traçado da Rota GPS Roxa estilo GTA V ao longo das ruas reais (recortado estritamente dentro da moldura do minimapa!)
             if (hasWaypoint && gpsRoutePoints.Count >= 2)
             {
                 Color casingCol = new Color(0.18f, 0.04f, 0.28f, 0.95f);
                 Color routeCol = new Color(0.76f, 0.34f, 1.00f, 1.00f);
+                float clipPad = 3f;
                 for (int i = 0; i < gpsRoutePoints.Count - 1; i++)
                 {
                     Vector2 pa = WorldToMinimapPx(gpsRoutePoints[i], pPos, playerYawDeg, pivot, pxPerM);
                     Vector2 pb = WorldToMinimapPx(gpsRoutePoints[i + 1], pPos, playerYawDeg, pivot, pxPerM);
-                    DrawGuiThickLine(pa, pb, 5.5f, casingCol);
+                    if (ClipSegmentToRect(ref pa, ref pb, clipPad, clipPad, r.width - clipPad, r.height - clipPad))
+                        DrawGuiThickLine(pa, pb, 5.5f, casingCol);
                 }
                 for (int i = 0; i < gpsRoutePoints.Count - 1; i++)
                 {
                     Vector2 pa = WorldToMinimapPx(gpsRoutePoints[i], pPos, playerYawDeg, pivot, pxPerM);
                     Vector2 pb = WorldToMinimapPx(gpsRoutePoints[i + 1], pPos, playerYawDeg, pivot, pxPerM);
-                    DrawGuiThickLine(pa, pb, 3.2f, routeCol);
+                    if (ClipSegmentToRect(ref pa, ref pb, clipPad, clipPad, r.width - clipPad, r.height - clipPad))
+                        DrawGuiThickLine(pa, pb, 3.2f, routeCol);
                 }
             }
 
@@ -1142,6 +1463,25 @@ namespace RecifeVR
                 }
             }
 
+            // 4B. Prédios Ociosos / Revitalizados (blips laranja pulsantes p/ pendentes, verdes p/ revitalizados)
+            var rev = RecifeBuildingRevitalizer.Instance;
+            if (rev != null)
+            {
+                var revList = rev.Entries;
+                for (int ri = 0; ri < revList.Count; ri++)
+                {
+                    var bEntry = revList[ri];
+                    Vector2 bp = WorldToMinimapPx(bEntry.centerXZ, pPos, playerYawDeg, pivot, pxPerM);
+                    bp.x = Mathf.Clamp(bp.x, pad, r.width - pad);
+                    bp.y = Mathf.Clamp(bp.y, pad, r.height - pad);
+                    Color bCol = bEntry.isRevitalized
+                        ? new Color(0.24f, 0.96f, 0.48f, 1f)
+                        : new Color(1.00f, 0.56f, 0.14f, 1f);
+                    DrawSolidRect(new Rect(bp.x - 5.5f, bp.y - 5.5f, 11f, 11f), Color.black);
+                    DrawSolidRect(new Rect(bp.x - 4.0f, bp.y - 4.0f, 8f, 8f), bCol);
+                }
+            }
+
             // 5. Pino Roxo de Destino Marcado (travado na borda se distante)
             if (hasWaypoint)
             {
@@ -1169,22 +1509,36 @@ namespace RecifeVR
 
             GUI.EndGroup();
 
-            // 7. Barra Tripla estilo GTA V abaixo do minimapa (Vida / Colete / Fôlego) + Distância da Rota
+            // 7. Barras sincronizadas com Vida & Bom Cidadão abaixo do minimapa + Distância da Rota
+            var citMini = RecifeCitizenSystem.Instance;
+            float hpMini = citMini != null ? Mathf.Clamp01(citMini.health / 100f) : 1f;
+            float ctMini = citMini != null ? Mathf.Clamp01(citMini.citizenIndex / 100f) : 0.7f;
+            float fdMini = citMini != null ? Mathf.Clamp01((100f - citMini.hunger) / 100f) : 0.85f;
             float barY = r.yMax + 5f;
             float segW = (r.width - 4f) / 3f;
             DrawSolidRect(new Rect(r.x - 3f, barY - 2f, r.width + 6f, 9f), Color.black);
-            DrawSolidRect(new Rect(r.x, barY, segW, 5f), new Color(0.32f, 0.78f, 0.36f, 0.95f));
-            DrawSolidRect(new Rect(r.x + segW + 2f, barY, segW, 5f), new Color(0.24f, 0.68f, 0.90f, 0.95f));
-            DrawSolidRect(new Rect(r.x + (segW + 2f) * 2f, barY, segW, 5f), new Color(0.92f, 0.78f, 0.24f, 0.95f));
+            DrawSolidRect(new Rect(r.x, barY, segW * hpMini, 5f), new Color(0.32f, 0.78f, 0.36f, 0.95f));
+            DrawSolidRect(new Rect(r.x + segW + 2f, barY, segW * ctMini, 5f), new Color(0.24f, 0.68f, 0.90f, 0.95f));
+            DrawSolidRect(new Rect(r.x + (segW + 2f) * 2f, barY, segW * fdMini, 5f), new Color(0.92f, 0.78f, 0.24f, 0.95f));
 
+            float hsMini = Mathf.Clamp(Mathf.Min(Screen.width / 1280f, Screen.height / 720f), 0.46f, 1.15f);
+            int gpsFont = Mathf.Max(10, Mathf.RoundToInt(13f * hsMini));
             if (hasWaypoint)
             {
-                string gpsStr = $"GPS: {Mathf.RoundToInt(gpsRouteDistanceM)}m  •  {waypointLabel}";
-                DrawOutlinedText(new Rect(r.x, r.y - 24f, 290f, 22f), gpsStr, MakeStyle(12, FontStyle.Bold, TextAnchor.LowerLeft), new Color(0.84f, 0.56f, 1.0f, 1f), 2);
+                string gpsStr = $"GPS ({Mathf.RoundToInt(gpsRouteDistanceM)}m): {waypointLabel}";
+                float bannerH = Mathf.Max(20f, 25f * hsMini);
+                float bannerW = Mathf.Min(Screen.width - r.x - 16f, Mathf.Max(r.width, 470f * hsMini));
+                Rect gpsBg = new Rect(r.x - 2f, r.y - bannerH - 6f, bannerW, bannerH);
+                DrawSolidRect(gpsBg, new Color(0.05f, 0.06f, 0.11f, 0.86f));
+                DrawSolidRect(new Rect(gpsBg.x, gpsBg.y, 3f, gpsBg.height), new Color(0.84f, 0.44f, 1.0f, 1f));
+                DrawOutlinedText(new Rect(gpsBg.x + 8f, gpsBg.y, gpsBg.width - 12f, gpsBg.height),
+                    gpsStr, MakeStyle(gpsFont, FontStyle.Bold, TextAnchor.MiddleLeft), new Color(0.90f, 0.68f, 1.0f, 1f), 1);
             }
             else
             {
-                DrawOutlinedText(new Rect(r.x, r.y - 22f, 250f, 20f), "[M] MAPA GTA V  •  [O] ONIBUS RUMO", MakeStyle(11, FontStyle.Bold, TextAnchor.LowerLeft), new Color(0.75f, 0.79f, 0.84f, 0.9f), 1);
+                float bannerH = Mathf.Max(18f, 22f * hsMini);
+                DrawOutlinedText(new Rect(r.x, r.y - bannerH - 5f, 320f * hsMini, bannerH),
+                    "[M] MAPA GTA V  •  [O] ONIBUS RUMO", MakeStyle(Mathf.Max(9, Mathf.RoundToInt(11f * hsMini)), FontStyle.Bold, TextAnchor.MiddleLeft), new Color(0.75f, 0.79f, 0.84f, 0.9f), 1);
             }
         }
 
@@ -1195,16 +1549,23 @@ namespace RecifeVR
         {
             float sw = Screen.width;
             float sh = Screen.height;
+            // Escala responsiva proporcional (referência 1366x768) para funcionar perfeitamente
+            // tanto em Game View acoplada pequena no Unity Editor (ex: 582x315) quanto em FullHD/4K!
+            float s = Mathf.Clamp(Mathf.Min(sw / 1366f, sh / 768f), 0.36f, 1.15f);
+            int S(int px) => Mathf.Max(8, Mathf.RoundToInt(px * s));
+            int T(int th) => Mathf.Max(1, Mathf.RoundToInt(th * s));
 
-            // Fundo tela inteira preto plano (#000000 90%), sem blur e sem caixas arredondadas
-            DrawSolidRect(new Rect(0, 0, sw, sh), COL_BG_PAUSE);
+            // Fundo tela inteira preto plano (#000000 92%), sem blur e sem caixas arredondadas
+            DrawSolidRect(new Rect(0, 0, sw, sh), new Color(0f, 0f, 0f, 0.93f));
 
+            float padX = 56f * s;
             // Topo Esquerdo: Título grande estilo Pricedown (caixa alta + contorno preto espesso)
-            GUIStyle titleStyle = MakeStyle(44, FontStyle.Bold, TextAnchor.UpperLeft);
-            DrawOutlinedText(new Rect(72f, 44f, sw - 144f, 60f), GetPageTitle(currentPage), titleStyle, COL_TITLE, 3);
+            GUIStyle titleStyle = MakeStyle(S(38), FontStyle.Bold, TextAnchor.MiddleLeft);
+            titleStyle.clipping = TextClipping.Clip;
+            DrawOutlinedText(new Rect(padX, 28f * s, sw - padX * 2f, 54f * s), GetPageTitle(currentPage), titleStyle, COL_TITLE, T(3));
 
             // Linha horizontal sutil abaixo do título
-            DrawSolidRect(new Rect(72f, 106f, sw - 144f, 2f), new Color(0.42f, 0.56f, 0.62f, 0.55f));
+            DrawSolidRect(new Rect(padX, 88f * s, sw - padX * 2f, Mathf.Max(1f, 2f * s)), new Color(0.42f, 0.56f, 0.62f, 0.65f));
 
             if (currentPage == MenuPage.Map)
             {
@@ -1212,20 +1573,21 @@ namespace RecifeVR
                 return;
             }
 
-            // Conteúdo da tela atual
-            float startY = 148f;
-            float rowH = 44f;
-            float leftX = 96f;
-            float rightX = sw - 96f;
-            Vector2 mousePos = Event.current.mousePosition;
-            bool leftClick = (Event.current.type == EventType.MouseDown && Event.current.button == 0);
-
             int itemCount = GetCurrentPageItemCount();
             if (selectedIndex >= itemCount) selectedIndex = Mathf.Max(0, itemCount - 1);
 
+            // Conteúdo da tela atual com botões clicáveis claros e colunas sem sobreposição
+            bool isModeCardPage = (currentPage == MenuPage.GameModeSelect || currentPage == MenuPage.RevitalizeChoice);
+            float startY = (isModeCardPage ? 128f : 114f) * s;
+            float rowH = (isModeCardPage ? 68f : 44f) * s;
+            float leftX = 68f * s;
+            float rightX = sw - 68f * s;
+            Vector2 mousePos = Event.current.mousePosition;
+            bool leftClick = (Event.current.type == EventType.MouseDown && Event.current.button == 0);
+
             for (int i = 0; i < itemCount; i++)
             {
-                Rect rowRect = new Rect(leftX, startY + i * rowH, rightX - leftX, rowH - 4f);
+                Rect rowRect = new Rect(leftX, startY + i * rowH, rightX - leftX, rowH - 6f * s);
                 bool hovered = rowRect.Contains(mousePos);
                 if (hovered && i != selectedIndex)
                 {
@@ -1234,22 +1596,39 @@ namespace RecifeVR
                 }
 
                 bool active = (i == selectedIndex);
+                Color bgCol = active
+                    ? new Color(0.20f, 0.34f, 0.44f, 0.62f)
+                    : new Color(0.10f, 0.13f, 0.17f, 0.42f);
+                DrawSolidRect(rowRect, bgCol);
+                if (active)
+                {
+                    DrawSolidRect(new Rect(rowRect.x, rowRect.y, Mathf.Max(3f, 5f * s), rowRect.height), COL_TEXT_ACTIVE);
+                }
+
                 Color textCol = active ? COL_TEXT_ACTIVE : COL_TEXT_IDLE;
 
                 GetRowInfo(i, out string label, out string valueStr, out bool isBar, out float barNorm);
 
-                GUIStyle rowStyle = MakeStyle(24, FontStyle.Bold, TextAnchor.MiddleLeft);
-                DrawOutlinedText(new Rect(rowRect.x, rowRect.y, rowRect.width * 0.56f, rowRect.height), label, rowStyle, textCol, 2);
+                float innerPad = 14f * s;
+                string prefix = active ? "► " : "   ";
+                GUIStyle rowStyle = MakeStyle(S(isModeCardPage ? 23 : 21), FontStyle.Bold, TextAnchor.MiddleLeft);
+                rowStyle.clipping = TextClipping.Clip;
+                float leftColW = string.IsNullOrEmpty(valueStr) && !isBar
+                    ? (rowRect.width - innerPad * 2f)
+                    : (rowRect.width * 0.50f - innerPad);
+                DrawOutlinedText(new Rect(rowRect.x + innerPad, rowRect.y, leftColW, rowRect.height), prefix + label, rowStyle, textCol, T(2));
 
                 if (isBar)
                 {
-                    float barW = 240f;
-                    Rect barRect = new Rect(rightX - barW, rowRect.y + 8f, barW, 24f);
+                    float barW = 220f * s;
+                    float barH = 22f * s;
+                    Rect barRect = new Rect(rowRect.xMax - innerPad - barW, rowRect.y + (rowRect.height - barH) * 0.5f, barW, barH);
                     DrawSegmentedBar16(barRect, barNorm, active);
                     if (!string.IsNullOrEmpty(valueStr))
                     {
-                        GUIStyle valStyle = MakeStyle(18, FontStyle.Bold, TextAnchor.MiddleRight);
-                        DrawOutlinedText(new Rect(barRect.x - 125f, rowRect.y, 115f, rowRect.height), valueStr, valStyle, textCol, 2);
+                        GUIStyle valStyle = MakeStyle(S(17), FontStyle.Bold, TextAnchor.MiddleRight);
+                        valStyle.clipping = TextClipping.Clip;
+                        DrawOutlinedText(new Rect(barRect.x - 135f * s, rowRect.y, 125f * s, rowRect.height), valueStr, valStyle, textCol, T(2));
                     }
                     if (leftClick && barRect.Contains(mousePos))
                     {
@@ -1260,8 +1639,11 @@ namespace RecifeVR
                 }
                 else if (!string.IsNullOrEmpty(valueStr))
                 {
-                    GUIStyle valStyle = MakeStyle(22, FontStyle.Bold, TextAnchor.MiddleRight);
-                    DrawOutlinedText(new Rect(rowRect.x + rowRect.width * 0.52f, rowRect.y, rowRect.width * 0.48f, rowRect.height), valueStr, valStyle, textCol, 2);
+                    GUIStyle valStyle = MakeStyle(S(isModeCardPage ? 17 : 19), FontStyle.Bold, TextAnchor.MiddleRight);
+                    valStyle.clipping = TextClipping.Clip;
+                    float rightColX = rowRect.x + rowRect.width * 0.51f;
+                    float rightColW = rowRect.xMax - innerPad - rightColX;
+                    DrawOutlinedText(new Rect(rightColX, rowRect.y, rightColW, rowRect.height), valueStr, valStyle, active ? COL_HUD_WHITE : textCol, T(2));
                 }
 
                 if (leftClick && hovered && !isBar)
@@ -1272,34 +1654,43 @@ namespace RecifeVR
                 }
             }
 
-            // Rodapé limpo estilo GTA SA: BACK no canto inferior esquerdo + dicas discretas à direita
-            Rect backRect = new Rect(72f, sh - 66f, 200f, 38f);
-            bool backHover = backRect.Contains(mousePos);
-            GUIStyle backStyle = MakeStyle(22, FontStyle.Bold, TextAnchor.MiddleLeft);
-            string backLabel = (currentPage == MenuPage.MainMenu) ? "ESC  CONTINUAR" : "VOLTAR";
-            DrawOutlinedText(backRect, backLabel, backStyle, backHover ? COL_TEXT_ACTIVE : COL_TEXT_IDLE, 2);
-            if (leftClick && backHover)
+            // Rodapé limpo estilo GTA SA
+            bool hideBackOnInitialMode = (currentPage == MenuPage.GameModeSelect && RecifeGameModeManager.Instance != null && !RecifeGameModeManager.Instance.HasSelectedMode);
+            if (!hideBackOnInitialMode)
             {
-                PopPageOrResume();
-                Event.current.Use();
+                Rect backRect = new Rect(padX, sh - 58f * s, 240f * s, 36f * s);
+                bool backHover = backRect.Contains(mousePos);
+                GUIStyle backStyle = MakeStyle(S(20), FontStyle.Bold, TextAnchor.MiddleLeft);
+                string backLabel = (currentPage == MenuPage.MainMenu) ? "ESC  CONTINUAR" : "VOLTAR";
+                DrawOutlinedText(backRect, backLabel, backStyle, backHover ? COL_TEXT_ACTIVE : COL_TEXT_IDLE, T(2));
+                if (leftClick && backHover)
+                {
+                    PopPageOrResume();
+                    Event.current.Use();
+                }
             }
 
-            GUIStyle hintStyle = MakeStyle(14, FontStyle.Normal, TextAnchor.MiddleRight);
-            DrawOutlinedText(new Rect(sw - 620f, sh - 60f, 548f, 30f),
-                "SETAS / MOUSE: NAVEGAR   |   ENTER / CLIQUE: SELECIONAR   |   ESC / BOTAO DIR: VOLTAR",
-                hintStyle, new Color(0.55f, 0.58f, 0.62f, 1f), 1);
+            GUIStyle hintStyle = MakeStyle(S(14), FontStyle.Bold, TextAnchor.MiddleRight);
+            hintStyle.clipping = TextClipping.Clip;
+            string hintMsg = (currentPage == MenuPage.GameModeSelect)
+                ? "CLIQUE NA OPCAO OU PRESSIONE [1] MISTERIO  /  [2] CAOS  /  [ENTER] INICIAR"
+                : "SETAS / MOUSE: NAVEGAR   |   ENTER / CLIQUE: SELECIONAR   |   ESC / BOTAO DIR: VOLTAR";
+            DrawOutlinedText(new Rect(padX, sh - 54f * s, sw - padX * 2f, 30f * s),
+                hintMsg, hintStyle, new Color(0.65f, 0.72f, 0.78f, 1f), 1);
         }
 
         private void DrawGtaVMapMenu(float sw, float sh)
         {
             if (gtaMapTex == null || roadNodes == null) LoadGtaVMapAndGraph();
 
-            float topY = 118f;
-            float botY = sh - 76f;
-            float totalH = Mathf.Max(260f, botY - topY);
-            float legW = Mathf.Clamp(sw * 0.25f, 280f, 370f);
-            Rect mapRect = new Rect(72f, topY, sw - 144f - legW - 14f, totalH);
-            Rect legRect = new Rect(mapRect.xMax + 14f, topY, legW, totalH);
+            float s = Mathf.Clamp(Mathf.Min(sw / 1366f, sh / 768f), 0.36f, 1.15f);
+            float padX = 56f * s;
+            float topY = 98f * s;
+            float botY = sh - 66f * s;
+            float totalH = Mathf.Max(140f, botY - topY);
+            float legW = Mathf.Clamp(sw * 0.27f, 165f, 360f);
+            Rect mapRect = new Rect(padX, topY, Mathf.Max(160f, sw - padX * 2f - legW - 12f * s), totalH);
+            Rect legRect = new Rect(mapRect.xMax + 12f * s, topY, legW, totalH);
 
             Vector2 mousePos = Event.current.mousePosition;
             Event ev = Event.current;
@@ -1454,6 +1845,24 @@ namespace RecifeVR
                 }
             }
 
+            // Prédios Ociosos / Revitalizados no Mapa Completo (clicáveis na legenda e visíveis como quadrados laranja/verdes)
+            var revMap = RecifeBuildingRevitalizer.Instance;
+            if (revMap != null)
+            {
+                var rEntries = revMap.Entries;
+                for (int ri = 0; ri < rEntries.Count; ri++)
+                {
+                    var re = rEntries[ri];
+                    Vector2 bp = mCenter + new Vector2(re.centerXZ.x - mapCamWorldXZ.x, -(re.centerXZ.y - mapCamWorldXZ.y)) * mapZoomPxPerM;
+                    if (bp.x < 0 || bp.x > mapRect.width || bp.y < 0 || bp.y > mapRect.height) continue;
+                    Color bCol = re.isRevitalized ? new Color(0.24f, 0.96f, 0.48f, 1f) : new Color(1.00f, 0.56f, 0.14f, 1f);
+                    DrawSolidRect(new Rect(bp.x - 7f, bp.y - 7f, 14f, 14f), Color.black);
+                    DrawSolidRect(new Rect(bp.x - 5f, bp.y - 5f, 10f, 10f), bCol);
+                    string tag = re.isRevitalized ? "OK" : "RV";
+                    DrawOutlinedText(new Rect(bp.x - 45f, bp.y - 22f, 90f, 16f), tag, MakeStyle(10, FontStyle.Bold, TextAnchor.MiddleCenter), bCol, 1);
+                }
+            }
+
             // Waypoint marcado
             if (hasWaypoint)
             {
@@ -1519,6 +1928,36 @@ namespace RecifeVR
 
             GUI.BeginGroup(listView);
             float rowY = -poiScrollOffset;
+
+            // Prédios Ociosos no topo da legenda do GPS para fácil seleção nos modos MISTÉRIO e CAOS
+            if (revMap != null)
+            {
+                var rEntries = revMap.Entries;
+                for (int ri = 0; ri < rEntries.Count; ri++)
+                {
+                    var re = rEntries[ri];
+                    Rect rPoi = new Rect(0f, rowY, listView.width, 28f);
+                    bool h = rPoi.Contains(mousePos - listView.position);
+                    if (h) DrawSolidRect(rPoi, new Color(0.45f, 0.30f, 0.14f, 0.45f));
+                    Color cBlip = re.isRevitalized ? new Color(0.24f, 0.96f, 0.48f, 1f) : new Color(1.00f, 0.56f, 0.14f, 1f);
+                    DrawSolidRect(new Rect(6f, rowY + 8f, 12f, 12f), cBlip);
+                    string st = re.isRevitalized ? "[OK]" : "[OCIOSO]";
+                    DrawOutlinedText(new Rect(24f, rowY, listView.width - 68f, 28f), $"{st} {re.displayLabel}",
+                        MakeStyle(12, FontStyle.Bold, TextAnchor.MiddleLeft), re.isRevitalized ? COL_VEH_GREEN : new Color(1f, 0.80f, 0.45f), 1);
+                    float distB = Vector2.Distance(pPos, re.centerXZ);
+                    DrawOutlinedText(new Rect(listView.width - 54f, rowY, 48f, 28f), $"{distB:F0}m", MakeStyle(12, FontStyle.Normal, TextAnchor.MiddleRight), COL_TEXT_IDLE, 1);
+
+                    if (ev.type == EventType.MouseDown && ev.button == 0 && h)
+                    {
+                        mapCamWorldXZ = re.centerXZ;
+                        SetWaypointAndComputeRoute(re.centerXZ, $"[REVITALIZAR] {re.displayLabel}");
+                        PlaySfx(sfxSelect);
+                        ev.Use();
+                    }
+                    rowY += 30f;
+                }
+            }
+
             for (int i = 0; i < LANDMARKS.Length; i++)
             {
                 if (LANDMARKS[i].label == "CAM" && !showCamBlips) continue;
@@ -1688,24 +2127,47 @@ namespace RecifeVR
             }
         }
 
-        private string GetPageTitle(MenuPage p) => p switch
+        private string GetPageTitle(MenuPage p)
         {
-            MenuPage.MainMenu => "RECIFE MARCO ZERO  —  MENU PRINCIPAL",
-            MenuPage.Options => "OPCOES",
-            MenuPage.Controls => "CONFIGURACAO DE CONTROLES",
-            MenuPage.ClimateSun => "CLIMA E HORA DO SOL",
-            MenuPage.DisplayHud => "VIDEO E HUD",
-            MenuPage.Audio => "CONFIGURACAO DE AUDIO",
-            MenuPage.CityExplore => "CIDADE E EXPLORACAO",
-            MenuPage.Map => "MAPA DE RECIFE  —  GPS ESTILO GTA V",
-            MenuPage.ConfirmReset => "REINICIAR NO MARCO ZERO?",
-            MenuPage.ConfirmQuit => "SAIR DO JOGO?",
-            _ => "MENU"
-        };
+            if (p == MenuPage.Results && RecifeGameModeManager.Instance != null)
+            {
+                return RecifeGameModeManager.Instance.lastEndReason switch
+                {
+                    RecifeGameModeManager.RunEndReason.Vitoria => "★ VITORIA! RECIFE ANTIGO REVITALIZADO! ★",
+                    RecifeGameModeManager.RunEndReason.TempoEsgotado => "TEMPO ESGOTADO — FIM DO MODO MISTERIO",
+                    RecifeGameModeManager.RunEndReason.Morte => "VOCE ADOECEU / MORREU — FIM DE PARTIDA",
+                    _ => "RESULTADO DA PARTIDA"
+                };
+            }
+            if (p == MenuPage.RevitalizeChoice && RecifeBuildingRevitalizer.Instance?.PendingChoiceBuilding != null)
+            {
+                return $"REVITALIZAR: {RecifeBuildingRevitalizer.Instance.PendingChoiceBuilding.displayLabel.ToUpperInvariant()}";
+            }
+            return p switch
+            {
+                MenuPage.GameModeSelect => "METAVERSO RECIFE 1:1 XR  —  ESCOLHA O MODO DE JOGO",
+                MenuPage.RevitalizeChoice => "ESCOLHA O FUTURO USO DO IMOVEL HISTORICO",
+                MenuPage.Results => "RESULTADO DA PARTIDA",
+                MenuPage.MainMenu => "RECIFE MARCO ZERO  —  MENU DE PAUSA",
+                MenuPage.Options => "OPCOES",
+                MenuPage.Controls => "CONFIGURACAO DE CONTROLES",
+                MenuPage.ClimateSun => "CLIMA E HORA DO SOL",
+                MenuPage.DisplayHud => "VIDEO E HUD",
+                MenuPage.Audio => "CONFIGURACAO DE AUDIO",
+                MenuPage.CityExplore => "CIDADE E EXPLORACAO",
+                MenuPage.Map => "MAPA DE RECIFE  —  GPS ESTILO GTA V",
+                MenuPage.ConfirmReset => "REINICIAR NO MARCO ZERO?",
+                MenuPage.ConfirmQuit => "SAIR DO JOGO?",
+                _ => "MENU"
+            };
+        }
 
         private int GetCurrentPageItemCount() => currentPage switch
         {
-            MenuPage.MainMenu => 10,
+            MenuPage.GameModeSelect => 3,
+            MenuPage.RevitalizeChoice => 5,
+            MenuPage.Results => 5,
+            MenuPage.MainMenu => 11,
             MenuPage.Options => 6,
             MenuPage.Controls => 5,
             MenuPage.ClimateSun => 7,
@@ -1725,9 +2187,49 @@ namespace RecifeVR
 
             switch (currentPage)
             {
+                case MenuPage.GameModeSelect:
+                    if (idx == 0)
+                    {
+                        label = "MODO MISTERIO (COM TEMPO — 10:00)";
+                        val = "+0:45 POR PREDIO • GPS DIJKSTRA • 6 IMOVEIS";
+                    }
+                    else if (idx == 1)
+                    {
+                        label = "MODO CAOS (TEMPO LIVRE — SANDBOX)";
+                        val = "MAPA ABERTO • CAPIVARAS • TRALALERO • MANGUE";
+                    }
+                    else
+                    {
+                        label = "OPCOES E CONFIGURACOES";
+                        val = "CONTROLES / CLIMA / VR";
+                    }
+                    break;
+
+                case MenuPage.RevitalizeChoice:
+                    if (idx == 0) { label = "1. CENTRO CULTURAL"; val = "+22 BOM CIDADAO • +0:45 TEMPO"; }
+                    else if (idx == 1) { label = "2. HUB CRIATIVO (PORTO DIGITAL)"; val = "+22 BOM CIDADAO • +0:45 TEMPO"; }
+                    else if (idx == 2) { label = "3. CAFE / GALERIA DE ARTE"; val = "+22 BOM CIDADAO • +0:45 TEMPO"; }
+                    else if (idx == 3) { label = "4. MORADIA ESTUDANTIL"; val = "+22 BOM CIDADAO • +0:45 TEMPO"; }
+                    else { label = "CANCELAR"; val = "VOLTAR A RUA"; }
+                    break;
+
+                case MenuPage.Results:
+                    var gmRes = RecifeGameModeManager.Instance;
+                    int revDone = gmRes != null ? gmRes.buildingsRevitalizedCount : 0;
+                    int revTot = gmRes != null ? gmRes.totalTargetBuildings : 6;
+                    int trashCnt = gmRes != null ? gmRes.trashCollectedCount : 0;
+                    int citFinal = gmRes != null ? Mathf.RoundToInt(gmRes.finalCitizenIndex) : 0;
+                    if (idx == 0) { label = "RESUMO — PREDIOS REFORMADOS"; val = $"{revDone} DE {revTot} IMOVEIS"; }
+                    else if (idx == 1) { label = "RESUMO — LIXO COLETADO"; val = $"{trashCnt} ITENS RECOLHIDOS"; }
+                    else if (idx == 2) { label = "RESUMO — INDICE FINAL DE BOM CIDADAO"; val = $"{citFinal}%"; }
+                    else if (idx == 3) { label = "► JOGAR NOVAMENTE (MODO MISTERIO 10:00)"; val = "REINICIAR"; }
+                    else { label = "► IR PARA MODO CAOS (TEMPO LIVRE)"; val = "EXPLORAR"; }
+                    break;
+
                 case MenuPage.MainMenu:
                     string[] mainItems = {
                         "CONTINUAR",
+                        "MODO DE JOGO (MISTERIO / CAOS)",
                         "MODO DE EXPLORACAO",
                         "SKIN DO PERSONAGEM (TECLA K)",
                         "PISTOLA 3D (EQUIPAR / GUARDAR)",
@@ -1739,16 +2241,17 @@ namespace RecifeVR
                         "SAIR DO JOGO"
                     };
                     label = mainItems[idx];
-                    if (idx == 1) val = GetModeLabel(player.GetExplorationModeIndex());
-                    else if (idx == 2) val = player.GetCurrentSkinLabel();
-                    else if (idx == 3)
+                    if (idx == 1) val = RecifeGameModeManager.Instance != null ? RecifeGameModeManager.Instance.GetModeDisplayName() : "ESCOLHER";
+                    else if (idx == 2) val = GetModeLabel(player.GetExplorationModeIndex());
+                    else if (idx == 3) val = player.GetCurrentSkinLabel();
+                    else if (idx == 4)
                     {
                         var pistol = RecifeCapybaraPistol.Instance;
                         val = (pistol != null && pistol.isPistolEquipped) ? "EQUIPADA" : "DESEQUIPADA";
                     }
-                    else if (idx == 4) val = hasWaypoint ? $"{gpsRouteDistanceM:F0}M ATIVO" : "GPS + TELEPORTE";
-                    else if (idx == 5) val = "TECLA O";
-                    else if (idx == 6)
+                    else if (idx == 5) val = hasWaypoint ? $"{gpsRouteDistanceM:F0}M ATIVO" : "GPS + TELEPORTE";
+                    else if (idx == 6) val = "TECLA O";
+                    else if (idx == 7)
                     {
                         var cttu = RecifeCttuLiveCameras.Instance;
                         val = (cttu != null && cttu.cttuSensorsVisible) ? "ATIVADAS" : "DESATIVADAS";
@@ -1848,9 +2351,9 @@ namespace RecifeVR
             switch (currentPage)
             {
                 case MenuPage.MainMenu:
-                    if (selectedIndex == 1) { player.SetExplorationModeIndex(player.GetExplorationModeIndex() + dir); PlaySfx(sfxSelect); }
-                    else if (selectedIndex == 2) { player.CyclePlayerSkin(); PlaySfx(sfxSelect); }
-                    else if (selectedIndex == 3 && RecifeCapybaraPistol.Instance != null) { RecifeCapybaraPistol.Instance.TogglePistolEquipped(); PlaySfx(sfxSelect); }
+                    if (selectedIndex == 2) { player.SetExplorationModeIndex(player.GetExplorationModeIndex() + dir); PlaySfx(sfxSelect); }
+                    else if (selectedIndex == 3) { player.CyclePlayerSkin(); PlaySfx(sfxSelect); }
+                    else if (selectedIndex == 4 && RecifeCapybaraPistol.Instance != null) { RecifeCapybaraPistol.Instance.TogglePistolEquipped(); PlaySfx(sfxSelect); }
                     break;
 
                 case MenuPage.Controls:
@@ -1943,30 +2446,98 @@ namespace RecifeVR
             var sun = RecifeSunSkyController.Instance;
             switch (currentPage)
             {
+                case MenuPage.GameModeSelect:
+                    var gmSelect = RecifeGameModeManager.Instance ?? FindFirstObjectByType<RecifeGameModeManager>();
+                    if (gmSelect == null)
+                    {
+                        GameObject goGm = new GameObject("09_Loop_Gameplay_Recife");
+                        gmSelect = goGm.AddComponent<RecifeGameModeManager>();
+                    }
+                    if (selectedIndex == 0)
+                    {
+                        PlaySfx(sfxSelect);
+                        pageStack.Clear();
+                        gmSelect.StartGameMode(RecifeGameModeManager.GameMode.Misterio);
+                    }
+                    else if (selectedIndex == 1)
+                    {
+                        PlaySfx(sfxSelect);
+                        pageStack.Clear();
+                        gmSelect.StartGameMode(RecifeGameModeManager.GameMode.Caos);
+                    }
+                    else if (selectedIndex == 2)
+                    {
+                        PushPage(MenuPage.Options);
+                    }
+                    break;
+
+                case MenuPage.RevitalizeChoice:
+                    if (selectedIndex >= 0 && selectedIndex <= 3 && RecifeBuildingRevitalizer.Instance != null)
+                    {
+                        PlaySfx(sfxSelect);
+                        var use = (RecifeBuildingRevitalizer.RevitalizedUseType)selectedIndex;
+                        pageStack.Clear();
+                        currentPage = MenuPage.MainMenu;
+                        if (player != null) player.ResumeGame();
+                        RecifeBuildingRevitalizer.Instance.ConfirmRevitalizationChoice(use);
+                    }
+                    else
+                    {
+                        PopPageOrResume();
+                    }
+                    break;
+
+                case MenuPage.Results:
+                    if (selectedIndex <= 2)
+                    {
+                        PlaySfx(sfxMove);
+                    }
+                    else if (selectedIndex == 3 && RecifeGameModeManager.Instance != null)
+                    {
+                        PlaySfx(sfxSelect);
+                        pageStack.Clear();
+                        RecifeGameModeManager.Instance.StartGameMode(RecifeGameModeManager.GameMode.Misterio);
+                    }
+                    else if (selectedIndex == 4 && RecifeGameModeManager.Instance != null)
+                    {
+                        PlaySfx(sfxSelect);
+                        pageStack.Clear();
+                        RecifeGameModeManager.Instance.StartGameMode(RecifeGameModeManager.GameMode.Caos);
+                    }
+                    break;
+
                 case MenuPage.MainMenu:
-                    if (selectedIndex == 0) { PlaySfx(sfxSelect); player.ResumeGame(); }
-                    else if (selectedIndex == 1) { player.SetExplorationModeIndex(player.GetExplorationModeIndex() + 1); PlaySfx(sfxSelect); }
-                    else if (selectedIndex == 2) { player.CyclePlayerSkin(); PlaySfx(sfxSelect); }
-                    else if (selectedIndex == 3 && RecifeCapybaraPistol.Instance != null)
+                    if (selectedIndex == 0)
+                    {
+                        PlaySfx(sfxSelect);
+                        if (RecifeGameModeManager.Instance != null && !RecifeGameModeManager.Instance.HasSelectedMode)
+                            RecifeGameModeManager.Instance.StartGameMode(RecifeGameModeManager.GameMode.Caos, false);
+                        else
+                            player.ResumeGame();
+                    }
+                    else if (selectedIndex == 1) { PushPage(MenuPage.GameModeSelect); }
+                    else if (selectedIndex == 2) { player.SetExplorationModeIndex(player.GetExplorationModeIndex() + 1); PlaySfx(sfxSelect); }
+                    else if (selectedIndex == 3) { player.CyclePlayerSkin(); PlaySfx(sfxSelect); }
+                    else if (selectedIndex == 4 && RecifeCapybaraPistol.Instance != null)
                     {
                         RecifeCapybaraPistol.Instance.TogglePistolEquipped();
                         displayedVehicleName = RecifeCapybaraPistol.Instance.isPistolEquipped ? "Pistola 3D Equipada!" : "Sem Arma (Guardada)";
                         vehicleFadeTimer = 3.0f;
                         PlaySfx(sfxSelect);
                     }
-                    else if (selectedIndex == 4)
+                    else if (selectedIndex == 5)
                     {
                         mapCamWorldXZ = new Vector2(player.transform.position.x, player.transform.position.z);
                         PushPage(MenuPage.Map);
                     }
-                    else if (selectedIndex == 5)
+                    else if (selectedIndex == 6)
                     {
                         PlaySfx(sfxSelect);
                         player.ResumeGame();
                         var busApi = RecifeGrandeRecifeBusAPI.Instance ?? FindFirstObjectByType<RecifeGrandeRecifeBusAPI>();
                         if (busApi != null) busApi.OpenPanelFromMenu();
                     }
-                    else if (selectedIndex == 6)
+                    else if (selectedIndex == 7)
                     {
                         PlaySfx(sfxSelect);
                         var cttu = RecifeCttuLiveCameras.Instance ?? FindFirstObjectByType<RecifeCttuLiveCameras>();
@@ -1980,9 +2551,9 @@ namespace RecifeVR
                             }
                         }
                     }
-                    else if (selectedIndex == 7) PushPage(MenuPage.Options);
-                    else if (selectedIndex == 8) PushPage(MenuPage.ConfirmReset);
-                    else if (selectedIndex == 9) PushPage(MenuPage.ConfirmQuit);
+                    else if (selectedIndex == 8) PushPage(MenuPage.Options);
+                    else if (selectedIndex == 9) PushPage(MenuPage.ConfirmReset);
+                    else if (selectedIndex == 10) PushPage(MenuPage.ConfirmQuit);
                     break;
 
                 case MenuPage.Options:
@@ -2084,6 +2655,8 @@ namespace RecifeVR
             s.fontStyle = fs;
             s.alignment = align;
             s.wordWrap = false;
+            s.padding = new RectOffset(0, 0, 0, 0);
+            s.margin = new RectOffset(0, 0, 0, 0);
             return s;
         }
 

@@ -207,20 +207,33 @@ namespace RecifeVR
                 headerTex.Apply();
             }
 
+            float hs = Mathf.Clamp(Mathf.Min(Screen.width / 1280f, Screen.height / 720f), 0.48f, 1.15f);
+
             if (nearestStop != null && !showBusPanel)
             {
-                GUI.DrawTexture(new Rect(20f, 18f, 480f, 34f), panelBgTex);
-                GUIStyle hint = new GUIStyle(GUI.skin.label) { fontSize = 13, fontStyle = FontStyle.Bold };
+                // Rodapé centralizado para NUNCA cobrir a barra de Vida/Bom Cidadão nem o minimapa!
+                float bw = Mathf.Min(Screen.width - 40f, 440f * hs);
+                float bh = Mathf.Max(24f, 32f * hs);
+                Rect stopBanner = new Rect((Screen.width - bw) * 0.5f, Screen.height - bh - 12f * hs, bw, bh);
+                GUI.DrawTexture(stopBanner, panelBgTex);
+                GUIStyle hint = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = Mathf.Max(10, Mathf.RoundToInt(13f * hs)),
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.MiddleCenter,
+                    padding = new RectOffset(6, 6, 0, 0)
+                };
                 hint.normal.textColor = new Color(0.98f, 0.84f, 0.28f);
-                GUI.Label(new Rect(30f, 24f, 465f, 24f), $"Parada {nearestStop.code} · [O] Horários & Localização dos Ônibus ao Vivo", hint);
+                GUI.Label(stopBanner, $"Parada {nearestStop.code} · [O] Horários & Ônibus ao Vivo", hint);
                 return;
             }
 
             if (!showBusPanel) return;
 
+            float topOffset = 122f * hs;
             float w = Mathf.Min(760f, Screen.width - 40f);
-            float h = Mathf.Min(430f, Screen.height - 60f);
-            Rect box = new Rect(20f, 18f, w, h);
+            float h = Mathf.Min(410f, Screen.height - topOffset - 24f);
+            Rect box = new Rect(20f * hs, topOffset, w, Mathf.Max(180f, h));
             GUI.DrawTexture(box, panelBgTex);
             GUI.DrawTexture(new Rect(box.x, box.y, box.width, 36f), headerTex);
 

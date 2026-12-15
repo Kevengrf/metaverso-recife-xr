@@ -1110,6 +1110,14 @@ public class RecifeVRSceneSetup
         lifeManager.transform.SetParent(cityRoot.transform, false);
         lifeManager.AddComponent<RecifeCityLifeSystem>();
 
+        // Camada 09: Loop Oficial de Gameplay (Modos MISTÉRIO / CAOS, Barras Duplas, Ecossistema do Mangue e Revitalização de 6 Prédios)
+        GameObject gameplayLoopManager = new GameObject("09_Loop_Gameplay_Recife");
+        gameplayLoopManager.transform.SetParent(cityRoot.transform, false);
+        gameplayLoopManager.AddComponent<RecifeGameModeManager>();
+        gameplayLoopManager.AddComponent<RecifeCitizenSystem>();
+        gameplayLoopManager.AddComponent<RecifeMangroveEcology>();
+        gameplayLoopManager.AddComponent<RecifeBuildingRevitalizer>();
+
         // Posicionar também a câmera da Scene View do Editor olhando para o Marco Zero
         if (SceneView.lastActiveSceneView != null)
         {

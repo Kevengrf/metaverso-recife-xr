@@ -119,8 +119,8 @@ MonoBehaviour:
     enabled: 1
   forceRemoveInternetPermission: 0
   m_symmetricProjection: 0
+  m_foveatedRenderingApi: 0
   systemSplashScreen: {fileID: 0}
-  enableSystemKeyboard: 0
   m_optimizeBufferDiscards: 1
   lateLatchingMode: 0
   lateLatchingDebug: 0
@@ -194,8 +194,6 @@ MonoBehaviour:
   targetOpenXRApiVersion: 
   required: 0
   customRuntimeLoaderName: 
-  m_CameraImageSupport: 0
-  m_PassthroughPreSplashScreen: 0
 --- !u!114 &-8382959408855990644
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -285,8 +283,6 @@ MonoBehaviour:
   targetOpenXRApiVersion: 
   required: 0
   customRuntimeLoaderName: 
-  m_CameraImageSupport: 0
-  m_PassthroughPreSplashScreen: 0
 --- !u!114 &-7741726188384330913
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -533,14 +529,15 @@ MonoBehaviour:
   nameUi: Foveated Rendering
   version: 1
   featureIdInternal: com.unity.openxr.feature.foveatedrendering
-  openxrExtensionStrings: XR_UNITY_foveation XR_FB_foveation XR_FB_foveation_configuration XR_FB_swapchain_update_state XR_FB_foveation_vulkan XR_META_foveation_eye_tracked XR_META_vulkan_swapchain_create_info
+  openxrExtensionStrings: XR_UNITY_foveation XR_FB_foveation XR_FB_foveation_configuration
+    XR_FB_swapchain_update_state XR_FB_foveation_vulkan XR_META_foveation_eye_tracked
+    XR_META_vulkan_swapchain_create_info
   company: Unity
   priority: 0
   targetOpenXRApiVersion: 
   required: 0
   customRuntimeLoaderName: 
   enableSubsampledLayout: 0
-  useEyeTracking: 1
 --- !u!114 &-6230771163831070355
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -601,7 +598,8 @@ MonoBehaviour:
   nameUi: 'Meta Quest: Anchors'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-anchor
-  openxrExtensionStrings: XR_FB_spatial_entity XR_META_spatial_entity_discovery XR_META_spatial_entity_persistence XR_META_spatial_entity_sharing XR_META_spatial_entity_group_sharing XR_FB_spatial_entity_query
+  openxrExtensionStrings: XR_FB_spatial_entity XR_META_spatial_entity_discovery XR_META_spatial_entity_persistence
+    XR_META_spatial_entity_sharing XR_META_spatial_entity_group_sharing XR_FB_spatial_entity_query
   company: Unity Technologies
   priority: 0
   targetOpenXRApiVersion: 
@@ -778,7 +776,8 @@ MonoBehaviour:
   nameUi: 'Meta Quest: Bounding Boxes'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-bounding-boxes
-  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_FB_spatial_entity_container XR_META_spatial_entity_discovery
+  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_FB_spatial_entity_container
+    XR_META_spatial_entity_discovery
   company: Unity Technologies
   priority: 0
   targetOpenXRApiVersion: 
@@ -866,7 +865,8 @@ MonoBehaviour:
   nameUi: 'Meta Quest: Meshing'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-mesh
-  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_META_spatial_entity_discovery XR_META_spatial_entity_mesh
+  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_META_spatial_entity_discovery
+    XR_META_spatial_entity_mesh
   company: Unity Technologies
   priority: 0
   targetOpenXRApiVersion: 
@@ -910,7 +910,8 @@ MonoBehaviour:
   nameUi: 'Meta Quest: Anchors'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-anchor
-  openxrExtensionStrings: XR_FB_spatial_entity XR_META_spatial_entity_discovery XR_META_spatial_entity_persistence XR_META_spatial_entity_sharing XR_META_spatial_entity_group_sharing XR_FB_spatial_entity_query
+  openxrExtensionStrings: XR_FB_spatial_entity XR_META_spatial_entity_discovery XR_META_spatial_entity_persistence
+    XR_META_spatial_entity_sharing XR_META_spatial_entity_group_sharing XR_FB_spatial_entity_query
   company: Unity Technologies
   priority: 0
   targetOpenXRApiVersion: 
@@ -973,47 +974,44 @@ MonoBehaviour:
   m_Name: Standalone
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.OpenXRSettings
   features:
-  - {fileID: -1319809588922476443}
-  - {fileID: 8304589546603572499}
+  - {fileID: -4406222963426020763}
+  - {fileID: 8977093989375510991}
   - {fileID: -2794066009408158892}
-  - {fileID: 4855774073254224766}
-  - {fileID: -5281095543485169778}
+  - {fileID: 6979072441305200634}
+  - {fileID: 4395586275151232190}
+  - {fileID: 3370266883187762891}
+  - {fileID: 584321077990969989}
+  - {fileID: 5297155437286700654}
+  - {fileID: -8260279895532733370}
+  - {fileID: 881329330323628035}
+  - {fileID: -6905315316494039572}
+  - {fileID: 7193984929079675195}
+  - {fileID: 5919159743350578614}
+  - {fileID: 6734163268488440737}
+  - {fileID: 2327404866859725817}
+  - {fileID: -4272216178121740161}
   - {fileID: -8714890560429939299}
   - {fileID: 8669246025156111438}
-  - {fileID: 6734163268488440737}
-  - {fileID: 2838434362802093867}
-  - {fileID: -4272216178121740161}
-  - {fileID: 2327404866859725817}
-  - {fileID: -4406222963426020763}
-  - {fileID: 7319808923296980107}
-  - {fileID: 6888942398435872838}
   - {fileID: 6507000118671248527}
+  - {fileID: 2838434362802093867}
   - {fileID: -6591365410893788106}
-  - {fileID: 584321077990969989}
-  - {fileID: -8838959244094813687}
-  - {fileID: 5297155437286700654}
-  - {fileID: 4395586275151232190}
-  - {fileID: -3544306830288884952}
-  - {fileID: 8977093989375510991}
-  - {fileID: 5919159743350578614}
-  - {fileID: -8842659950225394819}
-  - {fileID: 6979072441305200634}
-  - {fileID: 881329330323628035}
-  - {fileID: 7193984929079675195}
+  - {fileID: 7319808923296980107}
+  - {fileID: 4855774073254224766}
+  - {fileID: -5281095543485169778}
   - {fileID: -341604955175618572}
-  - {fileID: 7012835759443649207}
-  - {fileID: -63721565988634864}
-  - {fileID: 3370266883187762891}
-  - {fileID: -8260279895532733370}
-  - {fileID: -6905315316494039572}
+  - {fileID: -3544306830288884952}
+  - {fileID: 8304589546603572499}
+  - {fileID: -8842659950225394819}
   - {fileID: 5837495336864168005}
-  - {fileID: -7472116062540763329}
+  - {fileID: -1319809588922476443}
+  - {fileID: 7012835759443649207}
+  - {fileID: -8838959244094813687}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0
   m_autoColorSubmissionMode: 1
   m_colorSubmissionModes:
-    m_List: 00000000i
+    m_List: 00000000
   m_depthSubmissionMode: 0
   m_spacewarpMotionVectorTextureFormat: 0
   m_optimizeBufferDiscards: 0
@@ -1061,13 +1059,13 @@ MonoBehaviour:
   nameUi: 'Meta Quest: Planes'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-plane
-  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_FB_spatial_entity_container XR_META_spatial_entity_discovery XR_META_spatial_entity_semantic_label XR_META_spatial_entity_room_mesh
+  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_FB_spatial_entity_container
+    XR_META_spatial_entity_discovery
   company: Unity Technologies
   priority: 0
   targetOpenXRApiVersion: 
   required: 0
   customRuntimeLoaderName: 
-  m_PlaneProviderType: 1
 --- !u!114 &-2619608006190454823
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1174,7 +1172,9 @@ MonoBehaviour:
   nameUi: Composition Layers Support
   version: 1.0.0
   featureIdInternal: com.unity.openxr.feature.compositionlayers
-  openxrExtensionStrings: XR_KHR_composition_layer_cylinder XR_KHR_composition_layer_equirect XR_KHR_composition_layer_equirect2 XR_KHR_composition_layer_cube XR_KHR_composition_layer_color_scale_bias XR_KHR_android_surface_swapchain
+  openxrExtensionStrings: XR_KHR_composition_layer_cylinder XR_KHR_composition_layer_equirect
+    XR_KHR_composition_layer_equirect2 XR_KHR_composition_layer_cube XR_KHR_composition_layer_color_scale_bias
+    XR_KHR_android_surface_swapchain
   company: Unity
   priority: 0
   targetOpenXRApiVersion: 
@@ -1263,13 +1263,13 @@ MonoBehaviour:
   nameUi: 'Meta Quest: Planes'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-plane
-  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_FB_spatial_entity_container XR_META_spatial_entity_discovery XR_META_spatial_entity_semantic_label XR_META_spatial_entity_room_mesh
+  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_FB_spatial_entity_container
+    XR_META_spatial_entity_discovery
   company: Unity Technologies
   priority: 0
   targetOpenXRApiVersion: 
   required: 0
   customRuntimeLoaderName: 
-  m_PlaneProviderType: 1
 --- !u!114 &-457125135937951240
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1350,7 +1350,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f0ebc320a151d3408ea1e9fce54d40e, type: 3}
   m_Name: OpenXR Package Settings
   m_EditorClassIdentifier: Unity.XR.OpenXR.Editor::UnityEditor.XR.OpenXR.OpenXRPackageSettings
-  Keys: 010000000d00000007000000i
+  Keys: 010000000d00000007000000
   Values:
   - {fileID: -3029758018839015333}
   - {fileID: 7747378750643336191}
@@ -1700,7 +1700,8 @@ MonoBehaviour:
   nameUi: 'Meta Quest: Meshing'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-mesh
-  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_META_spatial_entity_discovery XR_META_spatial_entity_mesh
+  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_META_spatial_entity_discovery
+    XR_META_spatial_entity_mesh
   company: Unity Technologies
   priority: 0
   targetOpenXRApiVersion: 
@@ -1728,8 +1729,6 @@ MonoBehaviour:
   targetOpenXRApiVersion: 
   required: 0
   customRuntimeLoaderName: 
-  m_CameraImageSupport: 0
-  m_PassthroughPreSplashScreen: 0
 --- !u!114 &3370266883187762891
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1746,14 +1745,15 @@ MonoBehaviour:
   nameUi: Foveated Rendering
   version: 1
   featureIdInternal: com.unity.openxr.feature.foveatedrendering
-  openxrExtensionStrings: XR_UNITY_foveation XR_FB_foveation XR_FB_foveation_configuration XR_FB_swapchain_update_state XR_FB_foveation_vulkan XR_META_foveation_eye_tracked XR_META_vulkan_swapchain_create_info
+  openxrExtensionStrings: XR_UNITY_foveation XR_FB_foveation XR_FB_foveation_configuration
+    XR_FB_swapchain_update_state XR_FB_foveation_vulkan XR_META_foveation_eye_tracked
+    XR_META_vulkan_swapchain_create_info
   company: Unity
   priority: 0
   targetOpenXRApiVersion: 
   required: 0
   customRuntimeLoaderName: 
   enableSubsampledLayout: 0
-  useEyeTracking: 1
 --- !u!114 &3746776375588807328
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1792,7 +1792,9 @@ MonoBehaviour:
   nameUi: Composition Layers Support
   version: 1.0.0
   featureIdInternal: com.unity.openxr.feature.compositionlayers
-  openxrExtensionStrings: XR_KHR_composition_layer_cylinder XR_KHR_composition_layer_equirect XR_KHR_composition_layer_equirect2 XR_KHR_composition_layer_cube XR_KHR_composition_layer_color_scale_bias XR_KHR_android_surface_swapchain
+  openxrExtensionStrings: XR_KHR_composition_layer_cylinder XR_KHR_composition_layer_equirect
+    XR_KHR_composition_layer_equirect2 XR_KHR_composition_layer_cube XR_KHR_composition_layer_color_scale_bias
+    XR_KHR_android_surface_swapchain
   company: Unity
   priority: 0
   targetOpenXRApiVersion: 
@@ -1846,7 +1848,7 @@ MonoBehaviour:
   - {fileID: 5411945657610553301}
   - {fileID: 7723450491487495324}
   - {fileID: -2686947121855304464}
-  - {fileID: -1112355001051061414}
+  - {fileID: 0}
   - {fileID: 6314564043015043555}
   - {fileID: 1844567345734373611}
   - {fileID: -4842746791605881576}
@@ -1862,18 +1864,18 @@ MonoBehaviour:
   - {fileID: -6691445437263345514}
   - {fileID: -5189759249784885146}
   - {fileID: -6750405229939656362}
-  - {fileID: 5009752645336782588}
+  - {fileID: 0}
   - {fileID: 4974991286871466921}
   - {fileID: 5770830020485323587}
   - {fileID: 3746776375588807328}
   - {fileID: -8105135521036309259}
-  - {fileID: -7188292203353973516}
+  - {fileID: 0}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0
   m_autoColorSubmissionMode: 1
   m_colorSubmissionModes:
-    m_List: 00000000i
+    m_List: 00000000
   m_depthSubmissionMode: 0
   m_spacewarpMotionVectorTextureFormat: 0
   m_optimizeBufferDiscards: 0
@@ -1921,14 +1923,15 @@ MonoBehaviour:
   nameUi: Foveated Rendering
   version: 1
   featureIdInternal: com.unity.openxr.feature.foveatedrendering
-  openxrExtensionStrings: XR_UNITY_foveation XR_FB_foveation XR_FB_foveation_configuration XR_FB_swapchain_update_state XR_FB_foveation_vulkan XR_META_foveation_eye_tracked XR_META_vulkan_swapchain_create_info
+  openxrExtensionStrings: XR_UNITY_foveation XR_FB_foveation XR_FB_foveation_configuration
+    XR_FB_swapchain_update_state XR_FB_foveation_vulkan XR_META_foveation_eye_tracked
+    XR_META_vulkan_swapchain_create_info
   company: Unity
   priority: 0
   targetOpenXRApiVersion: 
   required: 0
   customRuntimeLoaderName: 
   enableSubsampledLayout: 0
-  useEyeTracking: 1
 --- !u!114 &5009752645336782588
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2080,7 +2083,8 @@ MonoBehaviour:
   nameUi: 'Meta Quest: Bounding Boxes'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-bounding-boxes
-  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_FB_spatial_entity_container XR_META_spatial_entity_discovery
+  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_FB_spatial_entity_container
+    XR_META_spatial_entity_discovery
   company: Unity Technologies
   priority: 0
   targetOpenXRApiVersion: 
@@ -2214,7 +2218,8 @@ MonoBehaviour:
   nameUi: 'Meta Quest: Anchors'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-anchor
-  openxrExtensionStrings: XR_FB_spatial_entity XR_META_spatial_entity_discovery XR_META_spatial_entity_persistence XR_META_spatial_entity_sharing XR_META_spatial_entity_group_sharing XR_FB_spatial_entity_query
+  openxrExtensionStrings: XR_FB_spatial_entity XR_META_spatial_entity_discovery XR_META_spatial_entity_persistence
+    XR_META_spatial_entity_sharing XR_META_spatial_entity_group_sharing XR_FB_spatial_entity_query
   company: Unity Technologies
   priority: 0
   targetOpenXRApiVersion: 
@@ -2360,13 +2365,13 @@ MonoBehaviour:
   nameUi: 'Meta Quest: Planes'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-plane
-  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_FB_spatial_entity_container XR_META_spatial_entity_discovery XR_META_spatial_entity_semantic_label XR_META_spatial_entity_room_mesh
+  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_FB_spatial_entity_container
+    XR_META_spatial_entity_discovery
   company: Unity Technologies
   priority: 0
   targetOpenXRApiVersion: 
   required: 0
   customRuntimeLoaderName: 
-  m_PlaneProviderType: 1
 --- !u!114 &7670176592138581434
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2431,7 +2436,7 @@ MonoBehaviour:
   m_latencyOptimization: 0
   m_autoColorSubmissionMode: 1
   m_colorSubmissionModes:
-    m_List: 00000000i
+    m_List: 00000000
   m_depthSubmissionMode: 0
   m_spacewarpMotionVectorTextureFormat: 0
   m_optimizeBufferDiscards: 0
@@ -2548,7 +2553,8 @@ MonoBehaviour:
   nameUi: 'Meta Quest: Meshing'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-mesh
-  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_META_spatial_entity_discovery XR_META_spatial_entity_mesh
+  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_META_spatial_entity_discovery
+    XR_META_spatial_entity_mesh
   company: Unity Technologies
   priority: 0
   targetOpenXRApiVersion: 
@@ -2567,48 +2573,44 @@ MonoBehaviour:
   m_Name: Android
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.OpenXRSettings
   features:
-  - {fileID: 642542813537972995}
-  - {fileID: 818032668172371300}
-  - {fileID: 2136238287894213421}
-  - {fileID: -8891396967858133853}
+  - {fileID: -3986514403371659197}
+  - {fileID: -5027917862316917878}
+  - {fileID: 6395169386397096105}
+  - {fileID: 4048039657821998674}
   - {fileID: -5956244279259943588}
-  - {fileID: 2817793311296007640}
-  - {fileID: -599754241840492489}
+  - {fileID: 1184648523092877}
+  - {fileID: 7862281308835083926}
+  - {fileID: -6320391115722991411}
+  - {fileID: 2354160952576473832}
+  - {fileID: -3466321830866739175}
+  - {fileID: -457125135937951240}
+  - {fileID: -8891396967858133853}
+  - {fileID: -4120791572817936068}
+  - {fileID: -4286762957758363466}
+  - {fileID: -5683287949102655886}
+  - {fileID: -8382959408855990644}
+  - {fileID: 8589393523293773504}
   - {fileID: -7986374627056931455}
   - {fileID: 7773200892410146940}
-  - {fileID: -5683287949102655886}
-  - {fileID: -3657152891854346762}
-  - {fileID: 8589393523293773504}
-  - {fileID: -8382959408855990644}
-  - {fileID: -3986514403371659197}
-  - {fileID: -478264599742755085}
-  - {fileID: -6841280317491316439}
   - {fileID: 1358759694651570630}
+  - {fileID: -3657152891854346762}
   - {fileID: 7670176592138581434}
-  - {fileID: 2354160952576473832}
-  - {fileID: 1074379815415641996}
-  - {fileID: -3466321830866739175}
-  - {fileID: 7862281308835083926}
-  - {fileID: 4048039657821998674}
-  - {fileID: -4286762957758363466}
-  - {fileID: 5302481309668422879}
-  - {fileID: 1184648523092877}
-  - {fileID: -4120791572817936068}
-  - {fileID: -5027917862316917878}
+  - {fileID: -478264599742755085}
+  - {fileID: 2817793311296007640}
+  - {fileID: -599754241840492489}
   - {fileID: 6279940942396754906}
-  - {fileID: -6945864361775204090}
-  - {fileID: -6320391115722991411}
-  - {fileID: -457125135937951240}
+  - {fileID: 2136238287894213421}
+  - {fileID: 818032668172371300}
+  - {fileID: 5302481309668422879}
   - {fileID: -2219262246700963370}
-  - {fileID: -6230771163831070355}
-  - {fileID: 8215940244458969000}
-  - {fileID: 6395169386397096105}
+  - {fileID: 642542813537972995}
+  - {fileID: 1074379815415641996}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0
   m_autoColorSubmissionMode: 1
   m_colorSubmissionModes:
-    m_List: 00000000i
+    m_List: 00000000
   m_depthSubmissionMode: 0
   m_spacewarpMotionVectorTextureFormat: 0
   m_optimizeBufferDiscards: 0
@@ -2656,7 +2658,8 @@ MonoBehaviour:
   nameUi: 'Meta Quest: Bounding Boxes'
   version: 0.1.0
   featureIdInternal: com.unity.openxr.feature.arfoundation-meta-bounding-boxes
-  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_FB_spatial_entity_container XR_META_spatial_entity_discovery
+  openxrExtensionStrings: XR_FB_scene XR_FB_spatial_entity XR_FB_spatial_entity_container
+    XR_META_spatial_entity_discovery
   company: Unity Technologies
   priority: 0
   targetOpenXRApiVersion: 
@@ -2700,7 +2703,9 @@ MonoBehaviour:
   nameUi: Composition Layers Support
   version: 1.0.0
   featureIdInternal: com.unity.openxr.feature.compositionlayers
-  openxrExtensionStrings: XR_KHR_composition_layer_cylinder XR_KHR_composition_layer_equirect XR_KHR_composition_layer_equirect2 XR_KHR_composition_layer_cube XR_KHR_composition_layer_color_scale_bias XR_KHR_android_surface_swapchain
+  openxrExtensionStrings: XR_KHR_composition_layer_cylinder XR_KHR_composition_layer_equirect
+    XR_KHR_composition_layer_equirect2 XR_KHR_composition_layer_cube XR_KHR_composition_layer_color_scale_bias
+    XR_KHR_android_surface_swapchain
   company: Unity
   priority: 0
   targetOpenXRApiVersion: 

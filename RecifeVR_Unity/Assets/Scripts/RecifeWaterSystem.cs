@@ -18,6 +18,18 @@ namespace RecifeVR
         public float waveAmplitude = 0.055f;
         public float waveFrequency = 1.35f;
 
+        /// <summary>
+        /// Coordenadas geodésicas oficiais das margens do estuário / manguezal do Rio Capibaribe
+        /// (alinhadas com BuildCaisWaterfrontSegment em RecifeVRSceneSetup.cs) usadas pelo RecifeMangroveEcology
+        /// para spawn de caranguejos-uçá e monitoramento da limpeza do mangue.
+        /// </summary>
+        public static readonly Vector3[][] MangroveShoreSegments = new Vector3[][]
+        {
+            new Vector3[] { new Vector3(-306.5f, 0.15f,  99.0f), new Vector3(-288.0f, 0.15f, 220.0f) },
+            new Vector3[] { new Vector3(-288.0f, 0.15f, 220.0f), new Vector3(-273.5f, 0.15f, 335.0f) },
+            new Vector3[] { new Vector3(-373.0f, 0.15f, -52.0f), new Vector3(-315.5f, 0.15f,  76.5f) }
+        };
+
         [Header("Fauna Marinha (Tubarões & Peixinhos Soltos)")]
         public GameObject sharkPrefabTemplate;
         public RuntimeAnimatorController sharkAnimatorController;
@@ -651,6 +663,11 @@ namespace RecifeVR
                         TriggerSplash(sh.root.position + dir * 1.4f, 1.35f, true);
                         if (sharkBiteClip != null) AudioSource.PlayClipAtPoint(sharkBiteClip, sh.root.position, 0.72f);
                         ScatterFishNear(sh.root.position, 9.0f);
+
+                        if (playerInWater && distPlayer < 4.2f && RecifeCitizenSystem.Instance != null)
+                        {
+                            RecifeCitizenSystem.Instance.ApplyDamage(24f, "MORDIDA DE TUBARAO NO CAPIBARIBE! (-24 VIDA)");
+                        }
                     }
                     else if (sh.jumpCooldown <= 0f)
                     {

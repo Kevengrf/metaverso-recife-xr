@@ -6,7 +6,7 @@ PluginImporter:
   iconMap: {}
   executionOrder: {}
   defineConstraints:
-  - UNITY_EDITOR || UNITY_MCP_RUNTIME
+  - UNITY_MCP_READY
   isPreloaded: 0
   isOverridable: 0
   isExplicitlyReferenced: 0

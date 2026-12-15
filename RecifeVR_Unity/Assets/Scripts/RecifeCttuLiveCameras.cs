@@ -875,23 +875,31 @@ namespace RecifeVR
                 GUI.Label(imgR, activeCam.lastStatus, wSt);
             }
 
-            // Barra inferior de ações rápidas
+            // Barra inferior de ações rápidas (inclui sincronização ctOS com prédios ociosos próximos!)
             float by = win.y + win.height - 40f;
-            if (GUI.Button(new Rect(win.x + 14f, by, 110f, 28f), "< ANTERIOR"))
+            if (GUI.Button(new Rect(win.x + 12f, by, 92f, 28f), "< ANT."))
             {
                 selectedCameraIndex = (selectedCameraIndex - 1 + cameras.Count) % cameras.Count;
                 cameras[selectedCameraIndex].lastFetchTime = -999f;
             }
-            if (GUI.Button(new Rect(win.x + 130f, by, 110f, 28f), "PROXIMA >"))
+            if (GUI.Button(new Rect(win.x + 108f, by, 92f, 28f), "PROX. >"))
             {
                 selectedCameraIndex = (selectedCameraIndex + 1) % cameras.Count;
                 cameras[selectedCameraIndex].lastFetchTime = -999f;
             }
-            if (GUI.Button(new Rect(win.x + 246f, by, 120f, 28f), "ATUALIZAR"))
+            if (GUI.Button(new Rect(win.x + 204f, by, 96f, 28f), "ATUALIZAR"))
             {
                 activeCam.lastFetchTime = -999f;
             }
-            if (GUI.Button(new Rect(win.x + 372f, by, win.width - 386f, 28f), "TELEPORTAR"))
+            if (GUI.Button(new Rect(win.x + 304f, by, 112f, 28f), "SYNC IMOVEL"))
+            {
+                if (RecifeBuildingRevitalizer.Instance != null)
+                {
+                    CloseMonitorAndRestoreLock(player);
+                    RecifeBuildingRevitalizer.Instance.TrySyncFromCttuCamera(activeCam.unityPos);
+                }
+            }
+            if (GUI.Button(new Rect(win.x + 420f, by, win.width - 432f, 28f), "IR ATE LA"))
             {
                 if (player != null)
                 {

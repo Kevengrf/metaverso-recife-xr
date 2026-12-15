@@ -25,8 +25,13 @@ namespace RecifeVR
         private Transform trafficRoot;
         private float timeFlowTimer = 0f;
 
-        // Materiais compartilhados (Pinturas Oficiais SEI / Grande Recife + Via Livre BRT!)
+        // Materiais compartilhados (Pinturas Oficiais Grande Recife / Consórcio Recife / MobiBrasil / Metropolitana + Via Livre BRT!)
         private Material matBusWhite;
+        private Material matBusPurpleMobi;
+        private Material matBusOrangeBand;
+        private Material matBusWindowBlack;
+        private Material matBusAcBadgeCyan;
+        private Material matBusGrandeRecifeLogoDecal;
         private Material matBusGreen;
         private Material matBusBlueRadial;
         private Material matBusRedTroncal;
@@ -149,14 +154,18 @@ namespace RecifeVR
         {
             Shader std = RecifeShaderHelper.GetLitShader();
 
-            matBusWhite = RecifeShaderHelper.CreateLitMaterial(new Color(0.95f, 0.95f, 0.94f), 0.55f, 0.08f);
-            matBusGreen = RecifeShaderHelper.CreateLitMaterial(new Color(0.08f, 0.44f, 0.20f), 0.55f, 0.08f);      // SEI Verde Interterminal / Conorte
-            matBusBlueRadial = RecifeShaderHelper.CreateLitMaterial(new Color(0.09f, 0.34f, 0.76f), 0.55f, 0.08f); // SEI Azul Radial
-            matBusRedTroncal = RecifeShaderHelper.CreateLitMaterial(new Color(0.80f, 0.14f, 0.16f), 0.55f, 0.08f); // SEI Vermelho Perimetral/Troncal
-            matBusYellowAlim = RecifeShaderHelper.CreateLitMaterial(new Color(0.95f, 0.72f, 0.10f), 0.55f, 0.08f); // SEI Amarelo Alimentadora / Opcional
-            matBusBacurauDark = RecifeShaderHelper.CreateLitMaterial(new Color(0.10f, 0.16f, 0.34f), 0.58f, 0.12f);// Bacurau Noturno 515
-            matBusBrtRed = RecifeShaderHelper.CreateLitMaterial(new Color(0.86f, 0.10f, 0.12f), 0.58f, 0.08f);     // BRT Via Livre Vermelho
-            matBusBrtSilver = RecifeShaderHelper.CreateLitMaterial(new Color(0.82f, 0.84f, 0.87f), 0.65f, 0.45f);  // BRT Via Livre Prata
+            matBusWhite = RecifeShaderHelper.CreateLitMaterial(new Color(0.96f, 0.96f, 0.96f), 0.58f, 0.06f);
+            matBusPurpleMobi = RecifeShaderHelper.CreateLitMaterial(new Color(0.49f, 0.25f, 0.84f), 0.58f, 0.08f);  // Roxo MobiBrasil / Grande Recife (foto 1 e 3)
+            matBusOrangeBand = RecifeShaderHelper.CreateLitMaterial(new Color(0.93f, 0.31f, 0.08f), 0.55f, 0.06f);  // Faixa Laranja-Coral Grande Recife
+            matBusWindowBlack = RecifeShaderHelper.CreateLitMaterial(new Color(0.07f, 0.08f, 0.10f), 0.72f, 0.12f); // Máscara preta das janelas Caio/Marcopolo
+            matBusAcBadgeCyan = RecifeShaderHelper.CreateLitMaterial(new Color(0.06f, 0.76f, 0.88f), 0.50f, 0.0f);  // Selo azul-ciano "AR CONDICIONADO"
+            matBusGreen = RecifeShaderHelper.CreateLitMaterial(new Color(0.08f, 0.44f, 0.20f), 0.55f, 0.08f);       // SEI Verde Interterminal / Conorte
+            matBusBlueRadial = RecifeShaderHelper.CreateLitMaterial(new Color(0.06f, 0.40f, 0.78f), 0.58f, 0.08f);  // Azul Consórcio Recife (917 / .206 / 2.524)
+            matBusRedTroncal = RecifeShaderHelper.CreateLitMaterial(new Color(0.80f, 0.14f, 0.16f), 0.55f, 0.08f);  // SEI Vermelho Perimetral/Troncal
+            matBusYellowAlim = RecifeShaderHelper.CreateLitMaterial(new Color(0.96f, 0.76f, 0.09f), 0.58f, 0.08f);  // Amarelo Metropolitana (222)
+            matBusBacurauDark = RecifeShaderHelper.CreateLitMaterial(new Color(0.10f, 0.16f, 0.34f), 0.58f, 0.12f); // Bacurau Noturno 515
+            matBusBrtRed = RecifeShaderHelper.CreateLitMaterial(new Color(0.86f, 0.10f, 0.12f), 0.58f, 0.08f);      // BRT Via Livre Vermelho
+            matBusBrtSilver = RecifeShaderHelper.CreateLitMaterial(new Color(0.82f, 0.84f, 0.87f), 0.65f, 0.45f);   // BRT Via Livre Prata
             matBusGlass = RecifeShaderHelper.CreateLitMaterial(new Color(0.14f, 0.20f, 0.26f, 0.90f), 0.88f, 0.18f);
             matBusLedSign = new Material(std) { color = new Color(1.0f, 0.78f, 0.10f) };     // Letreiro LED Âmbar
             matBusLedWhite = new Material(std) { color = new Color(0.96f, 0.97f, 0.98f) };
@@ -165,6 +174,78 @@ namespace RecifeVR
             matHeadlight = new Material(std) { color = new Color(1.0f, 0.98f, 0.85f) };
             matBrakeLight = new Material(std) { color = new Color(0.55f, 0.05f, 0.05f) };
             matTaxiStripe = new Material(std) { color = new Color(0.10f, 0.40f, 0.85f) }; // Azul Táxi Recife
+
+            // Habilita GPU Instancing em todos os materiais da frota para máxima performance no Meta Quest 3S
+            matBusWhite.enableInstancing = true;
+            matBusPurpleMobi.enableInstancing = true;
+            matBusOrangeBand.enableInstancing = true;
+            matBusWindowBlack.enableInstancing = true;
+            matBusAcBadgeCyan.enableInstancing = true;
+            matBusGreen.enableInstancing = true;
+            matBusBlueRadial.enableInstancing = true;
+            matBusRedTroncal.enableInstancing = true;
+            matBusYellowAlim.enableInstancing = true;
+            matBusBacurauDark.enableInstancing = true;
+            matBusBrtRed.enableInstancing = true;
+            matBusBrtSilver.enableInstancing = true;
+            matBusGlass.enableInstancing = true;
+            matCarTire.enableInstancing = true;
+            matCarChrome.enableInstancing = true;
+
+            matBusGrandeRecifeLogoDecal = CreateGrandeRecifeLogoDecalMaterial();
+        }
+
+        /// <summary>
+        /// Gera uma textura procedural nítida 256x128 com o emblema tricolor "GRANDE X RECIFE — CONSORCIO DE TRANSPORTE / PREFEITURA DO RECIFE"
+        /// fiel à marca lateral dos ônibus das fotos de referência (compartilhada por toda a frota em 1 único Material).
+        /// </summary>
+        private Material CreateGrandeRecifeLogoDecalMaterial()
+        {
+            int w = 256, h = 96;
+            Texture2D tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            Color bgWhite = new Color(0.96f, 0.96f, 0.96f, 1f);
+            Color cRed = new Color(0.88f, 0.20f, 0.14f, 1f);
+            Color cYellow = new Color(0.96f, 0.76f, 0.08f, 1f);
+            Color cGreen = new Color(0.10f, 0.62f, 0.30f, 1f);
+            Color cBlue = new Color(0.08f, 0.42f, 0.82f, 1f);
+
+            Color[] px = new Color[w * h];
+            for (int i = 0; i < px.Length; i++) px[i] = bgWhite;
+
+            // Desenha o "X" estilizado de 4 fitas coloridas no centro-esquerdo (x = 96..152, y = 12..84)
+            for (int y = 10; y < h - 10; y++)
+            {
+                float ny = (y - h * 0.5f) / (h * 0.38f);
+                for (int x = 86; x < 162; x++)
+                {
+                    float nx = (x - 124f) / 30f;
+                    float d1 = Mathf.Abs(nx - ny);
+                    float d2 = Mathf.Abs(nx + ny);
+                    if (d1 < 0.26f)
+                        px[y * w + x] = (ny >= 0f) ? cYellow : cGreen;
+                    else if (d2 < 0.26f)
+                        px[y * w + x] = (ny >= 0f) ? cRed : cBlue;
+                }
+            }
+
+            // Barra tricolor superior fina (laranja + amarelo + azul Prefeitura/Consórcio)
+            for (int y = h - 10; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    px[y * w + x] = (x < w / 3) ? cRed : (x < (2 * w) / 3 ? cYellow : cBlue);
+                }
+            }
+
+            tex.SetPixels(px);
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.Apply();
+
+            Material m = new Material(RecifeShaderHelper.GetLitShader());
+            RecifeShaderHelper.ApplyPbrProperties(m, Color.white, tex, 0.45f, 0f);
+            m.enableInstancing = true;
+            return m;
         }
 
         private void SpawnInitialFleet()
@@ -175,14 +256,14 @@ namespace RecifeVR
             var routeMadreDeDeusApolo = BuildMadreDeDeusCaisApoloRoute();
             var routeAnelInternoMaoUnica = BuildAnelInternoMarizGuiaRoute();
 
-            // 1. Frota Oficial Grande Recife com cores SEI & Letreiros Reais (dados reais de /rumo/json_modal_paradas!)
-            SpawnBus(routeCorredorOnibusPontes, 1, "521 ALTO STA ISABEL", matBusBlueRadial, true);     // Paradas 180567, 180034, 180553
-            SpawnBus(routeCorredorOnibusPontes, 6, "032 SETUBAL (CBV)", matBusBlueRadial, false);      // Zona Sul Borborema Radial Azul
-            SpawnBus(routeCorredorOnibusPontes, 10, "117 TI RECIFE / PCR", matBusBlueRadial, false);   // Paradas 180567, 180034, 180041
-            SpawnBus(routeCorredorOnibusPontes, 14, "064 PIEDADE OPCIONAL", matBusYellowAlim, false); // Opcional Branco/Amarelo-Dourado
-            SpawnBus(routeMadreDeDeusApolo, 1, "1076 PELOPIDAS BRT", matBusBrtRed, true);             // Estações BRT 180514 & 180372
-            SpawnBus(routeMadreDeDeusApolo, 6, "1971 AMPARO CONORTE", matBusGreen, false);            // SEI Verde Interterminal (Apolo)
-            SpawnBus(routeMadreDeDeusApolo, 10, "746 ALTO DO CAPITAO", matBusRedTroncal, false);      // SEI Vermelho (Tiradentes / TRT6)
+            // 1. Frota Oficial Grande Recife / Consórcio Recife / MobiBrasil / Metropolitana (fiel às fotos enviadas!)
+            SpawnBus(routeCorredorOnibusPontes, 1, "521 ALTO STA ISABEL", matBusPurpleMobi, true);      // Roxo MobiBrasil 2.604 c/ Ar Condicionado
+            SpawnBus(routeCorredorOnibusPontes, 6, "917 DO INACIO / PCR", matBusBlueRadial, true);      // Azul Consórcio Recife 917 (Prefeitura)
+            SpawnBus(routeCorredorOnibusPontes, 10, "531 N. DESCOBERTA", matBusBlueRadial, false);      // Azul Consórcio Recife .206
+            SpawnBus(routeCorredorOnibusPontes, 14, "064 PIEDADE METROPOLITANA", matBusYellowAlim, false); // Amarelo Metropolitana 222
+            SpawnBus(routeMadreDeDeusApolo, 1, "1076 PELOPIDAS BRT", matBusBrtRed, true);               // Estações BRT 180514 & 180372
+            SpawnBus(routeMadreDeDeusApolo, 6, "2450 CAMARAGIBE MOBIBRASIL", matBusPurpleMobi, true);   // Roxo MobiBrasil 2.563 Caio
+            SpawnBus(routeMadreDeDeusApolo, 10, "746 ALTO DO CAPITAO", matBusBlueRadial, true);         // Azul Caio 2.524 c/ faixa tricolor
             SpawnBus(routeCircuitoGeralIlha, 4, "515 N. DESCOBERTA BACURAU", matBusBacurauDark, false); // Linha 515 Rumo Grande Recife!
 
             // 2. Carros Urbanos e Táxis (18 unidades respeitando restrição de ônibus/táxi na Maurício de Nassau!)
@@ -474,17 +555,67 @@ namespace RecifeVR
 
             bool isBrt = (liveryStripeMat == matBusBrtRed);
             bool isBacurau = (liveryStripeMat == matBusBacurauDark);
+            bool isPurpleMobi = (liveryStripeMat == matBusPurpleMobi);
+            bool isYellowMetro = (liveryStripeMat == matBusYellowAlim);
             Material bodyMat = isBrt ? matBusBrtSilver : (isBacurau ? matBusBacurauDark : matBusWhite);
-            Material accentMat = liveryStripeMat ?? matBusGreen;
+            Material accentMat = liveryStripeMat ?? matBusBlueRadial;
 
-            // Carroceria Principal (12.0m x 2.6m x 3.2m) — pintura SEI / Via Livre diferenciada por linha!
-            CreateBox(busObj.transform, "Chassi_Principal", new Vector3(0f, 1.6f, 0f), new Vector3(2.6f, 2.7f, 12.0f), bodyMat);
-            CreateBox(busObj.transform, "Faixa_SEI_Esq", new Vector3(-1.32f, 0.92f, 0f), new Vector3(0.06f, 0.72f, 11.9f), accentMat);
-            CreateBox(busObj.transform, "Faixa_SEI_Dir", new Vector3( 1.32f, 0.92f, 0f), new Vector3(0.06f, 0.72f, 11.9f), accentMat);
-            CreateBox(busObj.transform, "Faixa_Superior_SEI", new Vector3(0f, 2.84f, 0f), new Vector3(2.64f, 0.24f, 12.02f), accentMat);
-            CreateBox(busObj.transform, "Saia_Inferior", new Vector3(0f, 0.42f, 0f), new Vector3(2.55f, 0.35f, 11.8f), isBacurau ? matBusYellowAlim : accentMat);
+            // Numeração real de frota e operadora conforme as fotos enviadas (2.604, 2.563, 917, .206, 222)
+            int busIndex = activeVehicles.Count + 1;
+            string fleetCode = isPurpleMobi ? (busIndex % 2 == 1 ? "2.604" : "2.563")
+                             : (isYellowMetro ? "222" : (busIndex % 2 == 0 ? "917" : "2.524"));
+            string operatorLabel = isPurpleMobi ? "mobibrasil"
+                                 : (isYellowMetro ? "METROPOLITANA" : "CONSORCIO RECIFE");
+
+            // 1. Carroceria Principal (12.0m x 2.6m x 3.2m) — saia e laterais inferiores brancas + máscara preta nas janelas!
+            CreateBox(busObj.transform, "Chassi_Branco_Inferior", new Vector3(0f, 1.02f, 0f), new Vector3(2.60f, 1.48f, 12.0f), bodyMat);
+            CreateBox(busObj.transform, "Mascara_Preta_Janelas", new Vector3(0f, 2.22f, 0f), new Vector3(2.58f, 1.12f, 11.96f), isBrt ? matBusBrtSilver : matBusWindowBlack);
+            CreateBox(busObj.transform, "Teto_Cor_Consorcio", new Vector3(0f, 2.86f, 0f), new Vector3(2.64f, 0.24f, 12.02f), accentMat);
+
+            // 2. Faixas Laterais Tricolores Grande Recife ( Roxo/Azul/Amarelo + Laranja + Amarelo logo abaixo das janelas!)
+            CreateBox(busObj.transform, "Faixa_Cor_Principal_Esq", new Vector3(-1.315f, 1.63f, 0f), new Vector3(0.04f, 0.11f, 11.92f), accentMat);
+            CreateBox(busObj.transform, "Faixa_Cor_Principal_Dir", new Vector3( 1.315f, 1.63f, 0f), new Vector3(0.04f, 0.11f, 11.92f), accentMat);
+            if (!isBrt && !isBacurau)
+            {
+                // Bloco frontal Laranja-Coral + continuação Amarelo-Ouro exatamente como nas fotos da MobiBrasil / Metropolitana!
+                CreateBox(busObj.transform, "Faixa_Laranja_Esq", new Vector3(-1.315f, 1.50f, 3.15f), new Vector3(0.04f, 0.14f, 4.2f), matBusOrangeBand);
+                CreateBox(busObj.transform, "Faixa_Laranja_Dir", new Vector3( 1.315f, 1.50f, 3.15f), new Vector3(0.04f, 0.14f, 4.2f), matBusOrangeBand);
+                CreateBox(busObj.transform, "Faixa_Amarela_Esq", new Vector3(-1.315f, 1.50f, -1.85f), new Vector3(0.04f, 0.14f, 5.8f), matBusYellowAlim);
+                CreateBox(busObj.transform, "Faixa_Amarela_Dir", new Vector3( 1.315f, 1.50f, -1.85f), new Vector3(0.04f, 0.14f, 5.8f), matBusYellowAlim);
+            }
+
+            // 3. Frente Caio / Marcopolo: Máscara colorida do consórcio + Para-choque branco + Grade preta + Numeração!
+            CreateBox(busObj.transform, "Mascara_Frontal_Cor", new Vector3(0f, 1.05f, 6.01f), new Vector3(2.58f, 0.62f, 0.06f), accentMat);
+            CreateBox(busObj.transform, "Parachoque_Frontal_Branco", new Vector3(0f, 0.50f, 6.01f), new Vector3(2.56f, 0.46f, 0.07f), matBusWhite);
+            CreateBox(busObj.transform, "Grade_Preta_Caio", new Vector3(0f, 1.24f, 6.03f), new Vector3(1.95f, 0.20f, 0.05f), matBusWindowBlack);
+            CreateBox(busObj.transform, "Coluna_Frontal_Esq", new Vector3(-1.24f, 2.05f, 5.99f), new Vector3(0.14f, 1.45f, 0.10f), accentMat);
+            CreateBox(busObj.transform, "Coluna_Frontal_Dir", new Vector3( 1.24f, 2.05f, 5.99f), new Vector3(0.14f, 1.45f, 0.10f), accentMat);
+
+            // Placa frontal numérica + marca operadora + "CONSORCIO RECIFE / PREFEITURA DO RECIFE"
+            CreateBusTextMesh(busObj.transform, "Num_Frota_Frente", fleetCode, new Vector3(-0.74f, 0.96f, 6.06f), Quaternion.Euler(0f, 180f, 0f), Color.white, 0.030f);
+            CreateBusTextMesh(busObj.transform, "Marca_Frente", $"{operatorLabel}\nPREFEITURA DO RECIFE", new Vector3(0.55f, 0.96f, 6.06f), Quaternion.Euler(0f, 180f, 0f), Color.white, 0.014f);
+
+            // 4. Emblema Lateral Oficial "GRANDE X RECIFE" + Operadora + Número de Frota + Assinatura Prefeitura do Recife (nos 2 lados e traseira!)
+            if (matBusGrandeRecifeLogoDecal != null)
+            {
+                CreateBox(busObj.transform, "Decal_GrandeRecife_Esq", new Vector3(-1.322f, 1.10f, 3.25f), new Vector3(0.02f, 0.42f, 1.25f), matBusGrandeRecifeLogoDecal);
+                CreateBox(busObj.transform, "Decal_GrandeRecife_Dir", new Vector3( 1.322f, 1.10f, 3.25f), new Vector3(0.02f, 0.42f, 1.25f), matBusGrandeRecifeLogoDecal);
+            }
+            Color darkInk = isBacurau ? Color.white : new Color(0.10f, 0.13f, 0.18f);
+            string sideBrandText = $"GRANDE RECIFE  •  {operatorLabel}  |  {fleetCode}";
+            CreateBusTextMesh(busObj.transform, "Texto_Lateral_Esq", sideBrandText, new Vector3(-1.335f, 1.10f, 0.35f), Quaternion.Euler(0f, 90f, 0f), darkInk, 0.024f);
+            CreateBusTextMesh(busObj.transform, "Texto_Lateral_Dir", sideBrandText, new Vector3( 1.335f, 1.10f, 0.35f), Quaternion.Euler(0f, -90f, 0f), darkInk, 0.024f);
+            CreateBusTextMesh(busObj.transform, "Subtexto_Prefeitura_Esq", "PREFEITURA DO RECIFE  •  SISTEMA INTEGRADO", new Vector3(-1.335f, 0.76f, 0.35f), Quaternion.Euler(0f, 90f, 0f), new Color(0.08f, 0.34f, 0.72f), 0.015f);
+            CreateBusTextMesh(busObj.transform, "Subtexto_Prefeitura_Dir", "PREFEITURA DO RECIFE  •  SISTEMA INTEGRADO", new Vector3( 1.335f, 0.76f, 0.35f), Quaternion.Euler(0f, -90f, 0f), new Color(0.08f, 0.34f, 0.72f), 0.015f);
+            CreateBusTextMesh(busObj.transform, "Texto_Traseiro_PCR", $"GRANDE RECIFE  •  PREFEITURA DO RECIFE\n{fleetCode}", new Vector3(0f, 1.32f, -6.05f), Quaternion.identity, darkInk, 0.019f);
+
             if (hasRoofAc)
+            {
                 CreateBox(busObj.transform, "Condensador_Ar_Teto", new Vector3(0f, 3.12f, -0.4f), new Vector3(1.45f, 0.34f, 3.2f), matBusWhite);
+                // Adesivo azul-ciano "AR CONDICIONADO" no para-brisa exatamente como nas fotos 1 e 3!
+                CreateBox(busObj.transform, "Selo_ArCondicionado", new Vector3(0.42f, 1.62f, 6.055f), new Vector3(1.05f, 0.20f, 0.02f), matBusAcBadgeCyan);
+                CreateBusTextMesh(busObj.transform, "Txt_ArCondicionado", "❄ AR CONDICIONADO", new Vector3(0.42f, 1.62f, 6.075f), Quaternion.Euler(0f, 180f, 0f), Color.white, 0.012f);
+            }
 
             // Janelas e Vidros
             CreateBox(busObj.transform, "Vidro_Lateral_Esq", new Vector3(-1.32f, 2.15f, 0.2f), new Vector3(0.05f, 1.05f, 10.5f), matBusGlass);
