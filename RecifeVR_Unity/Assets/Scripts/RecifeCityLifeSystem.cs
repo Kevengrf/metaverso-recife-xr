@@ -37,6 +37,11 @@ namespace RecifeVR
             public bool isParkedEmpty;
             public Color vehicleColor;
 
+            // Descarte periódico de lixo nas calçadas e margens do manguezal
+            public bool isLitterer;
+            public float litterDropCooldown;
+            public int litterSeed;
+
             // Estado físico de Atropelamento / Queda de Bicicleta (Ragdoll Tumble)
             public bool isKnockedDown;
             public float knockdownTimer;
@@ -222,7 +227,14 @@ namespace RecifeVR
                 new Vector3( -16f, 0.18f, 232f)  // Passeio central dos jardins de Burle Marx
             };
 
-            List<Vector3>[] pedRoutes = new[] { routeMarcoZero, routeRioBrancoNorth, routeBomJesus, routeCaisApoloSidewalk, routePracaDoArsenal };
+            var routeCaisMangueWaterfront = new List<Vector3>
+            {
+                new Vector3(-307f, 0.16f, 102f), new Vector3(-297f, 0.16f, 165f),
+                new Vector3(-288f, 0.16f, 224f), new Vector3(-277f, 0.16f, 305f),
+                new Vector3(-287f, 0.16f, 224f), new Vector3(-296f, 0.16f, 165f)
+            };
+
+            List<Vector3>[] pedRoutes = new[] { routeMarcoZero, routeRioBrancoNorth, routeBomJesus, routeCaisApoloSidewalk, routePracaDoArsenal, routeCaisMangueWaterfront };
 
             for (int i = 0; i < 68; i++)
                 SpawnCitizen(CitizenKind.Pedestrian, pedRoutes[i % pedRoutes.Length], i % pedRoutes[i % pedRoutes.Length].Count, i, false);
@@ -310,7 +322,10 @@ namespace RecifeVR
                 route = route,
                 wpIndex = (startIdx + 1) % route.Count,
                 animPhase = seed * 1.1f,
-                nightOnlyMoeda = nightOnlyMoeda
+                nightOnlyMoeda = nightOnlyMoeda,
+                isLitterer = (kind == CitizenKind.Pedestrian) && (seed % 5 == 0 || seed % 5 == 2),
+                litterDropCooldown = 14f + (seed % 11) * 3.8f,
+                litterSeed = seed
             };
 
             float bodyOffsetY = 0f;
@@ -415,6 +430,8 @@ namespace RecifeVR
             if (bestAg != null)
             {
                 TriggerKnockdown(bestAg, ray.direction * 7.5f);
+                if (RecifeCitizenSystem.Instance != null)
+                    RecifeCitizenSystem.Instance.PenalizeNpcAttack(1);
                 return true;
             }
             return false;
@@ -676,6 +693,23 @@ namespace RecifeVR
                     if (ag.rightLeg != null) ag.rightLeg.localRotation = Quaternion.Euler(-swing, 0f, 0f);
                     if (ag.leftArm != null) ag.leftArm.localRotation = Quaternion.Euler(-swing * 0.7f, 0f, 0f);
                     if (ag.rightArm != null) ag.rightArm.localRotation = Quaternion.Euler(swing * 0.7f, 0f, 0f);
+
+                    // Poluição urbana: pedestres só descartam lixo durante gameplay ativo (nunca enquanto o menu inicial/pausa estiver aberto!)
+                    var activePlayer = RecifeVRPlayerController.Instance;
+                    if (ag.isLitterer && RecifeMangroveEcology.Instance != null && activePlayer != null && activePlayer.isGameActive)
+                    {
+                        ag.litterDropCooldown -= dt;
+                        if (ag.litterDropCooldown <= 0f)
+                        {
+                            ag.litterDropCooldown = UnityEngine.Random.Range(55f, 110f);
+                            ag.litterSeed++;
+                            Vector3 dropSide = ag.root.right * ((ag.litterSeed % 2 == 0) ? 0.65f : -0.65f);
+                            Vector3 dropPos = ag.root.position + dropSide;
+                            dropPos.y = 0.15f;
+                            var lKind = (RecifeMangroveEcology.LitterKind)(ag.litterSeed % 3);
+                            RecifeMangroveEcology.Instance.SpawnLitter(dropPos, lKind, forceMangroveFlag: false, ownerBuildingOsm: 0);
+                        }
+                    }
                 }
                 else if (ag.kind == CitizenKind.Cyclist)
                 {

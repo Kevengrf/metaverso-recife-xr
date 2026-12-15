@@ -6,7 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes: []
   m_configObjects:
-    com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 5910a3378a43d42dba20b371bce51d8d, type: 2}
+    com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: 23c321ad102cf10449c0db91d4cc2572, type: 2}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: a476d3c2a96614cae9e87e4232990fde, type: 2}
     com.unity.xr.management.xrgeneralsettings: {fileID: 11400000, guid: 0d3b674ca176e4d598f1e3ec2584adc6, type: 2}
     com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 5042be6bcdddf4ded85071adba34e2b3, type: 2}
+  m_UseUCBPForAssetBundles: 0

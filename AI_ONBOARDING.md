@@ -36,6 +36,7 @@ A cena `RecifeVR_Unity/Assets/Scenes/RecifeMarcoZeroVR.unity` é **gerada de for
    - Eixo Cais do Apolo / Tiradentes: **EMPREL (`371964305`)**, **CESAR (`371964318`, `371961581`, `371961559`)**, **TRF5 (`70.6m`)**, **Prefeitura do Recife (`925`, `60m`)**, **BRT Via Livre (`695755253`, `695755245`)**, **Quartéis com Telhado Cerâmico (`371964323`, `371961544`)**.
 4. `04_Dados_Abertos_PCR_Postes_Semaforos_Arvores` — `739` postes públicos, `31` semáforos CTTU, `50` paraciclos, `10` estações Bike PE e árvores georreferenciadas.
 5. `RecifeWaterSystem` + `RecifeTrafficSystem` + `RecifeCityLifeSystem` + `RecifeCttuLiveCameras` + `RecifeNightLightingController` + `RecifeSunSkyController` + `RecifeVRPlayerController` + `RecifeGtaSaHudAndMenu`.
+6. `09_Loop_Gameplay_Recife` — `RecifeGameModeManager` (Modos `MISTÉRIO` 10:00 + `0:45`/prédio e `CAOS` Tempo Livre), `RecifeCitizenSystem` (Barras Duplas `Vida` + `Bom Cidadão` com regra crítica `< 25%`), `RecifeMangroveEcology` (pools de lixo, escorregão nas calçadas, caranguejos-uçá no mangue e vulnerabilidade da Capivara `0,82 m`) e `RecifeBuildingRevitalizer` (6 prédios ociosos georreferenciados com casca overlay dinâmica sem quebrar o `StaticBatching` `UInt32`, integrados ao GPS Dijkstra e câmeras CTTU).
 
 ---
 

@@ -216,6 +216,15 @@ namespace RecifeVR
         private bool dpadDownLatched = false;
         private bool dpadLeftLatched = false;
         private bool dpadRightLatched = false;
+        private bool vrLeftGripLatched = false;
+        private float eKeyHoldTimer = 0f;
+
+        // Estado de escorregão/queda em acúmulo de lixo e prompt contextual do ecossistema/revitalização
+        private float slipFallTimer = 0f;
+        private float currentPlanarSpeed = 0f;
+        private string currentContextInteractionPrompt = "";
+        public bool IsSlipping => slipFallTimer > 0f;
+        public float CurrentPlanarSpeed => currentPlanarSpeed;
 
         void Awake()
         {
@@ -1232,6 +1241,66 @@ namespace RecifeVR
             return currentHijackPrompt;
         }
 
+        public string GetContextInteractionPromptText()
+        {
+            return currentContextInteractionPrompt;
+        }
+
+        public void TriggerSlipFall(float durationSec = 1.25f)
+        {
+            slipFallTimer = Mathf.Max(slipFallTimer, durationSec);
+            cameraShakeTimer = Mathf.Max(cameraShakeTimer, 0.45f);
+            pedestrianKnockbackVel = transform.forward * 2.8f;
+            verticalVelocity = 1.8f;
+        }
+
+        public bool TryContextInteract()
+        {
+            if (!isGameActive || currentMode != LocomotionMode.Pedestre_1aPessoa_1_70m)
+                return false;
+
+            Vector3 p = transform.position;
+            if (RecifeMangroveEcology.Instance != null && RecifeMangroveEcology.Instance.TryInteractWithEcology(p))
+                return true;
+
+            if (RecifeBuildingRevitalizer.Instance != null && RecifeBuildingRevitalizer.Instance.TryStartRevitalizationInteraction(p))
+                return true;
+
+            return false;
+        }
+
+        private void UpdateContextInteractionPrompt()
+        {
+            if (currentMode != LocomotionMode.Pedestre_1aPessoa_1_70m || !isGameActive)
+            {
+                currentContextInteractionPrompt = "";
+                return;
+            }
+
+            Vector3 p = transform.position;
+            if (RecifeMangroveEcology.Instance != null)
+            {
+                string ecoP = RecifeMangroveEcology.Instance.GetNearbyEcologyPrompt(p);
+                if (!string.IsNullOrEmpty(ecoP))
+                {
+                    currentContextInteractionPrompt = ecoP;
+                    return;
+                }
+            }
+
+            if (RecifeBuildingRevitalizer.Instance != null)
+            {
+                string revP = RecifeBuildingRevitalizer.Instance.GetNearbyRevitalizePrompt(p);
+                if (!string.IsNullOrEmpty(revP))
+                {
+                    currentContextInteractionPrompt = revP;
+                    return;
+                }
+            }
+
+            currentContextInteractionPrompt = "";
+        }
+
         private void UpdateNearbyHijackPrompt()
         {
             if (currentMode != LocomotionMode.Pedestre_1aPessoa_1_70m)
@@ -1312,6 +1381,7 @@ namespace RecifeVR
             {
                 if (RecifeCityLifeSystem.Instance.TryHijackNearestTwoWheeler(p, maxStealRadius, out var kind, out Vector3 sPos, out Quaternion sRot, out Color col))
                 {
+                    if (RecifeCitizenSystem.Instance != null) RecifeCitizenSystem.Instance.PenalizeVehicleTheft();
                     MountStolenVehicle(
                         kind == RecifeCityLifeSystem.CitizenKind.ElectricScooter ? ActiveVehicleType.ElectricScooter : ActiveVehicleType.Bicycle,
                         sPos, sRot, col);
@@ -1322,6 +1392,7 @@ namespace RecifeVR
             {
                 if (RecifeTrafficSystem.Instance.TryHijackNearestTrafficVehicle(p, maxStealRadius, out var vType, out Vector3 sPos, out Quaternion sRot, out Color col))
                 {
+                    if (RecifeCitizenSystem.Instance != null) RecifeCitizenSystem.Instance.PenalizeVehicleTheft();
                     ActiveVehicleType avt = (vType == RecifeVehicleType.Moto160cc) ? ActiveVehicleType.Moto : ActiveVehicleType.Car;
                     MountStolenVehicle(avt, sPos, sRot, col);
                     return;
@@ -1471,6 +1542,7 @@ namespace RecifeVR
 
             UpdateCharacterSkinAnimations();
             UpdateNearbyHijackPrompt();
+            UpdateContextInteractionPrompt();
             HandleBuildingInspection();
         }
 
@@ -1577,7 +1649,11 @@ namespace RecifeVR
             // Aplica dano da mordida em NPCs, bikes e carros imediatamente à frente!
             Vector3 biteCenter = transform.position + transform.forward * 1.45f + Vector3.up * 0.65f;
             if (RecifeCityLifeSystem.Instance != null)
-                RecifeCityLifeSystem.Instance.CheckVehicleRunOver(biteCenter, transform.forward * 10.5f, 1.95f);
+            {
+                int bitNpcs = RecifeCityLifeSystem.Instance.CheckVehicleRunOver(biteCenter, transform.forward * 10.5f, 1.95f);
+                if (bitNpcs > 0 && RecifeCitizenSystem.Instance != null)
+                    RecifeCitizenSystem.Instance.PenalizeNpcAttack(bitNpcs);
+            }
 
             if (RecifeTrafficSystem.Instance != null)
             {
@@ -1870,8 +1946,12 @@ namespace RecifeVR
                 // Pressionar o analógico direito (R3) sempre alterna 1ª <-> 3ª Pessoa mesmo jogando de Capivara!
                 if (gamepad.rightStickButton.wasPressedThisFrame) ToggleCameraPerspective();
 
-                // Botão B / Círculo: Ciclar Modo de Locomoção
-                if (gamepad.bButton.wasPressedThisFrame) CycleNextLocomotionMode();
+                // Botão B / Círculo: Interagir (Catar Lixo / Comer Caranguejo / Revitalizar Prédio) ou Ciclar Locomoção
+                if (gamepad.bButton.wasPressedThisFrame)
+                {
+                    if (!TryContextInteract())
+                        CycleNextLocomotionMode();
+                }
             }
 #endif
 
@@ -2004,6 +2084,17 @@ namespace RecifeVR
                     }
                     else if (!btnX) vrBtnXLatched = false;
                 }
+
+                // Grip Esquerdo no Meta Quest 3S: Interação contextual (catar lixo, comer caranguejo-uçá, revitalizar prédio)
+                if (leftHand.TryGetFeatureValue(CommonUsages.gripButton, out bool lGrip))
+                {
+                    if (lGrip && !vrLeftGripLatched)
+                    {
+                        vrLeftGripLatched = true;
+                        if (isGameActive && !editorActive) TryContextInteract();
+                    }
+                    else if (!lGrip) vrLeftGripLatched = false;
+                }
             }
 
             // 3. TECLADO & MOUSE PC
@@ -2050,6 +2141,10 @@ namespace RecifeVR
                 if (kb.tKey.wasPressedThisFrame) { if (RecifeSunSkyController.Instance != null) RecifeSunSkyController.Instance.CycleNextPreset(); UpdateMenuDisplay(); }
                 if (kb.cKey.wasPressedThisFrame) { if (RecifeCinematicModes.Instance != null) RecifeCinematicModes.Instance.CycleNextCinematicMode(); UpdateMenuDisplay(); }
                 if (kb.fKey.wasPressedThisFrame) { TryHijackOrToggleVehicle(); }
+                if (!editorActive && (kb.xKey.wasPressedThisFrame || (currentMode == LocomotionMode.Pedestre_1aPessoa_1_70m && kb.eKey.wasPressedThisFrame)))
+                {
+                    TryContextInteract();
+                }
                 if (kb.rKey.wasPressedThisFrame && IsTralaleroSkinActive()) { TriggerTralaleroBite(); }
                 if (kb.lKey.wasPressedThisFrame) { if (RecifeCinematicFilter.Instance != null) RecifeCinematicFilter.Instance.ToggleLetterboxBars(); UpdateMenuDisplay(); }
                 if (kb.bKey.wasPressedThisFrame && isGameActive) { if (RecifeTrafficSystem.Instance != null) RecifeTrafficSystem.Instance.SetTrafficActive(!RecifeTrafficSystem.Instance.trafficEnabled); UpdateMenuDisplay(); }
@@ -2101,12 +2196,21 @@ namespace RecifeVR
                     }
                 }
 
-                // Giro 360° também pelo teclado (Q/E ou Setas Esq/Dir no modo Pedestre/Carro)
+                // Giro 360° também pelo teclado (Q/E segurado por >0.18s ou Setas Esq/Dir no modo Pedestre/Carro)
                 if (kb != null && currentMode != LocomotionMode.Modo_Voo_Drone_360)
                 {
                     float keyYaw = 0f;
                     if (kb.qKey.isPressed) keyYaw -= 1f;
-                    if (kb.eKey.isPressed) keyYaw += 1f;
+                    if (kb.eKey.isPressed)
+                    {
+                        eKeyHoldTimer += Time.deltaTime;
+                        if (currentMode != LocomotionMode.Pedestre_1aPessoa_1_70m || eKeyHoldTimer >= 0.18f)
+                            keyYaw += 1f;
+                    }
+                    else
+                    {
+                        eKeyHoldTimer = 0f;
+                    }
                     if (Mathf.Abs(keyYaw) > 0.01f)
                     {
                         transform.Rotate(0f, keyYaw * vrTurnSpeed * Time.deltaTime, 0f);
@@ -2164,9 +2268,10 @@ namespace RecifeVR
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
             if (crashCooldownTimer > 0f) crashCooldownTimer -= dt;
             if (cameraShakeTimer > 0f) cameraShakeTimer -= dt;
+            if (slipFallTimer > 0f) slipFallTimer = Mathf.Max(0f, slipFallTimer - dt);
 
-            Vector2 input = GetMoveInput();
-            bool isSprinting = (input.magnitude > 0.82f);
+            Vector2 input = IsSlipping ? Vector2.zero : GetMoveInput();
+            bool isSprinting = !IsSlipping && (input.magnitude > 0.82f);
 
 #if ENABLE_INPUT_SYSTEM
             var kb = Keyboard.current;
@@ -2203,6 +2308,7 @@ namespace RecifeVR
 
             Vector3 moveDir = transform.forward * input.y + transform.right * input.x;
             Vector3 horizontalMove = moveDir * speed + pedestrianKnockbackVel;
+            currentPlanarSpeed = new Vector2(horizontalMove.x, horizontalMove.z).magnitude;
             pedestrianKnockbackVel = Vector3.MoveTowards(pedestrianKnockbackVel, Vector3.zero, 12f * dt);
 
             // Verifica se algum ônibus/carro do trânsito autônomo atropelou o jogador na pista!
@@ -2223,6 +2329,8 @@ namespace RecifeVR
                         crashCooldownTimer = 1.2f;
                         cameraShakeTimer = 0.35f;
                         RecifeVehicle.PlayCrashSoundAt(transform.position, 0.75f, true);
+                        if (RecifeCitizenSystem.Instance != null)
+                            RecifeCitizenSystem.Instance.ApplyDamage(16f, "ATROPELADO PELO TRANSITO! (-16 VIDA)");
                         break;
                     }
                 }
@@ -2287,7 +2395,18 @@ namespace RecifeVR
 
         private void ApplyCameraShakeIfNeeded()
         {
-            if (cameraShakeTimer > 0f && cameraTransform != null && !UnityEngine.XR.XRSettings.isDeviceActive)
+            if (cameraTransform == null || UnityEngine.XR.XRSettings.isDeviceActive)
+                return;
+
+            if (slipFallTimer > 0f)
+            {
+                // Efeito físico de escorregão e queda no Desktop (sem girar HMD em VR para conforto total)
+                float rollTilt = Mathf.Sin(Mathf.Clamp01(slipFallTimer / 1.25f) * Mathf.PI) * 26f;
+                cameraTransform.localRotation = Quaternion.Euler(pitch + 14f * Mathf.Clamp01(slipFallTimer), 0f, rollTilt);
+                return;
+            }
+
+            if (cameraShakeTimer > 0f)
             {
                 float s = cameraShakeTimer * 4.5f;
                 cameraTransform.localRotation = Quaternion.Euler(
@@ -2515,6 +2634,8 @@ namespace RecifeVR
                     {
                         cameraShakeTimer = Mathf.Max(cameraShakeTimer, 0.22f);
                         currentVehicleSpeed *= 0.82f;
+                        if (RecifeCitizenSystem.Instance != null)
+                            RecifeCitizenSystem.Instance.PenalizeNpcAttack(hitCount);
                     }
                 }
 
