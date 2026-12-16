@@ -36,7 +36,7 @@ namespace RecifeVR
 
         [Header("Parâmetros do Modo Mistério")]
         public const float MYSTERY_INITIAL_TIME_SEC = 600f; // 10:00
-        public const float REVITALIZE_BONUS_SEC = 45f;      // +0:45 por prédio reformado
+        public const float REVITALIZE_BONUS_SEC = 60f;      // +1:00 por caso resolvido + prédio restaurado
         public float remainingTimeSec = MYSTERY_INITIAL_TIME_SEC;
         public float bonusFlashTimer = 0f;
         public string bonusFlashText = "";
@@ -64,6 +64,8 @@ namespace RecifeVR
             go.AddComponent<RecifeCitizenSystem>();
             go.AddComponent<RecifeMangroveEcology>();
             go.AddComponent<RecifeBuildingRevitalizer>();
+            go.AddComponent<RecifeMysteryInvestigation>();
+            go.AddComponent<RecifeSolidWorldColliders>();
         }
 
         void Awake()
@@ -78,6 +80,10 @@ namespace RecifeVR
                 gameObject.AddComponent<RecifeMangroveEcology>();
             if (GetComponent<RecifeBuildingRevitalizer>() == null && FindFirstObjectByType<RecifeBuildingRevitalizer>() == null)
                 gameObject.AddComponent<RecifeBuildingRevitalizer>();
+            if (GetComponent<RecifeMysteryInvestigation>() == null && FindFirstObjectByType<RecifeMysteryInvestigation>() == null)
+                gameObject.AddComponent<RecifeMysteryInvestigation>();
+            if (GetComponent<RecifeSolidWorldColliders>() == null && FindFirstObjectByType<RecifeSolidWorldColliders>() == null)
+                gameObject.AddComponent<RecifeSolidWorldColliders>();
         }
 
         void Update()
@@ -158,17 +164,24 @@ namespace RecifeVR
             }
 
             var hud = RecifeGtaSaHudAndMenu.Instance;
-            if (hud != null)
+            if (mode == GameMode.Misterio)
             {
-                if (mode == GameMode.Misterio && RecifeBuildingRevitalizer.Instance != null)
-                {
+                if (RecifeMysteryInvestigation.Instance != null)
+                    RecifeMysteryInvestigation.Instance.StartMysteryInvestigation();
+                else if (RecifeBuildingRevitalizer.Instance != null)
                     RecifeBuildingRevitalizer.Instance.RouteGpsToNearestPendingBuilding();
-                    hud.ShowHudToast("MODO MISTERIO: Siga a rota GPS roxa e revitalize os 6 predios!");
-                }
-                else
+
+                if (hud != null)
+                    hud.ShowHudToast("MODO MISTERIO: Decifre a pista do Dossie (ou fale com o Urubu / Camera CTTU [H])!");
+            }
+            else
+            {
+                if (RecifeMysteryInvestigation.Instance != null)
+                    RecifeMysteryInvestigation.Instance.DisableMysteryForChaos();
+                if (hud != null)
                 {
                     hud.ClearWaypointPublic();
-                    hud.ShowHudToast("MODO CAOS: Mapa livre, ecossistema do mangue e revitalizacao ativos!");
+                    hud.ShowHudToast("MODO CAOS: Mapa livre! Pesque no rio, cace caranguejos e restaure ruinas!");
                 }
             }
         }
@@ -179,7 +192,7 @@ namespace RecifeVR
             if (currentMode == GameMode.Misterio && !isRunEnded)
             {
                 remainingTimeSec += REVITALIZE_BONUS_SEC;
-                bonusFlashText = "+0:45 BONUS!";
+                bonusFlashText = "+1:00 BONUS!";
                 bonusFlashTimer = 3.2f;
             }
 

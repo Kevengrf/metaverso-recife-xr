@@ -25,3 +25,5 @@ RecifeVR_Unity/.claude/
 RecifeVR_Unity/*.csproj
 RecifeVR_Unity/*.sln
 RecifeVR_Unity/.vsconfig
+
+RecifeVR_Unity/Assets/_Recovery/

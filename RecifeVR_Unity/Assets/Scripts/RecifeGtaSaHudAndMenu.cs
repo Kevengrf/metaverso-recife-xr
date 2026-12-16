@@ -678,8 +678,9 @@ namespace RecifeVR
                 if (hasWaypoint)
                 {
                     Vector2 pXZ = new Vector2(player.transform.position.x, player.transform.position.z);
-                    bool keepForRevitalize = waypointLabel != null && waypointLabel.StartsWith("[REVITALIZAR]");
-                    if (!keepForRevitalize && Vector2.Distance(pXZ, waypointXZ) < 14f)
+                    bool keepForRevitalize = waypointLabel != null &&
+                        (waypointLabel.StartsWith("[REVITALIZAR]") || waypointLabel.StartsWith("[RUINA]"));
+                    if (!keepForRevitalize && Vector2.Distance(pXZ, waypointXZ) < 10f)
                     {
                         hasWaypoint = false;
                         gpsRoutePoints.Clear();
@@ -944,7 +945,10 @@ namespace RecifeVR
                         {
                             string col = gm.remainingTimeSec <= 60f ? "#FF4444" : "#FFE66D";
                             string bonus = gm.bonusFlashTimer > 0f ? $"  <color=#55FF88>{gm.bonusFlashText}</color>" : "";
-                            vrHudTimerText.text = $"<color={col}>MISTERIO  {gm.GetFormattedTimer()}</color>{bonus}\n<size=17>PREDIOS: {gm.buildingsRevitalizedCount}/{gm.totalTargetBuildings}</size>";
+                            string mystVr = RecifeMysteryInvestigation.Instance != null
+                                ? $"\n<size=14><color=#FFD966>{RecifeMysteryInvestigation.Instance.GetHudObjectiveLine(player.transform.position)}</color></size>"
+                                : "";
+                            vrHudTimerText.text = $"<color={col}>MISTERIO  {gm.GetFormattedTimer()}</color>{bonus}\n<size=17>CASOS: {gm.buildingsRevitalizedCount}/{gm.totalTargetBuildings}</size>{mystVr}";
                         }
                         else if (gm != null && gm.currentMode == RecifeGameModeManager.GameMode.Caos)
                         {
@@ -1303,31 +1307,42 @@ namespace RecifeVR
                 DrawGtaVMinimap(new Rect(20f * hs, sh - 166f * hs, 236f * hs, 138f * hs));
             }
 
-            // B1. TOPO CENTRAL: CRONÔMETRO DO MODO MISTÉRIO (10:00 +0:45 BÔNUS), PROGRESSO E ALVO ATUAL
+            // B1. TOPO CENTRAL: CRONÔMETRO E DOSSIÊ DE ENIGMAS DO MODO MISTÉRIO
             var gm = RecifeGameModeManager.Instance;
             if (gm != null && gm.HasSelectedMode)
             {
                 string cleanTarget = hasWaypoint ? waypointLabel.Replace("[REVITALIZAR] ", "").Trim() : "";
                 if (gm.IsTimedMysteryMode)
                 {
-                    float tBoxW = 420f * hs;
-                    float tBoxH = (!string.IsNullOrEmpty(cleanTarget) ? 80f : 62f) * hs;
+                    var myst = RecifeMysteryInvestigation.Instance;
+                    string mystLine = myst != null ? myst.GetHudObjectiveLine(player.transform.position) : "";
+                    bool hasThirdLine = !string.IsNullOrEmpty(mystLine) || !string.IsNullOrEmpty(cleanTarget);
+                    float tBoxW = Mathf.Min(sw - 340f * hs, 590f * hs);
+                    if (tBoxW < 380f * hs) tBoxW = 380f * hs;
+                    float tBoxH = (hasThirdLine ? 96f : 62f) * hs;
                     Rect tBox = new Rect(sw * 0.5f - tBoxW * 0.5f, 14f * hs, tBoxW, tBoxH);
                     DrawSolidRect(new Rect(tBox.x - 2f, tBox.y - 2f, tBox.width + 4f, tBox.height + 4f), Color.black);
-                    DrawSolidRect(tBox, new Color(0.05f, 0.07f, 0.11f, 0.90f));
+                    DrawSolidRect(tBox, new Color(0.05f, 0.07f, 0.11f, 0.92f));
                     bool urgent = gm.remainingTimeSec <= 60f && (Mathf.FloorToInt(Time.time * 4f) % 2 == 0);
                     Color tCol = urgent ? new Color(1.0f, 0.26f, 0.24f, 1f) : new Color(1.0f, 0.90f, 0.36f, 1f);
-                    DrawOutlinedText(new Rect(tBox.x + 6f * hs, tBox.y + 3f * hs, tBox.width - 12f * hs, 32f * hs),
-                        $"MISTERIO   {gm.GetFormattedTimer()}", MakeStyle(S(24), FontStyle.Bold, TextAnchor.MiddleCenter), tCol, T(2));
-                    DrawOutlinedText(new Rect(tBox.x + 6f * hs, tBox.y + 35f * hs, tBox.width - 12f * hs, 21f * hs),
-                        $"PREDIOS REVITALIZADOS: {gm.buildingsRevitalizedCount} / {gm.totalTargetBuildings}   •   LIXO: {gm.trashCollectedCount}",
+                    DrawOutlinedText(new Rect(tBox.x + 6f * hs, tBox.y + 3f * hs, tBox.width - 12f * hs, 30f * hs),
+                        $"MISTERIO   {gm.GetFormattedTimer()}", MakeStyle(S(23), FontStyle.Bold, TextAnchor.MiddleCenter), tCol, T(2));
+                    DrawOutlinedText(new Rect(tBox.x + 6f * hs, tBox.y + 33f * hs, tBox.width - 12f * hs, 20f * hs),
+                        $"CASOS / RUINAS RESTAURADAS: {gm.buildingsRevitalizedCount} / {gm.totalTargetBuildings}   •   LIXO: {gm.trashCollectedCount}",
                         MakeStyle(S(12), FontStyle.Bold, TextAnchor.MiddleCenter), COL_HUD_WHITE, 1);
 
-                    if (!string.IsNullOrEmpty(cleanTarget))
+                    string line3 = !string.IsNullOrEmpty(mystLine)
+                        ? mystLine
+                        : (!string.IsNullOrEmpty(cleanTarget) ? $"ALVO: {cleanTarget} ({Mathf.RoundToInt(gpsRouteDistanceM)}m)" : "");
+                    if (!string.IsNullOrEmpty(line3))
                     {
-                        DrawOutlinedText(new Rect(tBox.x + 6f * hs, tBox.y + 56f * hs, tBox.width - 12f * hs, 21f * hs),
-                            $"ALVO: {cleanTarget} ({Mathf.RoundToInt(gpsRouteDistanceM)}m)",
-                            MakeStyle(S(12), FontStyle.Bold, TextAnchor.MiddleCenter), new Color(0.86f, 0.62f, 1.0f, 1f), 1);
+                        GUIStyle mystSt = MakeStyle(S(11), FontStyle.Bold, TextAnchor.MiddleCenter);
+                        mystSt.wordWrap = true;
+                        Color mCol = (myst != null && myst.IsCurrentCluePending)
+                            ? new Color(1.0f, 0.84f, 0.32f, 1f)
+                            : new Color(0.86f, 0.62f, 1.0f, 1f);
+                        DrawOutlinedText(new Rect(tBox.x + 8f * hs, tBox.y + 53f * hs, tBox.width - 16f * hs, 39f * hs),
+                            line3, mystSt, mCol, 1);
                     }
 
                     if (gm.bonusFlashTimer > 0f)
@@ -1577,14 +1592,20 @@ namespace RecifeVR
                 }
             }
 
-            // 4B. Prédios Ociosos / Revitalizados (blips laranja pulsantes p/ pendentes, verdes p/ revitalizados)
+            // 4B. Prédios em Ruínas / Restaurados (no Modo Mistério, ruínas com escritura desaparecida ficam ocultas até decifrar a pista!)
             var rev = RecifeBuildingRevitalizer.Instance;
+            var mystMini = RecifeMysteryInvestigation.Instance;
             if (rev != null)
             {
                 var revList = rev.Entries;
                 for (int ri = 0; ri < revList.Count; ri++)
                 {
                     var bEntry = revList[ri];
+                    if (mystMini != null && mystMini.IsMysteryActive && !bEntry.isRevitalized &&
+                        !mystMini.IsBuildingUnlockedForRestoration(bEntry.osmId))
+                    {
+                        continue;
+                    }
                     Vector2 bp = WorldToMinimapPx(bEntry.EntranceXZ, pPos, playerYawDeg, pivot, pxPerM);
                     bp.x = Mathf.Clamp(bp.x, pad, r.width - pad);
                     bp.y = Mathf.Clamp(bp.y, pad, r.height - pad);
@@ -1962,20 +1983,26 @@ namespace RecifeVR
                 }
             }
 
-            // Prédios Ociosos / Revitalizados no Mapa Completo (clicáveis na legenda e visíveis como quadrados laranja/verdes)
+            // Prédios em Ruínas / Restaurados no Mapa Completo (no Modo Mistério só exibe após decifrar a Escritura!)
             var revMap = RecifeBuildingRevitalizer.Instance;
+            var mystFullMap = RecifeMysteryInvestigation.Instance;
             if (revMap != null)
             {
                 var rEntries = revMap.Entries;
                 for (int ri = 0; ri < rEntries.Count; ri++)
                 {
                     var re = rEntries[ri];
+                    if (mystFullMap != null && mystFullMap.IsMysteryActive && !re.isRevitalized &&
+                        !mystFullMap.IsBuildingUnlockedForRestoration(re.osmId))
+                    {
+                        continue;
+                    }
                     Vector2 bp = mCenter + new Vector2(re.EntranceXZ.x - mapCamWorldXZ.x, -(re.EntranceXZ.y - mapCamWorldXZ.y)) * mapZoomPxPerM;
                     if (bp.x < 0 || bp.x > mapRect.width || bp.y < 0 || bp.y > mapRect.height) continue;
                     Color bCol = re.isRevitalized ? new Color(0.24f, 0.96f, 0.48f, 1f) : new Color(1.00f, 0.56f, 0.14f, 1f);
                     DrawSolidRect(new Rect(bp.x - 7f, bp.y - 7f, 14f, 14f), Color.black);
                     DrawSolidRect(new Rect(bp.x - 5f, bp.y - 5f, 10f, 10f), bCol);
-                    string tag = re.isRevitalized ? "OK" : "RV";
+                    string tag = re.isRevitalized ? "VENDE-SE" : "RUINA";
                     DrawOutlinedText(new Rect(bp.x - 45f, bp.y - 22f, 90f, 16f), tag, MakeStyle(10, FontStyle.Bold, TextAnchor.MiddleCenter), bCol, 1);
                 }
             }
@@ -2046,19 +2073,24 @@ namespace RecifeVR
             GUI.BeginGroup(listView);
             float rowY = -poiScrollOffset;
 
-            // Prédios Ociosos no topo da legenda do GPS para fácil seleção nos modos MISTÉRIO e CAOS
+            // Prédios em Ruínas / Restaurados na legenda do GPS (sem spoiler no Modo Mistério antes de decifrar a Escritura!)
             if (revMap != null)
             {
                 var rEntries = revMap.Entries;
                 for (int ri = 0; ri < rEntries.Count; ri++)
                 {
                     var re = rEntries[ri];
+                    if (mystFullMap != null && mystFullMap.IsMysteryActive && !re.isRevitalized &&
+                        !mystFullMap.IsBuildingUnlockedForRestoration(re.osmId))
+                    {
+                        continue;
+                    }
                     Rect rPoi = new Rect(0f, rowY, listView.width, 28f);
                     bool h = rPoi.Contains(mousePos - listView.position);
                     if (h) DrawSolidRect(rPoi, new Color(0.45f, 0.30f, 0.14f, 0.45f));
                     Color cBlip = re.isRevitalized ? new Color(0.24f, 0.96f, 0.48f, 1f) : new Color(1.00f, 0.56f, 0.14f, 1f);
                     DrawSolidRect(new Rect(6f, rowY + 8f, 12f, 12f), cBlip);
-                    string st = re.isRevitalized ? "[OK]" : "[OCIOSO]";
+                    string st = re.isRevitalized ? "[VENDE-SE]" : "[RUINA]";
                     DrawOutlinedText(new Rect(24f, rowY, listView.width - 68f, 28f), $"{st} {re.displayLabel}",
                         MakeStyle(12, FontStyle.Bold, TextAnchor.MiddleLeft), re.isRevitalized ? COL_VEH_GREEN : new Color(1f, 0.80f, 0.45f), 1);
                     float distB = Vector2.Distance(pPos, re.EntranceXZ);
@@ -2350,13 +2382,13 @@ namespace RecifeVR
                 case MenuPage.GameModeSelect:
                     if (idx == 0)
                     {
-                        label = "MODO MISTERIO (COM TEMPO — 10:00)";
-                        val = "+0:45 POR PREDIO • GPS DIJKSTRA • 6 IMOVEIS";
+                        label = "MODO MISTERIO (INVESTIGACAO — 10:00)";
+                        val = "ENIGMAS HISTORICOS • ESCRITURAS • URUBU & CTTU";
                     }
                     else if (idx == 1)
                     {
                         label = "MODO CAOS (TEMPO LIVRE — SANDBOX)";
-                        val = "MAPA ABERTO • CAPIVARAS • TRALALERO • MANGUE";
+                        val = "MAPA ABERTO • PESCA & MANGUE • RUINAS VENDE-SE";
                     }
                     else
                     {
@@ -2395,7 +2427,7 @@ namespace RecifeVR
                         "PISTOLA 3D (EQUIPAR / GUARDAR)",
                         "MAPA DO RECIFE (GTA V / TECLA M)",
                         "ONIBUS GRANDE RECIFE (RUMO TEMPO REAL)",
-                        "CAMERAS CTTU (ctOS NO MAPA / TECLA C)",
+                        "CAMERAS CTTU (DA SUA RUA / TECLA H)",
                         "OPCOES",
                         "REINICIAR NO MARCO ZERO",
                         "SAIR DO JOGO"
